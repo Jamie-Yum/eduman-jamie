@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강의 아카이브</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--paper:#fff;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#2f5d50;--accent-soft:#e7efe9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
+header .small{font-size:13px;color:var(--sub);letter-spacing:.04em}
+h1{font-size:34px;margin:4px 0 6px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 26px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:130px}
+.stat b{display:block;font-size:26px}
+.stat span{font-size:13px;color:var(--sub)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filters input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;background:#fff}
+.tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+a.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub)}
+.badge{border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
+.badge.dev{background:#f7f1dc;color:#6b5a1e}
+.badge.live{background:var(--accent-soft);color:var(--accent)}
+.badge.done{background:#eee;color:#666}
+.card h2{font-size:19px;margin:2px 0}
+.card p{margin:0;color:var(--sub);font-size:14.5px}
+.card .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.card .chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--sub)}
+.empty{color:var(--sub);padding:30px 0;text-align:center}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+@media (max-width:600px){.wrap{padding:28px 16px 60px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="small">LECTURE ARCHIVE</div>
+  <h1>염제명 강의 아카이브</h1>
+  <p class="lead">기업교육·AI 실무 강의안 모음. 각 강의안은 화면에서 바로 수정하고 발표 모드로 강의할 수 있습니다.</p>
+</header>
+<div class="stats" id="stats"></div>
+<div class="filters">
+  <input id="q" type="search" placeholder="강의 제목, 대상, 키워드 검색">
+  <span id="tags"></span>
+</div>
+<div class="grid" id="list"></div>
+<footer>강의 추가·수정은 Claude에게 "강의안 만들어 줘"로 요청 · 목록 데이터는 이 파일의 lectures-data 블록</footer>
+</div>
+
+<!-- 강의 목록 데이터: 새 강의는 배열 맨 앞에 추가 -->
+<script id="lectures-data" type="application/json">
+[
+  {
+    "id": "2027-ai-edu",
+    "title": "비개발자를 위한 실전 AI 교육",
+    "summary": "조니딥 모임 6회차 + 기업 강의 상품 4종. 말로 만들고, 고치고, 검증하는 AI 활용",
+    "category": "AI 실무",
+    "audience": "비개발 직장인·실무자·리더",
+    "duration": "모임 6회 / 강의 2시간~8차시",
+    "status": "dev",
+    "tags": ["AI", "업무자동화", "모임", "비개발자"],
+    "runs": 0,
+    "updated": "2026-12-07",
+    "path": "lectures/2027-ai-edu/index.html"
+  }
+]
+</script>
+<script>
+(function(){
+  const data=JSON.parse(document.getElementById('lectures-data').textContent);
+  const ST={dev:['개발 중','dev'],live:['운영 중','live'],done:['종료','done']};
+  const $=id=>document.getElementById(id);
+  const runs=data.reduce((a,b)=>a+(b.runs||0),0);
+  $('stats').innerHTML=`<div class="stat"><b>${data.length}</b><span>강의안</span></div><div class="stat"><b>${data.filter(d=>d.status==='live').length}</b><span>운영 중</span></div><div class="stat"><b>${runs}</b><span>누적 진행 횟수</span></div>`;
+  const tags=[...new Set(data.flatMap(d=>d.tags||[]))];
+  let on=null;
+  $('tags').innerHTML=tags.map(t=>`<button class="tag" data-t="${t}">${t}</button>`).join(' ');
+  $('tags').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;on=on===b.dataset.t?null:b.dataset.t;document.querySelectorAll('.tag').forEach(x=>x.classList.toggle('on',x.dataset.t===on));draw()};
+  $('q').oninput=draw;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function draw(){
+    const q=$('q').value.trim().toLowerCase();
+    const rows=data.filter(d=>(!on||(d.tags||[]).includes(on))&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+    $('list').innerHTML=rows.length?rows.map(d=>{const s=ST[d.status]||ST.dev;return `<a class="card" href="${esc(d.path)}">
+      <div class="top"><span>${esc(d.category)} · ${esc(d.updated)}</span><span class="badge ${s[1]}">${s[0]}</span></div>
+      <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
+      <div class="chips"><span>👥 ${esc(d.audience)}</span><span>⏱ ${esc(d.duration)}</span>${d.runs?`<span>진행 ${d.runs}회</span>`:''}</div>
+    </a>`}).join(''):'<div class="empty">조건에 맞는 강의가 없습니다</div>';
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

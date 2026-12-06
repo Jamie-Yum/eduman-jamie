@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="doc-version" content="v1">
+<title>[강의 제목]</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f7f6f3; --paper:#fff; --ink:#1d1d1f; --sub:#5f6368; --line:#e4e2dc;
+  --accent:#2f5d50; --accent-soft:#e7efe9; --warn:#a4492a; --warn-soft:#f8ebe5;
+  --tip:#6b5a1e; --tip-soft:#f7f1dc; --code:#f3f2ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.7;word-break:keep-all}
+a{color:var(--accent)}
+/* 레이아웃 */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:20px 14px}
+nav.side h1{font-size:17px;margin:0 6px 4px}
+nav.side .ver{font-size:12px;color:var(--sub);margin:0 6px 16px}
+nav.side .grp{font-size:12px;color:var(--sub);margin:16px 6px 4px;font-weight:600;letter-spacing:.02em}
+nav.side button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+nav.side button:hover{background:var(--bg)}
+nav.side button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{padding:28px 40px 120px;max-width:1040px;width:100%}
+.toolbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);padding:10px 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.toolbar .sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+.fmt{display:none;gap:4px}
+body.editing .fmt{display:flex}
+.status{font-size:13px;color:var(--sub)}
+.banner{display:none;background:var(--tip-soft);border:1px solid #e6d9a8;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.banner.show{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* 페이지 */
+section.page{display:none}
+section.page.on{display:block}
+#doc[contenteditable=true]{outline:2px dashed #c9b87a;outline-offset:12px;border-radius:4px}
+h2{font-size:28px;line-height:1.35;margin:18px 0 6px}
+h3{font-size:20px;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h4{font-size:16.5px;margin:22px 0 6px}
+p{margin:6px 0 10px}
+.lead{font-size:17.5px;color:var(--sub);margin-bottom:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13.5px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;background:#fff;margin:10px 0 16px;font-size:15px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f1f0ec;font-weight:600;white-space:nowrap}
+td.t{white-space:nowrap;color:var(--accent);font-weight:600;width:110px}
+ul,ol{margin:6px 0 12px;padding-left:22px}
+li{margin:3px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0}
+.box.tip{background:var(--tip-soft);border-color:#e9dcae}
+.box.warn{background:var(--warn-soft);border-color:#ecc9ba}
+.box.key{background:var(--accent-soft);border-color:#c8dccf}
+.box > b:first-child,.box > strong:first-child{display:block;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:12px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h4{margin:0 0 6px}
+.card .tag{font-size:12px;color:var(--accent);font-weight:600}
+.prompt{position:relative;background:var(--code);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px 12px 16px;margin:8px 0 14px;white-space:pre-wrap;font-size:15px;line-height:1.65}
+.prompt .copy,.notice .copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px}
+.notice{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;white-space:pre-wrap;margin:10px 0 18px;line-height:1.75}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ba > div{border-radius:10px;padding:10px 14px;font-size:15px}
+.ba .b{background:#f1f0ec}
+.ba .a{background:var(--accent-soft)}
+.ba .lbl{font-size:12px;font-weight:700;color:var(--sub)}
+.say{border-left:3px solid var(--tip);padding:4px 0 4px 14px;color:#3d3a30;margin:8px 0;font-style:normal}
+.say::before{content:"🎤 ";}
+.slide{position:relative}
+body.showslide .slide::after{content:"슬라이드";position:absolute;top:-10px;right:0;font-size:11px;background:var(--accent);color:#fff;padding:1px 7px;border-radius:6px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"☐ ";color:var(--accent)}
+.hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:10px 0 18px}
+.hero h2{margin-top:0}
+.small{font-size:13.5px;color:var(--sub)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+/* 발표 모드 */
+#pres{display:none;position:fixed;inset:0;background:#fbfaf7;z-index:100;flex-direction:column}
+#pres.show{display:flex}
+#pres .stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:5vh 7vw}
+#pres .inner{width:100%;max-width:1200px;font-size:clamp(20px,2.1vw,34px);line-height:1.55}
+#pres .inner h2{font-size:1.9em}
+#pres .inner h3{font-size:1.4em;border:0;margin-top:0;padding-top:0}
+#pres .inner h4{font-size:1.1em}
+#pres .inner table{font-size:.8em}
+#pres .inner .prompt{font-size:.85em}
+#pres .inner .copy,#pres .inner .slide::after{display:none}
+#pres .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub);background:#fff}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  nav.side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:16px 16px 100px}
+  .ba{grid-template-columns:1fr}
+  td.t{white-space:normal;width:auto}
+}
+@media print{
+  nav.side,.toolbar,.banner,.copy{display:none!important}
+  .app{display:block}
+  main{padding:0;max-width:none}
+  body{background:#fff}
+  section.page{display:block!important;break-after:page}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav">
+  <h1 data-bind="title">[강의 제목]</h1>
+  <div class="ver"><a href="../../index.html">← 강의 아카이브</a></div>
+</nav>
+
+<main>
+<div class="toolbar">
+  <button class="btn" id="bEdit">✏️ 수정 모드</button>
+  <span class="fmt">
+    <button class="btn" data-cmd="bold"><b>B</b></button>
+    <button class="btn" data-cmd="h3">제목</button>
+    <button class="btn" data-cmd="insertUnorderedList">• 목록</button>
+    <button class="btn" data-cmd="insertOrderedList">1. 목록</button>
+    <button class="btn" data-cmd="removeFormat">서식 지우기</button>
+  </span>
+  <button class="btn pri" id="bSave">💾 파일로 저장</button>
+  <span class="sp"></span>
+  <span class="status" id="status"></span>
+  <button class="btn" id="bSlideTag">슬라이드 표시</button>
+  <button class="btn" id="bPres">▶ 발표 모드</button>
+  <button class="btn" id="bPrint">🖨 인쇄</button>
+</div>
+<div class="banner" id="draftBanner">
+  <span>이 브라우저에 파일로 저장하지 않은 수정본이 있습니다.</span>
+  <button class="btn" id="bLoadDraft">불러오기</button>
+  <button class="btn" id="bDropDraft">버리기</button>
+</div>
+
+<div id="doc">
+
+<!-- 섹션 규칙: <section class="page" id="영문id" data-group="목차 그룹" data-title="목차 이름"> · 발표 모드에 넣을 블록은 class="slide" -->
+
+<section class="page" id="overview" data-group="시작" data-title="강의 개요">
+<div class="hero slide">
+  <div class="small">[강의 구분 · 예: 기업 출강 / 공개 강의 / 모임]</div>
+  <h2>[강의 제목]</h2>
+  <p class="lead">[한 문장 소개: 누구를, 무엇을 할 수 있게 만드는 강의인가]</p>
+  <div class="meta"><span class="chip">대상: [대상]</span><span class="chip">[시간·차시]</span><span class="chip">정원 [인원]</span><span class="chip">강사 염제명</span></div>
+</div>
+<h3>제안서용 한 줄 소개</h3>
+<div class="notice">[제안서·메일에 그대로 붙일 소개 문장]<button class="btn copy" contenteditable="false">복사</button></div>
+<h3>학습 목표</h3>
+<ul><li>[목표 1]</li><li>[목표 2]</li><li>[목표 3]</li></ul>
+<h3>전체 구성</h3>
+<table>
+<tr><th>차시</th><th>주제</th><th>핵심 내용</th><th>산출물</th></tr>
+<tr><td>1</td><td>[주제]</td><td>[내용]</td><td>[산출물]</td></tr>
+</table>
+</section>
+
+<section class="page" id="s1" data-group="차시별 강의안" data-title="1차시 · [주제]">
+<div class="hero slide">
+  <div class="small">[강의 제목] · 1차시</div>
+  <h2>[차시 주제]</h2>
+  <p class="lead">[이 차시가 끝나면 참가자가 할 수 있는 것]</p>
+  <div class="meta"><span class="chip">[시간]</span><span class="chip">[준비물]</span></div>
+</div>
+<h3>목표</h3>
+<ul><li>[목표]</li></ul>
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:15</td><td><b>[도입]</b> [내용]</td></tr>
+<tr><td class="t">0:15~</td><td><b>[본론]</b> [내용]</td></tr>
+</table>
+<h3 class="slide">[핵심 개념 슬라이드 제목]</h3>
+<div class="slide"><ol><li>[핵심 1]</li><li>[핵심 2]</li><li>[핵심 3]</li></ol></div>
+<h3>진행 대본</h3>
+<p class="say">[강사가 실제로 할 말]</p>
+<h3>실습</h3>
+<div class="prompt">[실습 지시문 또는 프롬프트]</div>
+<h3>막힐 때 이렇게</h3>
+<table><tr><th>상황</th><th>도움말</th></tr><tr><td>[상황]</td><td>[대처]</td></tr></table>
+<h3>진행자 메모</h3>
+<div class="box"><b>관찰 기록</b><ul><li>막힌 지점: </li><li>반응 좋았던 것: </li><li>다음에 바꿀 것: </li></ul></div>
+</section>
+
+<section class="page" id="recruit" data-group="자료" data-title="안내문·소개문">
+<h2>안내문·소개문</h2>
+<h3>모집·안내문</h3>
+<div class="notice">[모집 안내문]<button class="btn copy" contenteditable="false">복사</button></div>
+<h3>담당자용 소개문</h3>
+<div class="notice">[HRD 담당자 메일·제안서용]<button class="btn copy" contenteditable="false">복사</button></div>
+</section>
+
+<section class="page" id="materials" data-group="자료" data-title="실습 자료">
+<h2>실습 자료</h2>
+<p class="lead">[실습 데이터, 워크시트, 프롬프트 카드]</p>
+</section>
+
+<section class="page" id="ops" data-group="자료" data-title="운영·설문">
+<h2>운영 체크리스트·설문</h2>
+<h4>사전 준비</h4>
+<ul class="check"><li>[준비 항목]</li></ul>
+<h4>만족도 설문</h4>
+<ol><li>[문항]</li></ol>
+</section>
+
+<section class="page" id="history" data-group="기록" data-title="진행 이력">
+<h2>진행 이력</h2>
+<p class="lead">이 강의를 언제, 어디서, 누구에게 했는지 기록. 강의할 때마다 한 줄씩 추가</p>
+<table>
+<tr><th>날짜</th><th>고객사·장소</th><th>대상·인원</th><th>만족도</th><th>메모</th></tr>
+<tr><td>[YYYY-MM-DD]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+</table>
+<h3>참가자 후기</h3>
+<ul><li>[후기 · 홍보 활용 동의 여부]</li></ul>
+</section>
+
+</div><!-- /doc -->
+</main>
+</div>
+
+<div id="pres">
+  <div class="stage"><div class="inner" id="presInner"></div></div>
+  <div class="bar"><span id="presTitle"></span><span><button class="btn" id="pPrev">← 이전</button> <span id="presNum"></span> <button class="btn" id="pNext">다음 →</button> <button class="btn" id="pExit">닫기 (Esc)</button></span></div>
+</div>
+
+<script>
+(function(){
+  const doc=document.getElementById('doc');
+  const VER=document.querySelector('meta[name=doc-version]').content;
+  const KEY='lec-draft-'+location.pathname+'-'+VER;
+  const status=document.getElementById('status');
+  const say=t=>{status.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>status.textContent='',2500)};
+  const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+  // 페이지 전환
+  // 목차: nav에 버튼이 없으면 섹션의 data-group/data-title로 자동 생성
+  const nav=document.getElementById('nav');
+  if(!nav.querySelector('button[data-p]')){
+    let last=null;
+    document.querySelectorAll('section.page').forEach(s=>{
+      const g=s.dataset.group||'';
+      if(g!==last){const d=document.createElement('div');d.className='grp';d.textContent=g;nav.appendChild(d);last=g}
+      const b=document.createElement('button');b.dataset.p=s.id;b.textContent=s.dataset.title||s.id;nav.appendChild(b);
+    });
+    nav.dataset.auto='1';
+  }
+  const navBtns=[...document.querySelectorAll('nav.side button')];
+  function show(id){
+    document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id===id));
+    navBtns.forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+    ls.set('lec-page-'+location.pathname,id);
+    if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+  }
+  navBtns.forEach(b=>b.onclick=()=>show(b.dataset.p));
+  const start=(location.hash||'').slice(1)||ls.get('lec-page-'+location.pathname)||'overview';
+  show(document.getElementById(start)?start:'overview');
+
+  // 복사 버튼
+  document.querySelectorAll('.prompt').forEach(p=>{
+    if(p.querySelector('.copy'))return;
+    const b=document.createElement('button');b.className='btn copy';b.textContent='복사';b.contentEditable='false';p.appendChild(b);
+  });
+  doc.addEventListener('click',e=>{
+    const b=e.target.closest('.copy'); if(!b)return;
+    e.preventDefault();
+    const box=b.parentElement.cloneNode(true); box.querySelectorAll('.copy').forEach(x=>x.remove());
+    const txt=box.innerText.trim();
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1200)}).catch(()=>{
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1200);
+    });
+  });
+
+  // 수정 모드
+  const bEdit=document.getElementById('bEdit');
+  function setEdit(on){
+    doc.contentEditable=on?'true':'false';
+    document.body.classList.toggle('editing',on);
+    bEdit.classList.toggle('on',on);
+    bEdit.textContent=on?'✅ 수정 끝내기':'✏️ 수정 모드';
+  }
+  bEdit.onclick=()=>setEdit(doc.contentEditable!=='true');
+  document.querySelectorAll('.fmt [data-cmd]').forEach(b=>b.onmousedown=e=>{
+    e.preventDefault();
+    const c=b.dataset.cmd;
+    if(c==='h3') document.execCommand('formatBlock',false,'h3'); else document.execCommand(c);
+  });
+  let saveT;
+  doc.addEventListener('input',()=>{clearTimeout(saveT);saveT=setTimeout(()=>{ls.set(KEY,doc.innerHTML);say('브라우저에 임시 저장됨')},800)});
+
+  // 임시 저장본 복구
+  const draft=ls.get(KEY), banner=document.getElementById('draftBanner');
+  if(draft && draft!==doc.innerHTML) banner.classList.add('show');
+  document.getElementById('bLoadDraft').onclick=()=>{doc.innerHTML=draft;banner.classList.remove('show');show(ls.get('lec-page-'+location.pathname)||'overview');say('수정본을 불러왔습니다')};
+  document.getElementById('bDropDraft').onclick=()=>{ls.del(KEY);banner.classList.remove('show')};
+
+  // 파일로 저장
+  let handle=null;
+  function serialize(){
+    const root=document.documentElement.cloneNode(true);
+    const d=root.querySelector('#doc'); d.removeAttribute('contenteditable');
+    root.querySelector('body').className='';
+    root.querySelectorAll('section.page').forEach(s=>s.classList.remove('on'));
+    root.querySelectorAll('nav.side button').forEach(b=>b.classList.remove('on'));
+    const rn=root.querySelector('#nav'); if(rn.dataset.auto){rn.querySelectorAll('.grp,button[data-p]').forEach(x=>x.remove());rn.removeAttribute('data-auto')}
+    root.querySelector('#draftBanner').classList.remove('show');
+    root.querySelector('#pres').classList.remove('show');
+    root.querySelector('#presInner').innerHTML='';
+    root.querySelector('#status').textContent='';
+    root.querySelectorAll('.prompt > .copy').forEach(x=>x.remove());
+    return '<!DOCTYPE html>\n'+root.outerHTML;
+  }
+  document.getElementById('bSave').onclick=async()=>{
+    const html=serialize();
+    try{
+      if(window.showSaveFilePicker){
+        if(!handle) handle=await showSaveFilePicker({suggestedName:'AI교육_강의안.html',types:[{description:'HTML',accept:{'text/html':['.html']}}]});
+        const w=await handle.createWritable(); await w.write(html); await w.close();
+      }else{
+        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='AI교육_강의안.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      }
+      ls.del(KEY); banner.classList.remove('show'); say('파일로 저장했습니다');
+    }catch(e){ if(e.name!=='AbortError') say('저장 실패: '+e.message); }
+  };
+
+  // 슬라이드 표시
+  document.getElementById('bSlideTag').onclick=()=>document.body.classList.toggle('showslide');
+
+  // 발표 모드
+  const pres=document.getElementById('pres'), inner=document.getElementById('presInner');
+  let slides=[], idx=0;
+  function render(){
+    inner.innerHTML=''; const c=slides[idx].cloneNode(true); c.removeAttribute('contenteditable'); inner.appendChild(c);
+    document.getElementById('presNum').textContent=(idx+1)+' / '+slides.length;
+  }
+  document.getElementById('bPres').onclick=()=>{
+    const page=document.querySelector('section.page.on');
+    slides=[...page.querySelectorAll('.slide')];
+    if(!slides.length){say('이 페이지에는 슬라이드 블록이 없습니다');return}
+    idx=0; document.getElementById('presTitle').textContent=(page.querySelector('h2')||{}).textContent||'';
+    pres.classList.add('show'); render();
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  };
+  const go=n=>{idx=Math.max(0,Math.min(slides.length-1,idx+n));render()};
+  const exit=()=>{pres.classList.remove('show');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+  document.getElementById('pPrev').onclick=()=>go(-1);
+  document.getElementById('pNext').onclick=()=>go(1);
+  document.getElementById('pExit').onclick=exit;
+  document.addEventListener('keydown',e=>{
+    if(!pres.classList.contains('show'))return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    else if(e.key==='Escape')exit();
+  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pres.classList.contains('show'))pres.classList.remove('show')});
+
+  document.getElementById('bPrint').onclick=()=>window.print();
+})();
+</script>
+</body>
+</html>

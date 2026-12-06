@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="doc-version" content="2026-12-07-v1">
+<title>AI 교육 강의안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#f7f6f3; --paper:#fff; --ink:#1d1d1f; --sub:#5f6368; --line:#e4e2dc;
+  --accent:#2f5d50; --accent-soft:#e7efe9; --warn:#a4492a; --warn-soft:#f8ebe5;
+  --tip:#6b5a1e; --tip-soft:#f7f1dc; --code:#f3f2ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;font-size:16px;line-height:1.7;word-break:keep-all}
+a{color:var(--accent)}
+/* 레이아웃 */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:20px 14px}
+nav.side h1{font-size:17px;margin:0 6px 4px}
+nav.side .ver{font-size:12px;color:var(--sub);margin:0 6px 16px}
+nav.side .grp{font-size:12px;color:var(--sub);margin:16px 6px 4px;font-weight:600;letter-spacing:.02em}
+nav.side button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+nav.side button:hover{background:var(--bg)}
+nav.side button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{padding:28px 40px 120px;max-width:1040px;width:100%}
+.toolbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);padding:10px 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.toolbar .sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+.fmt{display:none;gap:4px}
+body.editing .fmt{display:flex}
+.status{font-size:13px;color:var(--sub)}
+.banner{display:none;background:var(--tip-soft);border:1px solid #e6d9a8;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+.banner.show{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* 페이지 */
+section.page{display:none}
+section.page.on{display:block}
+#doc[contenteditable=true]{outline:2px dashed #c9b87a;outline-offset:12px;border-radius:4px}
+h2{font-size:28px;line-height:1.35;margin:18px 0 6px}
+h3{font-size:20px;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+h4{font-size:16.5px;margin:22px 0 6px}
+p{margin:6px 0 10px}
+.lead{font-size:17.5px;color:var(--sub);margin-bottom:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13.5px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;background:#fff;margin:10px 0 16px;font-size:15px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f1f0ec;font-weight:600;white-space:nowrap}
+td.t{white-space:nowrap;color:var(--accent);font-weight:600;width:110px}
+ul,ol{margin:6px 0 12px;padding-left:22px}
+li{margin:3px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:12px 0}
+.box.tip{background:var(--tip-soft);border-color:#e9dcae}
+.box.warn{background:var(--warn-soft);border-color:#ecc9ba}
+.box.key{background:var(--accent-soft);border-color:#c8dccf}
+.box > b:first-child,.box > strong:first-child{display:block;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:12px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h4{margin:0 0 6px}
+.card .tag{font-size:12px;color:var(--accent);font-weight:600}
+.prompt{position:relative;background:var(--code);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px 12px 16px;margin:8px 0 14px;white-space:pre-wrap;font-size:15px;line-height:1.65}
+.prompt .copy,.notice .copy{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px}
+.notice{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;white-space:pre-wrap;margin:10px 0 18px;line-height:1.75}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ba > div{border-radius:10px;padding:10px 14px;font-size:15px}
+.ba .b{background:#f1f0ec}
+.ba .a{background:var(--accent-soft)}
+.ba .lbl{font-size:12px;font-weight:700;color:var(--sub)}
+.say{border-left:3px solid var(--tip);padding:4px 0 4px 14px;color:#3d3a30;margin:8px 0;font-style:normal}
+.say::before{content:"🎤 ";}
+.slide{position:relative}
+body.showslide .slide::after{content:"슬라이드";position:absolute;top:-10px;right:0;font-size:11px;background:var(--accent);color:#fff;padding:1px 7px;border-radius:6px}
+.check li{list-style:none;margin-left:-20px}
+.check li::before{content:"☐ ";color:var(--accent)}
+.hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:10px 0 18px}
+.hero h2{margin-top:0}
+.small{font-size:13.5px;color:var(--sub)}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+/* 발표 모드 */
+#pres{display:none;position:fixed;inset:0;background:#fbfaf7;z-index:100;flex-direction:column}
+#pres.show{display:flex}
+#pres .stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:5vh 7vw}
+#pres .inner{width:100%;max-width:1200px;font-size:clamp(20px,2.1vw,34px);line-height:1.55}
+#pres .inner h2{font-size:1.9em}
+#pres .inner h3{font-size:1.4em;border:0;margin-top:0;padding-top:0}
+#pres .inner h4{font-size:1.1em}
+#pres .inner table{font-size:.8em}
+#pres .inner .prompt{font-size:.85em}
+#pres .inner .copy,#pres .inner .slide::after{display:none}
+#pres .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub);background:#fff}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  nav.side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:16px 16px 100px}
+  .ba{grid-template-columns:1fr}
+  td.t{white-space:normal;width:auto}
+}
+@media print{
+  nav.side,.toolbar,.banner,.copy{display:none!important}
+  .app{display:block}
+  main{padding:0;max-width:none}
+  body{background:#fff}
+  section.page{display:block!important;break-after:page}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav">
+  <h1>AI 교육 강의안</h1>
+  <div class="ver">조니딥 모임 · 강의 상품 개발용<br><a href="../../index.html">← 강의 아카이브</a></div>
+  <div class="grp">시작</div>
+  <button data-p="overview">전체 개요</button>
+  <button data-p="cases">내 사례 모음</button>
+  <div class="grp">조니딥 모임 (6회차)</div>
+  <button data-p="m1">1회차 · 말로 만드는 내 도구</button>
+  <button data-p="m2">2회차 · 내 일 쪼개기</button>
+  <button data-p="m3">3회차 · 표를 대시보드로</button>
+  <button data-p="m4">4회차 · 대조와 검증</button>
+  <button data-p="m5">5회차 · 반복 일 맡기기</button>
+  <button data-p="m6">6회차 · 안전하게 + 발표회</button>
+  <div class="grp">강의 상품 (4종)</div>
+  <button data-p="c1">① 비개발자 AI 도구 만들기</button>
+  <button data-p="c2">② AI로 정확하게 일하기</button>
+  <button data-p="c3">③ 현장 지식 AI화</button>
+  <button data-p="c4">④ AI 활용 원칙과 리스크</button>
+  <div class="grp">자료</div>
+  <button data-p="recruit">모집 안내문·소개문</button>
+  <button data-p="prompts">프롬프트 카드 30선</button>
+  <button data-p="ops">운영 체크리스트·설문</button>
+  <button data-p="howto">이 파일 사용법</button>
+</nav>
+
+<main>
+<div class="toolbar">
+  <button class="btn" id="bEdit">✏️ 수정 모드</button>
+  <span class="fmt">
+    <button class="btn" data-cmd="bold"><b>B</b></button>
+    <button class="btn" data-cmd="h3">제목</button>
+    <button class="btn" data-cmd="insertUnorderedList">• 목록</button>
+    <button class="btn" data-cmd="insertOrderedList">1. 목록</button>
+    <button class="btn" data-cmd="removeFormat">서식 지우기</button>
+  </span>
+  <button class="btn pri" id="bSave">💾 파일로 저장</button>
+  <span class="sp"></span>
+  <span class="status" id="status"></span>
+  <button class="btn" id="bSlideTag">슬라이드 표시</button>
+  <button class="btn" id="bPres">▶ 발표 모드</button>
+  <button class="btn" id="bPrint">🖨 인쇄</button>
+</div>
+<div class="banner" id="draftBanner">
+  <span>이 브라우저에 파일로 저장하지 않은 수정본이 있습니다.</span>
+  <button class="btn" id="bLoadDraft">불러오기</button>
+  <button class="btn" id="bDropDraft">버리기</button>
+</div>
+
+<div id="doc">
+
+<!-- ===================== 전체 개요 ===================== -->
+<section class="page" id="overview">
+<div class="hero slide">
+  <div class="small">비개발자를 위한 실전 AI 교육</div>
+  <h2>코딩 몰라도, 내 일은 내가 고친다</h2>
+  <p class="lead">현업에서 직접 만들어 쓴 AI 업무 도구 사례를 바탕으로, 비개발자가 "말로 만들고 → 고치고 → 검증하는" 경험을 하도록 설계한 교육</p>
+  <div class="meta"><span class="chip">강사 염제명</span><span class="chip">기업교육 강사 7년</span><span class="chip">CX 현업 AI 실무 적용</span></div>
+</div>
+
+<h3>교육 철학 3원칙</h3>
+<div class="grid slide">
+  <div class="card"><div class="tag">원칙 1</div><h4>내 일에서 시작한다</h4><p>예제가 아니라 참가자가 실제로 귀찮아하는 일을 소재로 삼음. 내 문제여야 끝까지 만듦</p></div>
+  <div class="card"><div class="tag">원칙 2</div><h4>한 번에 완벽하게 만들지 않는다</h4><p>일단 만들고 "여기 바꿔 줘"로 고쳐 가는 대화가 핵심 기술. 첫 결과물은 초안일 뿐</p></div>
+  <div class="card"><div class="tag">원칙 3</div><h4>AI 결과는 검증한다</h4><p>숫자·사실은 기준 자료와 대조. "그럴듯함"과 "맞음"은 다름</p></div>
+</div>
+
+<h3>전체 지도</h3>
+<table>
+<tr><th>구분</th><th>조니딥 모임</th><th>강의 상품</th></tr>
+<tr><td>목적</td><td>함께 만들어 보는 경험, 강의 콘텐츠 실험장</td><td>기업·기관 대상 유료 교육</td></tr>
+<tr><td>대상</td><td>비개발자 직장인·개인</td><td>실무자, 사무관리직, CS·교육 담당, 리더</td></tr>
+<tr><td>형태</td><td>격주 2시간 × 6회, 소규모(8~12명)</td><td>2시간 특강 ~ 8차시 과정</td></tr>
+<tr><td>진행</td><td>사례 → 시연 → 각자 만들기 → 공유</td><td>개념 → 사례 → 실습 → 현업 적용 계획</td></tr>
+<tr><td>산출물</td><td>회차마다 내 도구·문서 1개</td><td>부서 업무에 바로 쓸 도구·지침·체크리스트</td></tr>
+</table>
+
+<h3>모임 → 강의 연결 구조</h3>
+<table>
+<tr><th>모임 회차</th><th>연결되는 강의 상품</th></tr>
+<tr><td>1회차 말로 만드는 내 도구 · 3회차 표를 대시보드로</td><td>① 비개발자 AI 도구 만들기</td></tr>
+<tr><td>4회차 대조와 검증</td><td>② AI로 정확하게 일하기</td></tr>
+<tr><td>2회차 내 일 쪼개기 · 5회차 반복 일 맡기기</td><td>③ 현장 지식 AI화 / ① 심화</td></tr>
+<tr><td>6회차 안전하게</td><td>④ AI 활용 원칙과 리스크</td></tr>
+</table>
+<div class="box tip"><b>운영 원칙</b>모임에서 참가자가 막힌 지점, 반응 좋았던 예시, 질문을 매회 기록 → 강의 교안의 "자주 막히는 곳" 자료로 축적</div>
+
+<h3>사용 도구 (설치 없이 웹에서)</h3>
+<ul>
+<li><b>Claude (claude.ai)</b> — 기본 도구. 대화로 HTML 도구·문서·표를 만들고 화면에서 바로 확인(아티팩트)</li>
+<li><b>ChatGPT</b> — 대안. 같은 프롬프트로 비교해 보기 좋음</li>
+<li><b>구글 시트</b> — 3·4회차 데이터 실습용</li>
+<li>심화(선택): Claude 데스크톱 앱의 Code 기능 — 파일 저장, 예약 작업 등. 모임에서는 시연만</li>
+</ul>
+</section>
+
+<!-- ===================== 사례 모음 ===================== -->
+<section class="page" id="cases">
+<h2>내 사례 모음</h2>
+<p class="lead">강의·모임에서 보여 줄 실제 적용 사례. 외부 강의에서는 회사명·고객정보·내부 수치 없이 "구조와 변화"만 소개</p>
+<div class="box warn"><b>외부 공개 원칙</b>화면 캡처는 비식별 데모 버전으로 다시 만들어 사용. 사내 시스템 화면, 실명, 연락처, 매출·금액 원자료는 사용하지 않음</div>
+
+<h3 class="slide">사례 1 · 피팅가이드 제작도구</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>제품별 사용 안내 문구와 사진을 문서 여러 개에 흩어서 관리, 진행 상황 파악이 어려움</div><div class="a"><div class="lbl">AFTER</div>HTML 파일 하나에 문구·사진·진행 상태를 넣고, 화면에서 바로 수정·확인</div></div>
+<p><b>교육 포인트</b> 파일 하나로 끝나는 도구가 비개발자에게 가장 쉬운 출발점. "데이터 + 화면 + 상태"를 한 곳에</p>
+
+<h3 class="slide">사례 2 · 현장 동행 기록지</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>현장 방문 후 메모·사진을 따로 정리하고 다시 보고서로 옮겨 적음</div><div class="a"><div class="lbl">AFTER</div>휴대폰으로 여는 기록지에 방문마다 바로 입력, 모아서 조회</div></div>
+<p><b>교육 포인트</b> 종이 양식 → 웹 양식 전환. 공개 주소로 올릴 땐 연락처 등 개인정보는 넣지 않도록 설계</p>
+
+<h3 class="slide">사례 3 · FAQ 편집 도구 + 작성 규칙</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>답변마다 글자 크기·표 모양이 제각각, 담당자가 바뀌면 문체도 바뀜</div><div class="a"><div class="lbl">AFTER</div>본문 크기·강조·표 형식 규칙을 정해 AI에게 주고, 같은 모양으로 답변 생성</div></div>
+<p><b>교육 포인트</b> AI에게 "우리 규칙"을 먼저 알려 주면 결과가 일정해짐 → 3번 강의 핵심</p>
+
+<h3 class="slide">사례 4 · 제품 카탈로그 웹페이지</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>PDF 카탈로그를 매번 다시 만들어 배포</div><div class="a"><div class="lbl">AFTER</div>제품 정보를 넣으면 갱신되는 웹 카탈로그, 직원용·본사용 보기 구분</div></div>
+<p><b>교육 포인트</b> 누가 무엇을 볼 수 있는지(권한) 정하는 게 기능보다 먼저</p>
+
+<h3 class="slide">사례 5 · 보고서 수백 건 전량 대조</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>두 시스템 자료를 눈으로 한 줄씩 맞춰 봄, 며칠 소요</div><div class="a"><div class="lbl">AFTER</div>AI로 기준 열을 맞춰 대조하고 불일치만 추려서 확인 → 전량 일치 확인</div></div>
+<p><b>교육 포인트</b> "무엇이 기준 자료인가"를 사람이 먼저 정함. 검증식(예: 세금 포함 금액 = 공급가 × 비율)으로 AI 결과를 다시 확인</p>
+
+<h3 class="slide">사례 6 · 월간·주간 보고 자동화</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>매주 여러 곳에서 숫자를 모아 시트·대시보드에 손으로 옮김</div><div class="a"><div class="lbl">AFTER</div>절차를 단계별 지시서(스킬)로 만들고, 매주 정해진 요일에 예약 실행</div></div>
+<p><b>교육 포인트</b> 자동화의 시작은 도구가 아니라 "내 절차를 글로 쓰기"</p>
+
+<h3 class="slide">사례 7 · 현황 대시보드</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>시트 숫자를 보고서용 그래프로 매번 새로 만듦</div><div class="a"><div class="lbl">AFTER</div>시트 데이터를 읽어 그래프·지표를 보여 주는 대시보드, 공유 주소 하나로 소통</div></div>
+<p><b>교육 포인트</b> 대시보드는 "무엇을 보고 결정할 것인가" 질문에서 출발</p>
+
+<h3 class="slide">사례 8 · 용어집과 쉬운 말 공지</h3>
+<div class="ba"><div class="b"><div class="lbl">BEFORE</div>같은 부품을 사람마다 다른 이름으로 부름, 공지가 어려운 말투</div><div class="a"><div class="lbl">AFTER</div>표준 용어집을 만들어 AI에 주고, 공지는 "고등학생도 이해하는 수준"으로 다시 쓰기</div></div>
+<p><b>교육 포인트</b> 용어 통일과 독자 수준 지정이 글 품질을 가장 크게 바꿈</p>
+
+<h3>실패·교훈 사례 (강의에서 특히 반응 좋음)</h3>
+<ul>
+<li><b>테스트를 실제 데이터에 했다가</b> 수정 기록까지 섞임 → 시험은 시험용 공간에서</li>
+<li><b>같은 로그인 정보를 쓰는 앱 두 개</b>에서 세션이 섞임 → 도구마다 저장 공간 분리</li>
+<li><b>AI가 추측으로 고친 버그</b>가 계속 재발 → 한 번 실패하면 원인부터 추적하게 지시</li>
+<li><b>문서 통째 덮어쓰기</b>로 목록 안 이미지가 사라짐 → 수정 후 결과 확인을 습관으로</li>
+<li><b>보안 정책이 바뀌어</b> 이미 쓰던 도구를 다른 곳으로 옮겨야 했음 → 회사 정책 확인이 먼저</li>
+</ul>
+</section>
+
+<!-- ===================== 모임 1회차 ===================== -->
+<section class="page" id="m1">
+<div class="hero slide">
+  <div class="small">조니딥 AI 모임 · 1회차</div>
+  <h2>말로 만드는 나만의 도구</h2>
+  <p class="lead">코딩 없이, 대화만으로 내 생활·업무 도구를 하나 완성해 집에 가져가기</p>
+  <div class="meta"><span class="chip">2시간</span><span class="chip">노트북 지참</span><span class="chip">Claude 웹</span></div>
+</div>
+
+<h3>목표</h3>
+<ul>
+<li>AI에게 원하는 도구를 설명하고 완성본을 받아 보는 경험</li>
+<li>"고쳐 줘" 대화로 결과물을 3번 이상 다듬어 보기</li>
+<li>만든 도구를 파일로 저장해 다시 열어 보기</li>
+</ul>
+
+<h3>사전 안내 (D-3 발송)</h3>
+<ul class="check">
+<li>노트북 + 충전기 지참 (태블릿은 불편)</li>
+<li>claude.ai 무료 가입 미리 해 오기 (구글 계정으로 1분)</li>
+<li>"요즘 귀찮은 반복 일 하나" 생각해 오기</li>
+<li>회사 자료·개인정보는 가져오지 않기</li>
+</ul>
+
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:15</td><td><b>체크인</b> 이름 + "요즘 귀찮은 일 하나" 한 문장씩. 진행자가 화이트보드에 받아 적기 (실습 주제 후보)</td></tr>
+<tr><td class="t">0:15~0:30</td><td><b>사례 소개</b> 피팅가이드 도구, 현장 기록지 BEFORE/AFTER (사례 1·2)</td></tr>
+<tr><td class="t">0:30~0:45</td><td><b>라이브 시연</b> 참가자가 말한 귀찮은 일 중 하나로 즉석에서 도구 만들기</td></tr>
+<tr><td class="t">0:45~0:55</td><td><b>요청 잘하는 법 3가지</b> (아래 슬라이드)</td></tr>
+<tr><td class="t">0:55~1:35</td><td><b>각자 만들기</b> 20분 만들기 → 옆 사람에게 보여 주기 → 20분 고치기</td></tr>
+<tr><td class="t">1:35~1:55</td><td><b>결과 공유</b> 1인 1분, 화면 보여 주며 "무엇을, 몇 번 고쳤나"</td></tr>
+<tr><td class="t">1:55~2:00</td><td><b>마무리</b> 과제 안내, 다음 회차 예고</td></tr>
+</table>
+
+<h3 class="slide">요청 잘하는 법 3가지</h3>
+<div class="slide">
+<ol>
+<li><b>누가, 언제 쓰는지</b> — "모임 총무인 내가 매달 회비 걷을 때 쓸 거야"</li>
+<li><b>넣을 것 → 보고 싶은 것</b> — "이름·금액을 넣으면, 안 낸 사람이 빨간색으로 보이게"</li>
+<li><b>한 번에 완벽하게 X</b> — 만든 뒤 "버튼 크게", "합계 추가"처럼 하나씩 고치기</li>
+</ol>
+</div>
+
+<h3>라이브 시연 대본</h3>
+<p class="say">자, 방금 OO님이 "모임 회비 걷는 게 귀찮다"고 하셨죠. 이걸 지금 바로 만들어 보겠습니다. 저는 코드 한 줄도 안 칩니다.</p>
+<h4>1단계 · 첫 요청</h4>
+<div class="prompt">독서 모임 총무가 매달 회비를 관리하는 도구를 HTML 파일 하나로 만들어 줘.
+- 회원 이름을 추가·삭제할 수 있고
+- 월별로 낸 사람을 체크하면
+- 안 낸 사람은 빨간색, 이번 달 총액은 위에 크게 보이게
+- 휴대폰에서도 보기 편하게</div>
+<p class="say">결과가 바로 오른쪽 화면에 나왔죠. 이제 써 보면서 마음에 안 드는 걸 말하면 됩니다.</p>
+<h4>2단계 · 고치기</h4>
+<div class="prompt">좋아. 두 가지만 바꿔 줘.
+1. 회비 금액을 회원마다 다르게 넣을 수 있게
+2. 창을 닫았다 열어도 입력한 내용이 남아 있게</div>
+<h4>3단계 · 더 고치기</h4>
+<div class="prompt">미납자 명단을 카톡에 붙여넣을 수 있게 "미납자 복사" 버튼을 만들어 줘. 문구는 "이번 달 회비 미납: 홍길동, 김철수" 형식으로.</div>
+<p class="say">3번 고쳤습니다. 처음부터 완벽하게 말한 게 아니라, 써 보면서 하나씩 말했어요. 이게 오늘 배울 전부입니다.</p>
+<div class="box tip"><b>시연 팁</b>시연 전에 한 번 미리 해 보되, 현장에서는 참가자 주제로 새로 만들기. 오류가 나도 "이럴 땐 이렇게 말해요"를 보여 주는 기회</div>
+
+<h3>실습 주제 예시 (아이디어 안 떠오르는 분용)</h3>
+<div class="grid">
+  <div class="card"><div class="tag">생활</div><h4>가계부</h4><div class="prompt">한 달 지출을 기록하는 가계부를 만들어 줘. 날짜·항목·금액·분류(식비/교통/여가)를 넣으면 분류별 합계를 막대그래프로 보여 줘.</div></div>
+  <div class="card"><div class="tag">생활</div><h4>운동 기록장</h4><div class="prompt">매일 운동한 종류와 시간을 기록하는 페이지를 만들어 줘. 달력 모양으로 운동한 날은 초록색, 이번 주 총 운동 시간을 위에 보여 줘.</div></div>
+  <div class="card"><div class="tag">모임</div><h4>출석 체크</h4><div class="prompt">모임 출석부를 만들어 줘. 회차별로 출석·지각·결석을 누르면 사람별 출석률이 자동 계산되고, 출석률 순으로 정렬돼.</div></div>
+  <div class="card"><div class="tag">업무</div><h4>업무 체크리스트</h4><div class="prompt">매주 월요일 해야 하는 업무 체크리스트를 만들어 줘. 항목을 추가·삭제할 수 있고, 체크한 개수가 진행률 막대로 보여. "새 주 시작" 버튼을 누르면 체크가 다 풀려.</div></div>
+  <div class="card"><div class="tag">업무</div><h4>견적 계산기</h4><div class="prompt">인테리어 견적 계산기를 만들어 줘. 면적(평)과 자재 등급(기본/중급/고급)을 고르면 예상 금액 범위가 나오고, 결과를 복사할 수 있어. 단가는 내가 나중에 바꿀 수 있게 맨 위에 모아 줘.</div></div>
+  <div class="card"><div class="tag">업무</div><h4>응대 멘트 모음</h4><div class="prompt">고객 응대 멘트 모음집을 만들어 줘. 상황별(지연 안내/환불/불만 접수) 탭이 있고, 멘트를 클릭하면 복사돼. 검색창도 넣어 줘.</div></div>
+  <div class="card"><div class="tag">취미</div><h4>독서 기록</h4><div class="prompt">읽은 책을 기록하는 페이지를 만들어 줘. 제목·저자·별점·한 줄 평을 넣으면 카드로 쌓이고, 별점순·최신순으로 볼 수 있어.</div></div>
+  <div class="card"><div class="tag">가족</div><h4>집안일 당번표</h4><div class="prompt">가족 4명의 집안일 당번표를 만들어 줘. 요일별로 설거지·빨래·청소를 돌아가며 자동 배정하고, 한 일은 체크해서 이번 주 누가 제일 많이 했는지 보여 줘.</div></div>
+</div>
+
+<h3>막힐 때 이렇게 (진행자용)</h3>
+<table>
+<tr><th>상황</th><th>이렇게 말하게 하기</th></tr>
+<tr><td>뭘 만들지 모르겠다</td><td>"오늘 하루 중 같은 걸 두 번 이상 적거나 계산한 일" 떠올리기 → 위 예시 카드 중 골라서 시작</td></tr>
+<tr><td>화면이 안 나온다 / 코드만 나온다</td><td>"HTML 파일 하나로, 화면에서 바로 보이게 만들어 줘" 다시 요청</td></tr>
+<tr><td>버튼이 안 눌린다</td><td>"OO 버튼을 눌러도 아무 일이 안 일어나. 고쳐 줘" — 증상을 그대로 말하기</td></tr>
+<tr><td>너무 복잡해졌다</td><td>"기능을 처음 세 개만 남기고 단순하게 다시 만들어 줘"</td></tr>
+<tr><td>디자인이 마음에 안 든다</td><td>"카카오톡처럼 / 애플 홈페이지처럼 깔끔하게" 비유로 말하기</td></tr>
+<tr><td>저장하고 싶다</td><td>오른쪽 위 다운로드 → .html 파일로 저장 → 더블클릭하면 다시 열림</td></tr>
+</table>
+
+<h3>과제 (다음 모임까지)</h3>
+<ul>
+<li>오늘 만든 도구를 일주일 동안 실제로 써 보기</li>
+<li>쓰면서 불편한 점 3개 적기 → 그중 1개 이상 AI에게 고쳐 달라고 하기</li>
+<li>단톡방에 "BEFORE 화면 / AFTER 화면" 한 장씩 올리기</li>
+</ul>
+
+<h3>진행자 메모</h3>
+<div class="box"><b>관찰 기록 (강의 자료용)</b>
+<ul><li>가장 많이 막힌 지점: </li><li>반응 좋았던 예시: </li><li>나온 질문: </li><li>다음에 바꿀 것: </li></ul></div>
+</section>
+
+<!-- ===================== 모임 2회차 ===================== -->
+<section class="page" id="m2">
+<div class="hero slide">
+  <div class="small">조니딥 AI 모임 · 2회차</div>
+  <h2>내 일 쪼개기</h2>
+  <p class="lead">내 업무를 작은 단위로 나누고, 그중 AI에게 맡길 일 / 내가 할 일 / 같이 할 일을 가려내기</p>
+  <div class="meta"><span class="chip">2시간</span><span class="chip">포스트잇·펜</span><span class="chip">Claude 웹</span></div>
+</div>
+
+<h3>목표</h3>
+<ul>
+<li>"AI를 어디에 써야 할지 모르겠다" → 내 일 목록에서 후보 3개 찾기</li>
+<li>업무를 "입력 → 처리 → 결과물" 단위로 쪼개는 법 익히기</li>
+<li>가장 쉬운 후보 하나를 그 자리에서 AI로 처리해 보기</li>
+</ul>
+
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:15</td><td><b>체크인</b> 지난 과제 공유 — 일주일간 써 본 도구, 고친 점</td></tr>
+<tr><td class="t">0:15~0:30</td><td><b>개념</b> 업무 쪼개기 3단계, 맡길 일 고르는 기준</td></tr>
+<tr><td class="t">0:30~0:55</td><td><b>개인 작업</b> 포스트잇에 지난주 한 일 적기 → 쪼개기</td></tr>
+<tr><td class="t">0:55~1:15</td><td><b>짝 토론</b> 서로의 목록 보고 "이건 AI가 할 수 있겠다" 표시해 주기</td></tr>
+<tr><td class="t">1:15~1:45</td><td><b>실습</b> 후보 1개를 AI로 처리해 보기</td></tr>
+<tr><td class="t">1:45~2:00</td><td><b>공유·마무리</b> "AI에게 맡길 일 1순위" 한 명씩 발표</td></tr>
+</table>
+
+<h3 class="slide">업무 쪼개기 3단계</h3>
+<div class="slide">
+<ol>
+<li><b>적기</b> — 지난주 한 일을 포스트잇 1장에 1개씩 (최소 15장)</li>
+<li><b>쪼개기</b> — 큰 일은 "무엇을 받아서 → 무엇을 하고 → 무엇을 내보내나"로 나누기</li>
+<li><b>분류하기</b> — 🤖 AI에게 / 🤝 같이 / 🙋 내가</li>
+</ol>
+</div>
+
+<h3 class="slide">AI에게 맡기기 좋은 일 5가지 신호</h3>
+<div class="slide">
+<ul>
+<li>매주·매달 <b>같은 방식</b>으로 반복한다</li>
+<li>자료를 <b>옮겨 적거나 모양을 바꾼다</b> (표 → 문서, 메모 → 보고서)</li>
+<li><b>규칙이 있다</b> (양식, 문체, 계산식)</li>
+<li>결과가 <b>맞는지 확인할 방법</b>이 있다</li>
+<li>틀려도 <b>큰 사고가 나지 않는다</b></li>
+</ul>
+</div>
+<div class="box warn"><b>내가 해야 하는 일</b>사람 마음을 다루는 대화, 최종 판단·결재, 책임이 따르는 숫자의 최종 확인, 회사가 금지한 시스템 작업</div>
+
+<h3>쪼개기 예시</h3>
+<table>
+<tr><th>큰 일</th><th>쪼갠 일</th><th>분류</th></tr>
+<tr><td rowspan="4">월간 매출 보고</td><td>여러 시트에서 숫자 모으기</td><td>🤝 같이 (자료는 내가, 합치기는 AI)</td></tr>
+<tr><td>지난달과 비교표 만들기</td><td>🤖 AI</td></tr>
+<tr><td>변동 원인 해석</td><td>🙋 나 (AI는 초안)</td></tr>
+<tr><td>보고서 문장 다듬기</td><td>🤖 AI</td></tr>
+<tr><td rowspan="3">고객 불만 응대</td><td>불만 내용 요약·분류</td><td>🤖 AI</td></tr>
+<tr><td>사과·안내 문구 초안</td><td>🤝 같이</td></tr>
+<tr><td>고객 통화</td><td>🙋 나</td></tr>
+<tr><td rowspan="3">신입 교육 준비</td><td>매뉴얼에서 핵심 뽑기</td><td>🤖 AI</td></tr>
+<tr><td>퀴즈 문제 만들기</td><td>🤖 AI</td></tr>
+<tr><td>현장 동행 코칭</td><td>🙋 나</td></tr>
+</table>
+
+<h3>실습 프롬프트</h3>
+<h4>내 업무 목록을 AI와 같이 쪼개기</h4>
+<div class="prompt">나는 [직무/역할]이야. 지난주에 한 일을 적어 볼게.
+- [일1]
+- [일2]
+- [일3]
+...
+각 일을 "받는 자료 → 하는 일 → 내보내는 결과물"로 쪼개서 표로 정리해 줘.
+그리고 각 단계마다 AI에게 맡기기 좋은지 상/중/하로 평가하고 이유를 한 줄씩 적어 줘.
+판단이나 책임이 필요한 일은 "사람"으로 표시해 줘.</div>
+<h4>후보 하나를 바로 해 보기</h4>
+<div class="prompt">방금 표에서 "상"으로 나온 [일 이름]을 지금 해 보고 싶어.
+내가 어떤 자료를 주면 되는지 먼저 알려 주고, 예시 자료로 한 번 시범을 보여 줘.</div>
+
+<h3>막힐 때 이렇게</h3>
+<table>
+<tr><th>상황</th><th>도움말</th></tr>
+<tr><td>한 일이 잘 안 떠오른다</td><td>달력·메일 보낸 편지함·카톡 대화방을 훑어보기</td></tr>
+<tr><td>내 일은 다 사람이 해야 한다</td><td>"준비하는 일"을 찾기 — 회의 자체는 사람, 회의 자료·회의록은 AI</td></tr>
+<tr><td>너무 잘게 쪼갰다</td><td>"10분 이상 걸리는 단위"까지만</td></tr>
+</table>
+
+<h3>과제</h3>
+<ul>
+<li>"AI에게 맡길 일" 1순위를 일주일간 실제로 AI와 해 보기</li>
+<li>걸린 시간 BEFORE/AFTER 기록 (대략이라도)</li>
+</ul>
+</section>
+
+<!-- ===================== 모임 3회차 ===================== -->
+<section class="page" id="m3">
+<div class="hero slide">
+  <div class="small">조니딥 AI 모임 · 3회차</div>
+  <h2>표를 대시보드로</h2>
+  <p class="lead">엑셀·구글 시트에 쌓인 숫자를 한눈에 보이는 현황판으로 바꾸기</p>
+  <div class="meta"><span class="chip">2시간</span><span class="chip">샘플 데이터 제공</span><span class="chip">Claude 웹 + 구글 시트</span></div>
+</div>
+
+<h3>목표</h3>
+<ul>
+<li>"무엇을 보고 결정할 것인가"부터 정하는 대시보드 기획</li>
+<li>표 데이터를 AI에 주고 그래프·지표 화면 만들기</li>
+<li>숫자가 맞는지 원본과 대조하는 습관</li>
+</ul>
+
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:10</td><td><b>체크인</b> 지난 과제 — 맡겨 본 일, 줄어든 시간</td></tr>
+<tr><td class="t">0:10~0:25</td><td><b>사례</b> 현황 대시보드 BEFORE/AFTER (사례 7)</td></tr>
+<tr><td class="t">0:25~0:40</td><td><b>개념</b> 좋은 대시보드 3질문</td></tr>
+<tr><td class="t">0:40~0:55</td><td><b>시연</b> 샘플 데이터로 대시보드 만들기</td></tr>
+<tr><td class="t">0:55~1:40</td><td><b>실습</b> 샘플 또는 내 데이터(개인정보 없는 것)로 만들기 → 숫자 검산</td></tr>
+<tr><td class="t">1:40~2:00</td><td><b>공유</b> "이 화면을 보고 어떤 결정을 할 수 있나" 발표</td></tr>
+</table>
+
+<h3 class="slide">좋은 대시보드 3질문</h3>
+<div class="slide">
+<ol>
+<li><b>누가</b> 보는가? — 나 혼자 / 팀장 / 모임 전체</li>
+<li><b>보고 나서 무엇을 결정</b>하는가? — "이번 달 지출 줄일 항목 고르기"</li>
+<li><b>숫자 하나만 남긴다면</b> 무엇인가? — 그게 맨 위 큰 숫자</li>
+</ol>
+</div>
+
+<h3>샘플 데이터 (복사해서 사용)</h3>
+<p>모임 회비·지출 장부. 참가자에게 그대로 복사해 AI에게 붙여넣게 함</p>
+<div class="prompt">날짜,구분,항목,금액,담당
+2026-01-05,수입,1월 회비,240000,총무
+2026-01-12,지출,대관료,80000,총무
+2026-01-12,지출,다과,35000,회원A
+2026-01-26,지출,도서 구입,62000,회원B
+2026-02-02,수입,2월 회비,220000,총무
+2026-02-09,지출,대관료,80000,총무
+2026-02-09,지출,다과,41000,회원C
+2026-02-23,지출,강사 사례비,100000,총무
+2026-03-02,수입,3월 회비,260000,총무
+2026-03-09,지출,대관료,80000,총무
+2026-03-09,지출,다과,38000,회원A
+2026-03-23,지출,도서 구입,54000,회원D</div>
+
+<h3>시연 프롬프트</h3>
+<div class="prompt">아래는 우리 모임의 회비·지출 장부야. 총무가 매달 회원들에게 보여 줄 현황판을 HTML 하나로 만들어 줘.
+- 맨 위: 현재 잔액(큰 숫자), 이번 달 수입·지출
+- 월별 수입/지출 막대그래프
+- 지출 항목별 비중 (어디에 제일 많이 썼나)
+- 맨 아래: 원본 장부 표
+숫자는 원 단위 쉼표 넣어 줘.
+
+[데이터 붙여넣기]</div>
+<div class="prompt">계산이 맞는지 확인하고 싶어. 월별 수입 합계, 지출 합계, 최종 잔액을 계산 과정과 함께 표로 따로 보여 줘.</div>
+<div class="box key"><b>꼭 짚을 것 · 검산</b>AI가 만든 잔액을 계산기나 시트 SUM으로 한 번 더 확인. 샘플 기준 정답: 수입 720,000 / 지출 570,000 / 잔액 150,000</div>
+
+<h3>실습 데이터 아이디어</h3>
+<div class="grid">
+  <div class="card"><h4>가계부 3개월치</h4><p>"줄일 수 있는 지출 TOP 3"를 맨 위에</p></div>
+  <div class="card"><h4>운동·수면 기록</h4><p>요일별 평균, 컨디션과의 관계</p></div>
+  <div class="card"><h4>매장·지점별 판매 (가상)</h4><p>목표 대비 달성률 신호등 색</p></div>
+  <div class="card"><h4>독서 기록</h4><p>장르별 권수, 월별 독서량 추이</p></div>
+  <div class="card"><h4>고객 문의 유형 (가상)</h4><p>유형별 건수, 주간 증감</p></div>
+  <div class="card"><h4>업무 시간 기록</h4><p>일의 종류별 시간 비중 — 2회차와 연결</p></div>
+</div>
+<div class="prompt">[가상 데이터가 필요할 때] 소매점 5곳의 3개월 주간 판매 데이터를 가상으로 만들어 줘. 열은 주차, 매장, 판매수량, 매출, 목표매출. CSV로.</div>
+
+<h3>고칠 때 쓰는 말</h3>
+<ul>
+<li>"그래프 색을 2가지로만 — 수입은 초록, 지출은 회색"</li>
+<li>"월을 고르는 드롭다운을 넣어서 그 달만 보이게"</li>
+<li>"휴대폰 세로 화면에서 그래프가 한 줄에 하나씩 나오게"</li>
+<li>"숫자 옆에 지난달 대비 ▲▼ 표시"</li>
+</ul>
+
+<h3>과제</h3>
+<ul><li>내 실제 데이터 하나로 대시보드 만들어 보고, "이걸 보고 내린 결정 1개" 공유</li></ul>
+</section>
+
+<!-- ===================== 모임 4회차 ===================== -->
+<section class="page" id="m4">
+<div class="hero slide">
+  <div class="small">조니딥 AI 모임 · 4회차</div>
+  <h2>AI로 정확하게 — 대조와 검증</h2>
+  <p class="lead">두 자료를 맞춰 보고 틀린 곳만 찾아내기. 그리고 AI 결과를 믿기 전에 확인하는 법</p>
+  <div class="meta"><span class="chip">2시간</span><span class="chip">실습 자료 2종 제공</span><span class="chip">Claude 웹 + 시트</span></div>
+</div>
+
+<h3>목표</h3>
+<ul>
+<li>"기준 자료"를 먼저 정하고 대조하는 순서 익히기</li>
+<li>AI가 틀릴 수 있는 지점(누락, 추측, 계산 실수) 직접 체험</li>
+<li>검증 질문 3종 세트를 내 것으로</li>
+</ul>
+
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:10</td><td><b>체크인</b> 대시보드 과제 공유</td></tr>
+<tr><td class="t">0:10~0:25</td><td><b>퀴즈</b> AI 답 중 틀린 곳 찾기 게임 (아래)</td></tr>
+<tr><td class="t">0:25~0:40</td><td><b>사례</b> 보고서 수백 건 대조 (사례 5) — 기준 자료를 정하는 이야기</td></tr>
+<tr><td class="t">0:40~1:25</td><td><b>실습</b> 참가 신청 명단 vs 입금 내역 대조</td></tr>
+<tr><td class="t">1:25~1:45</td><td><b>검증 실습</b> AI 결과를 시트로 다시 확인</td></tr>
+<tr><td class="t">1:45~2:00</td><td><b>마무리</b> 내 일에서 대조가 필요한 곳 찾기</td></tr>
+</table>
+
+<h3 class="slide">대조의 4단계</h3>
+<div class="slide">
+<ol>
+<li><b>기준 정하기</b> — 둘 중 무엇이 맞는 자료인가? (사람이 결정)</li>
+<li><b>열쇠 정하기</b> — 무엇으로 짝을 맞추나? (이름? 전화 뒷자리? 주문번호?)</li>
+<li><b>차이만 뽑기</b> — 한쪽에만 있음 / 둘 다 있는데 값이 다름</li>
+<li><b>다시 세기</b> — 전체 건수·합계가 원본과 같은지</li>
+</ol>
+</div>
+
+<h3>실습 자료 (가상)</h3>
+<h4>자료 A · 참가 신청 명단</h4>
+<div class="prompt">이름,연락처뒷자리,신청인원,참가비
+김하늘,1234,2,40000
+이바다,5678,1,20000
+박산들,2345,1,20000
+최노을,8765,3,60000
+정새벽,1111,1,20000
+한구름,2222,2,40000
+윤별님,3333,1,20000
+강보라,4444,1,20000</div>
+<h4>자료 B · 통장 입금 내역</h4>
+<div class="prompt">입금일,입금자명,금액
+12/01,김하늘,40000
+12/01,이바다,20000
+12/02,박산들,10000
+12/02,최노을,60000
+12/03,한구름,40000
+12/03,윤별,20000
+12/04,강보라,20000
+12/04,오햇살,20000</div>
+<div class="box tip"><b>진행자용 정답</b>
+<ul>
+<li>박산들: 10,000원 덜 입금</li>
+<li>정새벽: 입금 없음</li>
+<li>윤별님 ↔ "윤별": 이름 일부만 입금 → 같은 사람인지 확인 필요 (AI가 단정하면 안 됨)</li>
+<li>오햇살: 신청 명단에 없는 입금</li>
+<li>합계: 신청 240,000 / 입금 230,000</li>
+</ul></div>
+
+<h3>실습 프롬프트</h3>
+<div class="prompt">두 자료를 대조해 줘. 기준은 "참가 신청 명단"이야.
+1. 신청했는데 입금 안 한 사람
+2. 금액이 다른 사람 (차액 포함)
+3. 입금했는데 명단에 없는 사람
+4. 이름이 비슷해서 같은 사람인지 애매한 경우는 따로 "확인 필요"로 표시하고, 단정하지 마
+마지막에 양쪽 전체 건수와 합계를 비교해 줘.
+
+[자료 A]
+[자료 B]</div>
+
+<h3 class="slide">검증 질문 3종 세트</h3>
+<div class="slide">
+<div class="prompt">① 전체 건수와 합계를 원본 기준으로 다시 세어 줘. 처음 답과 다르면 알려 줘.</div>
+<div class="prompt">② 방금 답 중에서 추측한 부분, 자료에 없는데 채운 부분이 있으면 전부 표시해 줘.</div>
+<div class="prompt">③ 내가 시트에서 직접 확인할 수 있게, 확인 방법(수식이나 필터 조건)을 알려 줘.</div>
+</div>
+
+<h3>틀린 곳 찾기 퀴즈 (체크인용)</h3>
+<p>아래는 AI가 썼다고 가정한 답. 틀린 곳 3개를 찾으면 승리</p>
+<div class="box">"이번 분기 모임은 총 3회 열렸고, 1월 지출 117,000원, 2월 지출 221,000원, 3월 지출 172,000원으로 합계 510,000원입니다. 가장 많이 쓴 항목은 다과비입니다."</div>
+<div class="small">정답 (3회차 샘플 기준): ① 1월 지출은 177,000원 ② 합계는 570,000원 ③ 가장 많이 쓴 항목은 대관료(240,000원). 2월·3월 금액은 맞음</div>
+
+<h3>내 일에서 찾아보기</h3>
+<ul>
+<li>주문 목록 vs 출고 목록</li>
+<li>재고 장부 vs 실사 결과</li>
+<li>교육 신청자 vs 실제 출석자</li>
+<li>청구서 vs 계약 단가표</li>
+<li>회원 명단 vs 단톡방 인원</li>
+</ul>
+<div class="box warn"><b>주의</b>회사 실데이터는 이름·연락처를 지우거나 가명으로 바꾼 뒤 사용. 회사가 허용한 AI 도구인지 먼저 확인</div>
+</section>
+
+<!-- ===================== 모임 5회차 ===================== -->
+<section class="page" id="m5">
+<div class="hero slide">
+  <div class="small">조니딥 AI 모임 · 5회차</div>
+  <h2>반복 일 맡기기 — 나만의 비서 지시서</h2>
+  <p class="lead">매번 같은 설명을 반복하지 않도록, 내 규칙과 절차를 한 번 써 두고 계속 쓰기</p>
+  <div class="meta"><span class="chip">2시간</span><span class="chip">2회차 결과물 지참</span><span class="chip">Claude 프로젝트 기능</span></div>
+</div>
+
+<h3>목표</h3>
+<ul>
+<li>"지시서(지침)" 개념 이해 — AI에게 주는 업무 매뉴얼</li>
+<li>내 반복 업무 1개의 지시서 작성, 프로젝트에 넣어 실행</li>
+<li>예약 실행·자동화가 어디까지 가능한지 시연으로 보기</li>
+</ul>
+
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:10</td><td><b>체크인</b> 4회차 이후 대조해 본 경험</td></tr>
+<tr><td class="t">0:10~0:25</td><td><b>사례</b> 월간·주간 보고 자동화 (사례 6), 용어집 (사례 8)</td></tr>
+<tr><td class="t">0:25~0:40</td><td><b>개념</b> 좋은 지시서의 5칸</td></tr>
+<tr><td class="t">0:40~1:20</td><td><b>실습</b> 지시서 쓰기 → 프로젝트에 넣기 → 같은 일 3번 시켜 보기</td></tr>
+<tr><td class="t">1:20~1:40</td><td><b>시연</b> 예약 실행 (진행자 PC로 Claude 데스크톱 앱 시연)</td></tr>
+<tr><td class="t">1:40~2:00</td><td><b>공유</b> 지시서 서로 바꿔서 실행해 보기 — 남이 써도 같은 결과가 나오나?</td></tr>
+</table>
+
+<h3 class="slide">좋은 지시서의 5칸</h3>
+<div class="slide">
+<table>
+<tr><th>칸</th><th>쓸 내용</th><th>예시</th></tr>
+<tr><td>역할</td><td>AI가 누구인지</td><td>"너는 독서 모임 총무를 돕는 비서야"</td></tr>
+<tr><td>재료</td><td>내가 무엇을 줄지</td><td>"회원 출석표와 회비 장부를 붙여넣을 거야"</td></tr>
+<tr><td>절차</td><td>순서대로 할 일</td><td>"1) 출석률 계산 2) 미납자 확인 3) 공지 작성"</td></tr>
+<tr><td>규칙</td><td>꼭 지킬 것</td><td>"존댓말, 이모지 1개, 금액은 쉼표"</td></tr>
+<tr><td>결과 모양</td><td>어떻게 내보낼지</td><td>"카톡에 바로 붙일 수 있는 글 + 확인용 표"</td></tr>
+</table>
+</div>
+
+<h3>지시서 예시 1 · 모임 월간 공지</h3>
+<div class="prompt">[역할] 너는 독서 모임 "책밤"의 총무 비서야.
+[재료] 내가 이번 달 출석표, 회비 장부, 다음 모임 정보를 붙여넣을 거야.
+[절차]
+1. 회원별 이번 달 출석 여부와 누적 출석률 계산
+2. 회비 미납자 확인
+3. 다음 모임 안내 공지 작성
+[규칙]
+- 존댓말, 따뜻하지만 짧게 (5줄 이내)
+- 미납자 이름은 공지에 쓰지 말고 총무용 표에만
+- 금액은 원 단위 쉼표
+- 모르는 정보는 지어내지 말고 [확인 필요]로 남기기
+[결과 모양]
+① 단톡방용 공지 (복사용)
+② 총무용 확인 표 (출석률, 미납자)</div>
+
+<h3>지시서 예시 2 · 주간 업무 보고</h3>
+<div class="prompt">[역할] 너는 내 주간 보고서 작성 비서야.
+[재료] 이번 주 한 일 메모(두서없음)를 붙여넣을 거야.
+[절차]
+1. 메모를 "완료 / 진행 중 / 다음 주 계획 / 이슈"로 분류
+2. 각 항목을 한 줄 개조식으로 정리
+3. 숫자가 있으면 지난주와 비교 문장 추가
+[규칙]
+- 문장은 명사형으로 끝내기 (예: "~완료", "~예정")
+- 항목당 25자 내외
+- 메모에 없는 성과는 절대 추가하지 않기
+[결과 모양] 사내 메신저에 붙일 수 있는 텍스트</div>
+
+<h3>지시서 예시 3 · 고객 문의 답변</h3>
+<div class="prompt">[역할] 너는 피트니스 센터 고객 응대 문구를 다듬는 도우미야.
+[재료] 고객 문의 내용과 내가 쓴 답변 초안을 줄 거야.
+[절차] 1) 고객이 원하는 것 한 줄 요약 2) 초안에서 빠진 안내 확인 3) 다듬은 답변 제시
+[규칙]
+- 사과는 한 번만, 핑계처럼 들리는 말 금지
+- 정해진 용어 사용: "PT" 대신 "개인 레슨", "쌤" 대신 "코치님"
+- 보증 기간·금액 등 정책은 내가 준 내용만 사용, 모르면 "확인 후 안내"
+[결과 모양] 다듬은 답변 + 바꾼 이유 3줄</div>
+
+<h3>실습 순서</h3>
+<ol>
+<li>2회차에서 고른 "AI에게 맡길 일"을 5칸에 맞춰 쓰기 (지시서 템플릿 사용)</li>
+<li>Claude에서 <b>프로젝트</b> 새로 만들기 → "지침"에 지시서 붙여넣기</li>
+<li>프로젝트 안에서 새 대화 3개를 열어 같은 일 시키기 → 결과가 일정한지 확인</li>
+<li>다르게 나온 부분이 있으면 규칙 칸에 한 줄 추가</li>
+</ol>
+<div class="prompt">[지시서 다듬기] 아래는 내가 쓴 업무 지시서야. 다른 사람이 이걸 그대로 써도 같은 결과가 나오려면 무엇이 빠졌는지 질문 5개로 물어봐 줘. 내가 답하면 지시서를 고쳐 줘.
+
+[지시서]</div>
+
+<h3>시연 · 예약 실행 (진행자)</h3>
+<ul>
+<li>Claude 데스크톱 앱에서 "매주 월요일 9시에 이 일 해 줘" 예약 작업 보여 주기</li>
+<li>스킬: 지시서를 파일로 저장해 두고 "/월간보고"처럼 이름으로 부르는 방식</li>
+<li>메시지: 예약·스킬도 결국 <b>오늘 쓴 지시서</b>가 핵심 재료</li>
+</ul>
+<div class="box warn"><b>자동화 주의</b>자동으로 메일·메시지를 보내거나 결제하는 일은 마지막 단계에 사람이 확인하도록 설계</div>
+
+<h3>과제</h3>
+<ul><li>지시서로 일주일 동안 3번 이상 실행, 규칙을 몇 줄 추가했는지 기록</li><li>6회차 발표 준비: 6주간 만든 것 중 가장 쓸모 있었던 것 1개</li></ul>
+</section>
+
+<!-- ===================== 모임 6회차 ===================== -->
+<section class="page" id="m6">
+<div class="hero slide">
+  <div class="small">조니딥 AI 모임 · 6회차</div>
+  <h2>안전하게 쓰기 + 결과 발표회</h2>
+  <p class="lead">6주간 만든 것을 나누고, 앞으로 혼자서도 안전하게 계속 쓰기 위한 원칙 정리</p>
+  <div class="meta"><span class="chip">2시간 30분</span><span class="chip">발표 1인 3분</span><span class="chip">간단한 다과</span></div>
+</div>
+
+<h3>진행 시간표</h3>
+<table>
+<tr><td class="t">0:00~0:40</td><td><b>안전하게 쓰기</b> 사례 퀴즈 + 원칙 5가지</td></tr>
+<tr><td class="t">0:40~0:50</td><td><b>휴식</b></td></tr>
+<tr><td class="t">0:50~1:50</td><td><b>결과 발표회</b> 1인 3분 + 질문 1분</td></tr>
+<tr><td class="t">1:50~2:15</td><td><b>회고</b> 6주 돌아보기 (아래 질문)</td></tr>
+<tr><td class="t">2:15~2:30</td><td><b>수료</b> 다음 시즌 안내, 단체 사진</td></tr>
+</table>
+
+<h3 class="slide">이건 괜찮을까? 퀴즈</h3>
+<div class="slide">
+<table>
+<tr><th>상황</th><th>답</th></tr>
+<tr><td>고객 명단(이름·전화번호)을 개인 AI 계정에 붙여넣고 정리</td><td>❌ 개인정보. 가명 처리하거나 회사 허용 도구로</td></tr>
+<tr><td>회사가 막아 둔 사내 시스템을 AI로 자동 조회</td><td>❌ 회사 정책 위반. 허용된 공식 방법만</td></tr>
+<tr><td>AI가 만든 통계를 확인 없이 보고서에 사용</td><td>⚠️ 원본과 대조 후 사용</td></tr>
+<tr><td>만든 도구를 공개 주소로 올림 (연락처 포함)</td><td>❌ 공개 주소엔 개인정보 넣지 않기</td></tr>
+<tr><td>AI가 쓴 글을 내 이름으로 블로그에</td><td>⚠️ 가능. 사실 확인·내 경험 추가, 남의 글 베끼지 않았는지 확인</td></tr>
+<tr><td>테스트 삼아 실제 운영 데이터를 고쳐 봄</td><td>❌ 시험은 복사본·시험용 공간에서</td></tr>
+</table>
+</div>
+
+<h3 class="slide">안전하게 쓰는 5가지 원칙</h3>
+<div class="slide">
+<ol>
+<li><b>개인정보는 지우고</b> 넣는다 — 이름은 A, B로, 연락처는 삭제</li>
+<li><b>회사 정책을 먼저</b> 확인한다 — 허용 도구, 금지 시스템</li>
+<li><b>숫자와 사실은 검증</b>한다 — 4회차 검증 질문 3종</li>
+<li><b>시험은 복사본</b>에서 한다 — 원본 백업 후</li>
+<li><b>보내기·결제·삭제는 사람이</b> 마지막에 누른다</li>
+</ol>
+</div>
+
+<h3>발표 양식 (1인 3분)</h3>
+<div class="prompt">1. 내가 만든 것: (도구/지시서/대시보드 이름)
+2. BEFORE: 전에는 이렇게 했다
+3. AFTER: 지금은 이렇게 한다 (화면 보여 주기)
+4. 줄어든 시간 / 달라진 점
+5. 가장 많이 막혔던 순간과 해결한 말 한마디</div>
+<div class="prompt">[발표 준비 도우미] 내가 6주 동안 AI로 만든 것과 과정을 적을게. 3분 발표 대본을 위 5개 항목 순서로, 말하듯이 써 줘. 자랑보다는 솔직한 시행착오가 들어가게.
+
+[내용]</div>
+
+<h3>회고 질문</h3>
+<ul>
+<li>6주 전의 나와 지금, AI를 대하는 태도가 어떻게 달라졌나?</li>
+<li>가장 쓸모 있었던 한마디(프롬프트)는?</li>
+<li>앞으로 혼자서 계속 해 볼 일 1가지는?</li>
+<li>다음 시즌에 배우고 싶은 것은?</li>
+</ul>
+
+<h3>수료 후 연결</h3>
+<ul>
+<li>단톡방 유지: 월 1회 "이번 달 만든 것" 공유</li>
+<li>다음 시즌 주제 후보: 문서·발표자료 만들기, 홈페이지 만들기, 업무 자동화 심화</li>
+<li>참가자 결과물·후기 → 동의 받고 강의 홍보 자료로 활용</li>
+</ul>
+</section>
+
+<!-- ===================== 강의 ① ===================== -->
+<section class="page" id="c1">
+<div class="hero slide">
+  <div class="small">강의 상품 ①</div>
+  <h2>비개발자를 위한 AI 업무 도구 만들기</h2>
+  <p class="lead">코딩 없이 대화만으로, 우리 부서의 반복 업무를 덜어 주는 도구를 직접 만드는 실습 과정</p>
+  <div class="meta"><span class="chip">대상: 비개발 실무자</span><span class="chip">4차시(8h) / 8차시(16h)</span><span class="chip">정원 20명</span></div>
+</div>
+
+<h3>제안서용 한 줄 소개</h3>
+<div class="notice">현업 담당자가 직접 만들어 쓰는 AI 도구 사례를 바탕으로, 비개발 직원이 자기 업무의 체크리스트·양식·현황판을 대화만으로 만들고 고쳐 쓰는 실습 과정<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>학습 목표</h3>
+<ul>
+<li>내 업무에서 도구로 만들 대상 찾기</li>
+<li>요구사항을 말로 설명하고 결과물을 반복 수정하는 능력</li>
+<li>표 데이터를 현황판으로 바꾸고 숫자를 검증하는 습관</li>
+<li>교육 후 현업에서 쓸 도구 1개 이상 완성</li>
+</ul>
+
+<h3>차시 구성 (4차시 기본형)</h3>
+<table>
+<tr><th>차시</th><th>주제</th><th>내용</th><th>실습 산출물</th></tr>
+<tr><td>1</td><td>말로 만드는 도구</td><td>사례, 요청 3원칙, 라이브 시연</td><td>개인 체크리스트·계산기</td></tr>
+<tr><td>2</td><td>우리 부서 양식을 도구로</td><td>종이·엑셀 양식 분석, 입력→처리→결과 설계</td><td>부서 양식 웹 버전</td></tr>
+<tr><td>3</td><td>표를 현황판으로</td><td>대시보드 3질문, 그래프 선택, 검산</td><td>업무 현황판</td></tr>
+<tr><td>4</td><td>현업 적용과 공유</td><td>보안·공유 원칙, 결과 발표, 적용 계획</td><td>적용 계획서</td></tr>
+</table>
+
+<h3>8차시 확장형 추가 구성</h3>
+<table>
+<tr><td>5</td><td>여러 사람이 쓰는 도구 — 데이터 저장과 권한 개념(시연 중심)</td></tr>
+<tr><td>6</td><td>업무 쪼개기와 지시서 — 반복 일 맡기기</td></tr>
+<tr><td>7</td><td>대조와 검증 — 자료 비교 실습</td></tr>
+<tr><td>8</td><td>팀 프로젝트 발표 — 부서 공통 도구 1개</td></tr>
+</table>
+
+<h3>부서별 실습 예시</h3>
+<div class="grid">
+  <div class="card"><div class="tag">영업</div><h4>견적 계산기</h4><p>품목·수량·할인율 입력 → 견적 금액, 견적 문구 복사</p></div>
+  <div class="card"><div class="tag">CS</div><h4>응대 멘트 검색기</h4><p>상황별 멘트 탭, 검색, 클릭 복사</p></div>
+  <div class="card"><div class="tag">인사·교육</div><h4>교육 출석·만족도 현황판</h4><p>차수별 출석률, 만족도 평균, 주관식 요약</p></div>
+  <div class="card"><div class="tag">총무</div><h4>비품 대여 관리</h4><p>대여·반납 체크, 연체 빨간색</p></div>
+  <div class="card"><div class="tag">물류</div><h4>입출고 체크리스트</h4><p>품목별 체크, 누락 항목 강조</p></div>
+  <div class="card"><div class="tag">마케팅</div><h4>콘텐츠 일정표</h4><p>채널별 게시 일정 달력, 진행 상태</p></div>
+</div>
+
+<h3>평가·성과 지표</h3>
+<ul>
+<li>교육 중 완성한 도구 수 (1인 2개 이상 목표)</li>
+<li>4주 후 실제 사용 여부 설문</li>
+<li>업무 시간 절감 자기 보고 (BEFORE/AFTER)</li>
+</ul>
+
+<h3>준비 사항 (고객사 확인)</h3>
+<ul class="check">
+<li>사내 허용 AI 도구 (Claude/ChatGPT/사내 AI) 확인</li>
+<li>교육장 노트북·인터넷, 계정 사전 생성</li>
+<li>보안 정책: 실습에 쓸 수 있는 데이터 범위</li>
+<li>부서별 양식 샘플 사전 수집 (비식별)</li>
+</ul>
+</section>
+
+<!-- ===================== 강의 ② ===================== -->
+<section class="page" id="c2">
+<div class="hero slide">
+  <div class="small">강의 상품 ②</div>
+  <h2>AI로 정확하게 일하기</h2>
+  <p class="lead">AI가 "그럴듯하게 틀리는" 순간을 알아보고, 자료 대조·검증으로 믿을 수 있는 결과를 만드는 과정</p>
+  <div class="meta"><span class="chip">대상: 사무·관리·재무·운영</span><span class="chip">1일(6h)</span><span class="chip">정원 25명</span></div>
+</div>
+
+<h3>제안서용 한 줄 소개</h3>
+<div class="notice">AI 활용이 늘수록 커지는 "틀린 숫자" 리스크를 줄이기 위해, 기준 자료 설정 → 대조 → 검증의 절차를 실습으로 익히는 과정. 실제 대량 보고서 전량 대조 경험을 바탕으로 설계<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>학습 목표</h3>
+<ul>
+<li>AI 오류 유형(누락, 추측, 계산, 단정) 구분</li>
+<li>두 자료 대조의 4단계 절차 적용</li>
+<li>검증 질문과 시트 수식으로 결과 재확인</li>
+<li>"기준 자료" 판단 원칙 수립</li>
+</ul>
+
+<h3>시간표</h3>
+<table>
+<tr><td class="t">09:00~10:00</td><td><b>AI는 언제 틀리나</b> — 틀린 곳 찾기 퀴즈, 오류 유형 4가지</td></tr>
+<tr><td class="t">10:00~11:00</td><td><b>기준 자료가 먼저다</b> — 사례: 처음 서류 vs 현장 입력값, 무엇이 기준인가</td></tr>
+<tr><td class="t">11:00~12:00</td><td><b>대조 실습 1</b> — 신청 명단 vs 입금 내역</td></tr>
+<tr><td class="t">13:00~14:30</td><td><b>대조 실습 2</b> — 주문 vs 출고, 재고 장부 vs 실사 (부서별 선택)</td></tr>
+<tr><td class="t">14:30~15:30</td><td><b>검증 기술</b> — 검증 질문 3종, 합계 검산, 비율 검증식(예: 부가세 포함액 = 공급가 × 1.1)</td></tr>
+<tr><td class="t">15:30~16:00</td><td><b>우리 팀 검증 규칙</b> — 팀별 체크리스트 작성·발표</td></tr>
+</table>
+
+<h3 class="slide">AI 오류 유형 4가지</h3>
+<div class="slide">
+<table>
+<tr><th>유형</th><th>예</th><th>잡는 법</th></tr>
+<tr><td>누락</td><td>100건 중 97건만 처리</td><td>전체 건수 다시 세기</td></tr>
+<tr><td>추측</td><td>없는 값을 그럴듯하게 채움</td><td>"추측한 부분 표시해 줘"</td></tr>
+<tr><td>계산</td><td>합계·비율 오류</td><td>시트 수식으로 재계산</td></tr>
+<tr><td>단정</td><td>"윤별 = 윤별님"으로 확정</td><td>"애매하면 확인 필요로"</td></tr>
+</table>
+</div>
+
+<h3>핵심 사례 스토리</h3>
+<div class="box">
+<p><b>"총수량이 맞을 때만 고친다"</b> — 현장에서 입력한 최신 값과 처음 요청 서류의 값이 다를 때 무엇을 기준으로 할 것인가. 처음 서류를 기준으로 삼되, 전체 수량이 일치할 때만 정정한다는 원칙을 세워 혼란을 줄인 경험</p>
+<p><b>"숫자는 다른 방법으로 한 번 더"</b> — 수백 건 금액을 대조할 때, 공급가에 일정 비율을 곱한 값과 청구액이 맞는지 별도 검증식으로 확인 → 전량 일치</p>
+</div>
+
+<h3>실습 자료 세트</h3>
+<ul>
+<li>모임 4회차 자료(신청 vs 입금) 재사용</li>
+<li>주문 50건 vs 출고 48건 (누락 2, 수량 차이 3) — AI로 생성해 둘 것</li>
+<li>재고 장부 vs 실사표 (품목명 표기 흔들림 포함)</li>
+</ul>
+<div class="prompt">[실습 자료 만들기] 교육용 가상 데이터를 만들어 줘. 주문 목록 50건(주문번호, 품목, 수량, 단가)과 출고 목록 48건을 CSV로. 출고 목록에는 일부러 누락 2건, 수량 차이 3건, 품목명 띄어쓰기 차이 2건을 넣고, 정답표를 따로 줘.</div>
+
+<h3>산출물</h3>
+<ul><li>팀별 "AI 결과 검증 체크리스트" 1장</li><li>대조 프롬프트 템플릿 (부서 맞춤)</li></ul>
+</section>
+
+<!-- ===================== 강의 ③ ===================== -->
+<section class="page" id="c3">
+<div class="hero slide">
+  <div class="small">강의 상품 ③</div>
+  <h2>현장 지식을 AI에 가르치기</h2>
+  <p class="lead">용어집·응대 규칙·FAQ 형식을 정리해 AI에게 주고, 누가 써도 같은 품질의 안내·답변이 나오게 만드는 과정</p>
+  <div class="meta"><span class="chip">대상: CS·교육·영업지원·현장관리</span><span class="chip">1일(6h) 또는 2회×3h</span><span class="chip">정원 20명</span></div>
+</div>
+
+<h3>제안서용 한 줄 소개</h3>
+<div class="notice">사람마다 다른 용어와 응대 문구 때문에 생기는 고객 혼선을 줄이기 위해, 현장 지식을 용어집·규칙·지시서로 정리하고 AI가 일관되게 활용하도록 만드는 실습 과정. 기업교육 7년 + CX 현업 FAQ·용어집 구축 경험 기반<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>학습 목표</h3>
+<ul>
+<li>우리 조직 표준 용어집 초안 작성</li>
+<li>응대·FAQ 작성 규칙을 AI 지시서로 전환</li>
+<li>독자 수준에 맞게 다시 쓰기 (현장 직원·고객·신입)</li>
+<li>교육·온보딩 자료로 확장 (퀴즈, 요약 카드)</li>
+</ul>
+
+<h3>시간표</h3>
+<table>
+<tr><td class="t">1교시</td><td><b>같은 말, 다른 이름</b> — 용어 혼선 사례, 용어집이 필요한 이유</td></tr>
+<tr><td class="t">2교시</td><td><b>용어집 만들기</b> — 현장 표현 수집 → AI로 정리 → 표준어·금지어·설명</td></tr>
+<tr><td class="t">3교시</td><td><b>답변 규칙 만들기</b> — FAQ 형식(글자 크기·강조·표), 응대 원칙</td></tr>
+<tr><td class="t">4교시</td><td><b>지시서로 묶기</b> — 용어집 + 규칙 → AI 지시서, 프로젝트에 넣기</td></tr>
+<tr><td class="t">5교시</td><td><b>독자 수준 맞추기</b> — 같은 공지를 고등학생 수준/고객용/신입용으로</td></tr>
+<tr><td class="t">6교시</td><td><b>교육 자료로 확장</b> — 퀴즈, 요약 카드, 롤플레이 시나리오</td></tr>
+</table>
+
+<h3>용어집 예시 양식</h3>
+<table>
+<tr><th>표준 용어</th><th>쓰지 않는 말</th><th>설명</th><th>예문</th></tr>
+<tr><td>코치님</td><td>쌤, 트레이너</td><td>수업 담당자 호칭</td><td>"담당 코치님이 첫 수업 전에 연락드립니다"</td></tr>
+<tr><td>개인 레슨</td><td>PT</td><td>1:1 수업</td><td>"개인 레슨은 앱에서 예약하실 수 있습니다"</td></tr>
+<tr><td>일시 정지</td><td>홀딩</td><td>이용 기간을 잠시 멈추는 것</td><td>"출장 기간에는 일시 정지를 신청해 주세요"</td></tr>
+<tr><td>이용권 / 회원권 / 수강권</td><td>(혼용 금지)</td><td>기간제는 이용권, 가입 자격은 회원권, 횟수제는 수강권</td><td>"남은 수강권은 5회입니다"</td></tr>
+</table>
+<div class="small">※ 예시: 피트니스 센터. 실제 강의에서는 고객사 업종에 맞는 예시로 교체</div>
+
+<h3>실습 프롬프트</h3>
+<div class="prompt">[용어 수집 정리] 아래는 우리 팀이 실제로 쓰는 표현을 모은 거야. 같은 대상을 다르게 부르는 말끼리 묶고, 표준 용어 후보를 제안해 줘. 표: 대상 / 현재 쓰는 표현들 / 추천 표준 용어 / 이유
+
+[표현 목록]</div>
+<div class="prompt">[쉬운 말로] 아래 공지를 고등학생도 한 번에 이해하게 다시 써 줘. 학술 용어·한자어는 빼고, 필요한 곳엔 일상 비유를 하나만 넣어 줘. 원래 정보는 하나도 빠뜨리지 마.
+
+[공지]</div>
+<div class="prompt">[교육 자료로] 이 용어집으로 신입 직원용 퀴즈 10문제를 만들어 줘. 객관식 7개, 상황형 3개("고객이 이렇게 말하면 어떻게 답할까?"). 정답과 해설 포함.</div>
+
+<h3>산출물</h3>
+<ul><li>팀 표준 용어집 v1</li><li>응대·FAQ 작성 지시서</li><li>신입용 퀴즈·요약 카드</li></ul>
+</section>
+
+<!-- ===================== 강의 ④ ===================== -->
+<section class="page" id="c4">
+<div class="hero slide">
+  <div class="small">강의 상품 ④</div>
+  <h2>AI 활용 원칙과 리스크 — 리더 특강</h2>
+  <p class="lead">구성원이 AI를 쓰기 시작할 때 리더가 정해 줘야 할 것: 허용 범위, 검증 책임, 보안 원칙</p>
+  <div class="meta"><span class="chip">대상: 팀장·관리자</span><span class="chip">2시간</span><span class="chip">정원 제한 없음</span></div>
+</div>
+
+<h3>제안서용 한 줄 소개</h3>
+<div class="notice">현업에서 AI로 업무 도구를 직접 만들며 겪은 실제 시행착오(데이터 오염, 보안 정책 충돌, 검증 누락)를 바탕으로, 리더가 팀의 AI 활용 원칙을 세우도록 돕는 특강<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>시간표</h3>
+<table>
+<tr><td class="t">0:00~0:20</td><td><b>오프닝</b> 비개발자 한 명이 1년간 만든 것들 (사례 모음 요약)</td></tr>
+<tr><td class="t">0:20~0:50</td><td><b>무엇이 잘못될 수 있나</b> — 실패 사례 5가지</td></tr>
+<tr><td class="t">0:50~1:20</td><td><b>리더가 정할 5가지</b> — 허용 도구, 데이터 등급, 검증 책임, 공유 범위, 자동화 한계</td></tr>
+<tr><td class="t">1:20~1:50</td><td><b>워크숍</b> 우리 팀 AI 활용 가이드 1장 만들기</td></tr>
+<tr><td class="t">1:50~2:00</td><td><b>마무리</b> 구성원과 첫 대화 시작 문장</td></tr>
+</table>
+
+<h3 class="slide">실패 사례 5가지</h3>
+<div class="slide">
+<table>
+<tr><th>사례</th><th>교훈</th></tr>
+<tr><td>실제 운영 데이터로 테스트 → 기록 오염</td><td>시험 공간 분리</td></tr>
+<tr><td>같은 저장소를 쓰는 앱끼리 로그인 섞임</td><td>도구별 분리 설계</td></tr>
+<tr><td>공개 주소에 연락처 포함 위험</td><td>공개 범위와 데이터 등급</td></tr>
+<tr><td>보안 정책 변경으로 도구 이전</td><td>회사 정책 먼저 확인</td></tr>
+<tr><td>AI 추측 수정이 반복 실패</td><td>원인 추적 후 수정</td></tr>
+</table>
+</div>
+
+<h3 class="slide">리더가 정할 5가지</h3>
+<div class="slide">
+<ol>
+<li><b>허용 도구</b> — 어떤 AI를 업무에 써도 되나</li>
+<li><b>데이터 등급</b> — 넣어도 되는 것 / 지우고 넣을 것 / 절대 안 되는 것</li>
+<li><b>검증 책임</b> — AI 결과의 최종 확인은 누가</li>
+<li><b>공유 범위</b> — 만든 도구를 어디까지 공개하나</li>
+<li><b>자동화 한계</b> — 사람이 반드시 누를 버튼 (발송·결제·삭제)</li>
+</ol>
+</div>
+
+<h3>팀 AI 활용 가이드 템플릿</h3>
+<div class="prompt">[우리 팀 AI 활용 가이드]
+1. 써도 되는 도구:
+2. 데이터 등급
+   - 그대로 넣어도 됨:
+   - 지우고 넣기 (이름·연락처 등):
+   - 절대 금지:
+3. 검증 원칙: 숫자·사실은 ______ 가 확인 후 사용
+4. 공유: 만든 도구는 ______ 범위까지
+5. 사람이 반드시 할 일: 발송 / 결제 / 삭제 / 최종 결재
+6. 막히면 물어볼 사람:</div>
+<div class="prompt">[가이드 초안 만들기] 우리 팀은 [업무 설명]을 하고, [다루는 데이터 종류]를 다뤄. 위 템플릿을 채운 AI 활용 가이드 초안을 만들어 줘. 너무 막지도 너무 풀지도 않게, 구성원이 실제로 지킬 수 있는 수준으로.</div>
+</section>
+
+<!-- ===================== 모집 안내문 ===================== -->
+<section class="page" id="recruit">
+<h2>모집 안내문·소개문</h2>
+<p class="lead">복사 버튼으로 바로 붙여넣기. 날짜·장소·금액은 [ ] 부분만 수정</p>
+
+<h3>① 조니딥 모임 · 단톡방/카톡용 짧은 버전</h3>
+<div class="notice">🤖 코딩 몰라도 되는 AI 모임, 조니딥에서 엽니다
+
+"AI 써 보고는 싶은데 뭘 해야 할지 모르겠다"는 분들 모여요.
+매번 내 생활·업무 도구를 하나씩 직접 만들어 갑니다.
+
+📅 [1월 ○일(목)부터] 격주 저녁 [7시~9시], 총 6회
+📍 조니딥
+👥 [10]명 (비개발자 환영, 노트북만 있으면 OK)
+💰 [회비]
+✍️ 신청: [링크/연락처]
+
+1회차: 말로 만드는 나만의 도구 (가계부, 출석부, 계산기…)
+끝나고 나면 "내가 만든 것" 하나씩 들고 가세요 🙂<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>② 조니딥 모임 · 상세 버전 (인스타·블로그·신청 페이지용)</h3>
+<div class="notice">[조니딥 AI 모임 1기] 코딩 없이, 말로 만드는 내 일의 도구
+
+■ 이런 분께 추천해요
+· ChatGPT·Claude를 질문용으로만 써 본 분
+· 반복되는 엑셀·정리 업무가 지겨운 분
+· 개발은 모르지만 "나도 뭔가 만들어 보고 싶다"는 분
+
+■ 이런 걸 해요 (격주 6회)
+1회 말로 만드는 나만의 도구 — 대화만으로 가계부·체크리스트 완성
+2회 내 일 쪼개기 — AI에게 맡길 일 찾기
+3회 표를 대시보드로 — 숫자를 한눈에 보이는 현황판으로
+4회 대조와 검증 — AI가 틀리는 순간 잡아내기
+5회 반복 일 맡기기 — 나만의 비서 지시서 쓰기
+6회 안전하게 쓰기 + 결과 발표회
+
+■ 진행자
+염제명 — 기업교육 강사 7년, 현재 고객경험(CX) 현업에서 AI로 업무 도구를 직접 만들어 쓰는 비개발자
+
+■ 안내
+· 일시: [2027년 1월 ○일부터 격주 ○요일 19:00~21:00]
+· 장소: 조니딥 [주소]
+· 인원: [10]명 선착순
+· 참가비: [금액] (음료 포함)
+· 준비물: 노트북, claude.ai 가입(무료)
+· 신청: [링크]
+
+"한 번에 완벽하게"가 아니라 "만들고, 고치고, 또 고치는" 모임입니다.<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>③ SNS 한 줄 홍보 문구</h3>
+<div class="notice">· 코딩 0줄, 대화만으로 내 가계부를 만드는 2시간 — 조니딥 AI 모임
+· "AI 뭐에 써요?"라는 분들을 위한 모임. 내 일에서 시작합니다
+· 개발자 아닌 사람이 1년 동안 AI로 만든 업무 도구, 같이 만들어 봐요
+· 질문만 하던 AI, 이제 도구를 만들게 해 보세요<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>④ 참가 확정 안내 (D-3)</h3>
+<div class="notice">안녕하세요, 조니딥 AI 모임입니다 🙂
+[○월 ○일(○)] 첫 모임 안내드려요.
+
+⏰ [19:00] 시작 (10분 전 도착 부탁드려요)
+📍 조니딥 [주소/찾아오는 길]
+
+✅ 준비물
+1) 노트북 + 충전기
+2) claude.ai 가입 (구글 계정으로 1분, 무료)
+3) "요즘 귀찮은 반복 일" 하나 떠올려 오기
+
+⚠️ 회사 자료나 개인정보는 가져오지 않으셔도 됩니다. 실습용 예시를 준비해 둘게요.
+궁금한 점은 이 방에 편하게 남겨 주세요!<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>⑤ 기업 HRD 담당자용 강의 소개문 (메일·제안서)</h3>
+<div class="notice">안녕하세요, 기업교육 강사 염제명입니다.
+
+비개발 직원을 위한 실전 AI 교육 과정을 소개드립니다.
+7년간 기업교육 강사로 활동했고, 현재는 고객경험(CX) 현업에서 AI로 업무 도구·대시보드·FAQ 체계를 직접 만들어 운영하고 있습니다.
+"AI 교육을 들었는데 현업에서는 안 쓰게 된다"는 고민에서 출발해, 교육 중에 각자 자기 업무 도구를 완성하도록 설계했습니다.
+
+■ 과정 구성
+① 비개발자를 위한 AI 업무 도구 만들기 (4~8차시, 실습형)
+② AI로 정확하게 일하기 — 대조·검증 (1일)
+③ 현장 지식을 AI에 가르치기 — 용어집·응대 규칙 (1일)
+④ AI 활용 원칙과 리스크 — 리더 특강 (2시간)
+
+■ 특징
+· 실제 현업 적용 사례 기반 (구조와 변화 중심, 비식별)
+· 교육 중 1인 1도구 이상 완성
+· 귀사 보안 정책과 허용 도구에 맞춰 실습 설계
+
+상세 커리큘럼과 견적은 요청 주시면 바로 보내드리겠습니다.
+감사합니다.
+
+염제명 드림
+[연락처]<button class="btn copy" contenteditable="false">복사</button></div>
+
+<h3>⑥ 강사 프로필 요약 (제안서 첨부용)</h3>
+<div class="notice">염제명
+· 기업교육(HRD) 강사 7년 — 리더십, 커뮤니케이션, 워크숍 퍼실리테이션
+· 현 기업 고객경험(CX) 현업 — AI 활용 업무 도구·대시보드·FAQ 체계 구축
+· 비개발자로서 AI로 제작·운영한 도구: 제품 카탈로그, 현장 기록지, 보고 자동화, 현황 대시보드 등 10여 종
+· 강의 분야: 비개발자 AI 실무, AI 검증, 현장 지식 체계화, AI 활용 리더십<button class="btn copy" contenteditable="false">복사</button></div>
+</section>
+
+<!-- ===================== 프롬프트 카드 ===================== -->
+<section class="page" id="prompts">
+<h2>프롬프트 카드 30선</h2>
+<p class="lead">모임·강의 실습에서 나눠 주는 카드. [ ] 안만 바꿔서 사용</p>
+
+<h3>A. 만들기</h3>
+<h4>A1 · 도구 첫 요청</h4>
+<div class="prompt">[누가] [언제] 쓰는 [도구]를 HTML 파일 하나로 만들어 줘.
+- 넣는 것: [입력]
+- 보고 싶은 것: [결과]
+- 휴대폰에서도 보기 편하게</div>
+<h4>A2 · 예시 보여 주며 요청</h4>
+<div class="prompt">지금 이런 엑셀 표로 관리하고 있어. 이걸 화면에서 입력하고 볼 수 있는 도구로 바꿔 줘.
+[표 붙여넣기]</div>
+<h4>A3 · 질문부터 받기</h4>
+<div class="prompt">[도구]를 만들고 싶은데 뭘 정해야 할지 모르겠어. 만들기 전에 나한테 질문 5개만 해 줘.</div>
+<h4>A4 · 단순하게 시작</h4>
+<div class="prompt">기능은 딱 3개만: [기능1], [기능2], [기능3]. 나머지는 나중에 추가할게.</div>
+<h4>A5 · 디자인 비유</h4>
+<div class="prompt">디자인은 [카카오톡/토스/애플 홈페이지]처럼 깔끔하게, 색은 [두 가지]만 써 줘.</div>
+
+<h3>B. 고치기</h3>
+<h4>B1 · 하나씩 고치기</h4>
+<div class="prompt">좋아. 이것만 바꿔 줘: [바꿀 것]. 나머지는 그대로 둬.</div>
+<h4>B2 · 증상 그대로 말하기</h4>
+<div class="prompt">[버튼/화면]에서 [한 행동]을 하면 [기대한 결과] 대신 [실제 결과]가 나와. 원인을 먼저 설명하고 고쳐 줘.</div>
+<h4>B3 · 추측 수정 막기</h4>
+<div class="prompt">한 번 고쳤는데 그대로야. 추측으로 다시 고치지 말고, 어디서 문제가 생기는지 단계별로 확인한 다음 고쳐 줘.</div>
+<h4>B4 · 되돌리기</h4>
+<div class="prompt">방금 수정 전 버전이 더 나았어. 그 버전으로 돌아가서 [이것만] 바꿔 줘.</div>
+<h4>B5 · 저장 유지</h4>
+<div class="prompt">창을 닫았다 열어도 입력한 내용이 남아 있게 해 줘. 그리고 백업용으로 내보내기/불러오기 버튼도.</div>
+
+<h3>C. 정리·변환</h3>
+<h4>C1 · 메모 → 보고</h4>
+<div class="prompt">아래 두서없는 메모를 [완료/진행/계획/이슈]로 나눠 개조식으로 정리해 줘. 메모에 없는 내용은 추가하지 마.
+[메모]</div>
+<h4>C2 · 회의록</h4>
+<div class="prompt">아래 회의 기록을 결정 사항 / 할 일(담당·기한) / 보류 사항으로 정리해 줘. 담당이 불분명하면 [미정]으로.
+[기록]</div>
+<h4>C3 · 쉬운 말로</h4>
+<div class="prompt">아래 글을 [고등학생/고객/신입 직원]이 한 번에 이해하게 다시 써 줘. 정보는 빠짐없이, 어려운 말은 빼고.
+[글]</div>
+<h4>C4 · 표로</h4>
+<div class="prompt">아래 내용을 비교표로 만들어 줘. 열: [항목1], [항목2], [항목3]. 정보가 없는 칸은 "-"로.
+[내용]</div>
+<h4>C5 · 길이 맞추기</h4>
+<div class="prompt">이 글을 [3줄/카톡 한 화면/200자]로 줄여 줘. 꼭 남길 것: [핵심].</div>
+
+<h3>D. 데이터·대시보드</h3>
+<h4>D1 · 현황판</h4>
+<div class="prompt">[누가] 보고 [무엇을 결정]할 현황판을 만들어 줘. 맨 위에 [핵심 숫자] 크게, 아래에 [그래프 종류].
+[데이터]</div>
+<h4>D2 · 검산 표</h4>
+<div class="prompt">방금 숫자들을 계산 과정과 함께 표로 따로 보여 줘. 내가 계산기로 확인할 수 있게.</div>
+<h4>D3 · 가상 데이터</h4>
+<div class="prompt">교육용 가상 데이터를 만들어 줘. [주제], [행 수]행, 열은 [열 목록]. CSV로. 실제 사람 이름은 쓰지 마.</div>
+<h4>D4 · 시트 수식</h4>
+<div class="prompt">구글 시트에서 [하고 싶은 계산]을 하려면 어떤 수식을 쓰면 돼? A열은 [내용], B열은 [내용]이야.</div>
+<h4>D5 · 이상한 값 찾기</h4>
+<div class="prompt">이 데이터에서 다른 값들과 많이 다르거나, 빠졌거나, 형식이 이상한 행을 찾아 이유와 함께 알려 줘.
+[데이터]</div>
+
+<h3>E. 대조·검증</h3>
+<h4>E1 · 두 자료 대조</h4>
+<div class="prompt">두 자료를 대조해 줘. 기준은 [자료A]. 짝 맞추는 열은 [열].
+1) A에만 있음 2) B에만 있음 3) 값이 다름 4) 애매함(단정하지 말 것)
+마지막에 양쪽 건수·합계 비교.</div>
+<h4>E2 · 다시 세기</h4>
+<div class="prompt">전체 건수와 합계를 원본 기준으로 다시 세어 줘. 처음 답과 다르면 알려 줘.</div>
+<h4>E3 · 추측 표시</h4>
+<div class="prompt">방금 답 중에서 추측한 부분, 자료에 없는데 채운 부분을 전부 표시해 줘.</div>
+<h4>E4 · 확인 방법</h4>
+<div class="prompt">내가 직접 확인할 수 있게 확인 방법(시트 필터 조건이나 수식)을 알려 줘.</div>
+<h4>E5 · 반대 입장</h4>
+<div class="prompt">방금 결론이 틀렸다고 가정하고, 틀렸을 수 있는 이유 3가지를 찾아 줘.</div>
+
+<h3>F. 지시서·자동화</h3>
+<h4>F1 · 지시서 5칸</h4>
+<div class="prompt">[역할] 너는 [누구]야.
+[재료] 내가 [무엇]을 줄 거야.
+[절차] 1) 2) 3)
+[규칙] - - -
+[결과 모양] [형식]</div>
+<h4>F2 · 지시서 점검</h4>
+<div class="prompt">이 지시서를 다른 사람이 써도 같은 결과가 나오려면 무엇이 빠졌는지 질문 5개로 물어봐 줘.
+[지시서]</div>
+<h4>F3 · 내 절차 글로 쓰기</h4>
+<div class="prompt">내가 매주 하는 [업무]를 말로 설명할게. 이걸 누구나 따라 할 수 있는 단계별 절차서로 정리해 줘. 판단이 필요한 단계는 따로 표시.
+[설명]</div>
+<h4>F4 · 용어 규칙</h4>
+<div class="prompt">앞으로 답할 때 이 용어 규칙을 지켜 줘: [A 대신 B], [C 대신 D]. 규칙을 어긴 부분이 있으면 스스로 고쳐서 보여 줘.</div>
+<h4>F5 · 사람 확인 단계</h4>
+<div class="prompt">이 절차에서 실수하면 되돌리기 어려운 단계(발송·삭제·결제 등)를 찾아서, 사람이 확인해야 할 지점으로 표시해 줘.</div>
+</section>
+
+<!-- ===================== 운영 ===================== -->
+<section class="page" id="ops">
+<h2>운영 체크리스트·설문</h2>
+
+<h3>모임 운영 체크리스트</h3>
+<h4>D-14</h4>
+<ul class="check"><li>일정·장소(조니딥)·정원·참가비 확정</li><li>모집 안내문 게시 (모집 안내문 ①②)</li><li>신청 폼 준비 (이름, 연락처, 직무, AI 사용 경험, 기대하는 것)</li></ul>
+<h4>D-3</h4>
+<ul class="check"><li>참가 확정 안내 발송 (안내문 ④)</li><li>단톡방 개설</li><li>실습 자료·샘플 데이터 최종 확인</li></ul>
+<h4>D-1</h4>
+<ul class="check"><li>시연 리허설 (인터넷 끊김 대비 결과물 미리 저장)</li><li>프롬프트 카드 인쇄 또는 링크 준비</li><li>멀티탭·화면 연결 케이블 확인</li></ul>
+<h4>당일</h4>
+<ul class="check"><li>와이파이 비밀번호 안내판</li><li>가입 못 한 참가자 현장 가입 지원 (15분 일찍)</li><li>관찰 기록지 (막힌 지점·질문) 작성</li><li>결과물 사진 (참가자 동의 후)</li></ul>
+<h4>D+1</h4>
+<ul class="check"><li>감사 메시지 + 과제 리마인드</li><li>관찰 기록을 이 파일 "진행자 메모"에 옮기기</li><li>만족도 설문 발송</li></ul>
+
+<h3>신청 폼 문항</h3>
+<ol>
+<li>이름 / 연락처</li>
+<li>하는 일 (직무 또는 관심 분야)</li>
+<li>AI 사용 경험: 거의 없음 / 질문 정도 / 업무에 가끔 / 자주</li>
+<li>AI로 해결하고 싶은 일 한 가지</li>
+<li>노트북 지참 가능 여부</li>
+</ol>
+
+<h3>회차별 만족도 설문 (3분)</h3>
+<ol>
+<li>오늘 만든 것을 실제로 쓸 것 같다 (1~5)</li>
+<li>난이도: 쉬웠다 / 적당했다 / 어려웠다</li>
+<li>가장 도움이 된 순간은?</li>
+<li>가장 막혔던 순간은?</li>
+<li>다음 회차에 다뤘으면 하는 것은?</li>
+</ol>
+
+<h3>시즌 종료 설문 (강의 개발용)</h3>
+<ol>
+<li>6주 전과 비교해 AI 활용 자신감 변화 (전 1~5 / 후 1~5)</li>
+<li>가장 쓸모 있었던 회차와 이유</li>
+<li>줄어든 업무 시간 (주당 대략)</li>
+<li>이 모임을 동료·회사에 추천하겠다 (0~10)</li>
+<li>후기 한 줄 (홍보 활용 동의: 예/아니오)</li>
+</ol>
+
+<h3>관찰 기록표 (매회)</h3>
+<table>
+<tr><th>회차</th><th>막힌 지점</th><th>해결한 말</th><th>반응 좋았던 것</th><th>다음에 바꿀 것</th></tr>
+<tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td></td><td></td><td></td><td></td></tr>
+</table>
+</section>
+
+<!-- ===================== 사용법 ===================== -->
+<section class="page" id="howto">
+<h2>이 파일 사용법</h2>
+<h3>보기</h3>
+<ul><li>왼쪽 목차에서 회차·강의를 골라 봄</li><li>박스 오른쪽 위 "복사" 버튼: 안내문·프롬프트를 바로 복사</li></ul>
+<h3>브라우저에서 직접 수정</h3>
+<ol>
+<li>위쪽 <b>✏️ 수정 모드</b> 클릭 → 점선 안 글을 바로 고침</li>
+<li>굵게·제목·목록 버튼으로 간단한 서식</li>
+<li>고친 내용은 이 브라우저에 자동 임시 저장 (창을 닫아도 남음)</li>
+<li><b>💾 파일로 저장</b> → 크롬·엣지에선 이 파일에 바로 덮어쓰기 가능. 다른 브라우저는 다운로드 폴더에 저장되니 원래 파일과 바꿔 두기</li>
+</ol>
+<div class="box tip"><b>Claude에게 수정 요청할 때</b>먼저 "파일로 저장"으로 원본 파일을 최신으로 만든 뒤 요청. 그래야 브라우저에서 고친 내용과 섞이지 않음</div>
+<h3>발표 모드</h3>
+<ul>
+<li><b>▶ 발표 모드</b>: 지금 보는 페이지의 "슬라이드" 블록만 큰 글씨로 한 장씩</li>
+<li>→ / Space 다음, ← 이전, Esc 종료</li>
+<li><b>슬라이드 표시</b>를 누르면 어떤 블록이 슬라이드인지 보임</li>
+<li>슬라이드로 넣고 싶은 블록이 있으면 Claude에게 "OO 블록을 슬라이드로" 요청</li>
+</ul>
+<h3>인쇄</h3>
+<ul><li>🖨 인쇄: 전체 페이지가 장별로 인쇄됨 (PDF 저장 가능)</li></ul>
+</section>
+
+</div><!-- /doc -->
+</main>
+</div>
+
+<div id="pres">
+  <div class="stage"><div class="inner" id="presInner"></div></div>
+  <div class="bar"><span id="presTitle"></span><span><button class="btn" id="pPrev">← 이전</button> <span id="presNum"></span> <button class="btn" id="pNext">다음 →</button> <button class="btn" id="pExit">닫기 (Esc)</button></span></div>
+</div>
+
+<script>
+(function(){
+  const doc=document.getElementById('doc');
+  const VER=document.querySelector('meta[name=doc-version]').content;
+  const KEY='lec-draft-'+location.pathname+'-'+VER;
+  const status=document.getElementById('status');
+  const say=t=>{status.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>status.textContent='',2500)};
+  const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+  // 페이지 전환
+  // 목차: nav에 버튼이 없으면 섹션의 data-group/data-title로 자동 생성
+  const nav=document.getElementById('nav');
+  if(!nav.querySelector('button[data-p]')){
+    let last=null;
+    document.querySelectorAll('section.page').forEach(s=>{
+      const g=s.dataset.group||'';
+      if(g!==last){const d=document.createElement('div');d.className='grp';d.textContent=g;nav.appendChild(d);last=g}
+      const b=document.createElement('button');b.dataset.p=s.id;b.textContent=s.dataset.title||s.id;nav.appendChild(b);
+    });
+    nav.dataset.auto='1';
+  }
+  const navBtns=[...document.querySelectorAll('nav.side button')];
+  function show(id){
+    document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id===id));
+    navBtns.forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+    ls.set('lec-page-'+location.pathname,id);
+    if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+  }
+  navBtns.forEach(b=>b.onclick=()=>show(b.dataset.p));
+  const start=(location.hash||'').slice(1)||ls.get('lec-page-'+location.pathname)||'overview';
+  show(document.getElementById(start)?start:'overview');
+
+  // 복사 버튼
+  document.querySelectorAll('.prompt').forEach(p=>{
+    if(p.querySelector('.copy'))return;
+    const b=document.createElement('button');b.className='btn copy';b.textContent='복사';b.contentEditable='false';p.appendChild(b);
+  });
+  doc.addEventListener('click',e=>{
+    const b=e.target.closest('.copy'); if(!b)return;
+    e.preventDefault();
+    const box=b.parentElement.cloneNode(true); box.querySelectorAll('.copy').forEach(x=>x.remove());
+    const txt=box.innerText.trim();
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1200)}).catch(()=>{
+      const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1200);
+    });
+  });
+
+  // 수정 모드
+  const bEdit=document.getElementById('bEdit');
+  function setEdit(on){
+    doc.contentEditable=on?'true':'false';
+    document.body.classList.toggle('editing',on);
+    bEdit.classList.toggle('on',on);
+    bEdit.textContent=on?'✅ 수정 끝내기':'✏️ 수정 모드';
+  }
+  bEdit.onclick=()=>setEdit(doc.contentEditable!=='true');
+  document.querySelectorAll('.fmt [data-cmd]').forEach(b=>b.onmousedown=e=>{
+    e.preventDefault();
+    const c=b.dataset.cmd;
+    if(c==='h3') document.execCommand('formatBlock',false,'h3'); else document.execCommand(c);
+  });
+  let saveT;
+  doc.addEventListener('input',()=>{clearTimeout(saveT);saveT=setTimeout(()=>{ls.set(KEY,doc.innerHTML);say('브라우저에 임시 저장됨')},800)});
+
+  // 임시 저장본 복구
+  const draft=ls.get(KEY), banner=document.getElementById('draftBanner');
+  if(draft && draft!==doc.innerHTML) banner.classList.add('show');
+  document.getElementById('bLoadDraft').onclick=()=>{doc.innerHTML=draft;banner.classList.remove('show');show(ls.get('lec-page-'+location.pathname)||'overview');say('수정본을 불러왔습니다')};
+  document.getElementById('bDropDraft').onclick=()=>{ls.del(KEY);banner.classList.remove('show')};
+
+  // 파일로 저장
+  let handle=null;
+  function serialize(){
+    const root=document.documentElement.cloneNode(true);
+    const d=root.querySelector('#doc'); d.removeAttribute('contenteditable');
+    root.querySelector('body').className='';
+    root.querySelectorAll('section.page').forEach(s=>s.classList.remove('on'));
+    root.querySelectorAll('nav.side button').forEach(b=>b.classList.remove('on'));
+    const rn=root.querySelector('#nav'); if(rn.dataset.auto){rn.querySelectorAll('.grp,button[data-p]').forEach(x=>x.remove());rn.removeAttribute('data-auto')}
+    root.querySelector('#draftBanner').classList.remove('show');
+    root.querySelector('#pres').classList.remove('show');
+    root.querySelector('#presInner').innerHTML='';
+    root.querySelector('#status').textContent='';
+    root.querySelectorAll('.prompt > .copy').forEach(x=>x.remove());
+    return '<!DOCTYPE html>\n'+root.outerHTML;
+  }
+  document.getElementById('bSave').onclick=async()=>{
+    const html=serialize();
+    try{
+      if(window.showSaveFilePicker){
+        if(!handle) handle=await showSaveFilePicker({suggestedName:'AI교육_강의안.html',types:[{description:'HTML',accept:{'text/html':['.html']}}]});
+        const w=await handle.createWritable(); await w.write(html); await w.close();
+      }else{
+        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='AI교육_강의안.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      }
+      ls.del(KEY); banner.classList.remove('show'); say('파일로 저장했습니다');
+    }catch(e){ if(e.name!=='AbortError') say('저장 실패: '+e.message); }
+  };
+
+  // 슬라이드 표시
+  document.getElementById('bSlideTag').onclick=()=>document.body.classList.toggle('showslide');
+
+  // 발표 모드
+  const pres=document.getElementById('pres'), inner=document.getElementById('presInner');
+  let slides=[], idx=0;
+  function render(){
+    inner.innerHTML=''; const c=slides[idx].cloneNode(true); c.removeAttribute('contenteditable'); inner.appendChild(c);
+    document.getElementById('presNum').textContent=(idx+1)+' / '+slides.length;
+  }
+  document.getElementById('bPres').onclick=()=>{
+    const page=document.querySelector('section.page.on');
+    slides=[...page.querySelectorAll('.slide')];
+    if(!slides.length){say('이 페이지에는 슬라이드 블록이 없습니다');return}
+    idx=0; document.getElementById('presTitle').textContent=(page.querySelector('h2')||{}).textContent||'';
+    pres.classList.add('show'); render();
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  };
+  const go=n=>{idx=Math.max(0,Math.min(slides.length-1,idx+n));render()};
+  const exit=()=>{pres.classList.remove('show');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+  document.getElementById('pPrev').onclick=()=>go(-1);
+  document.getElementById('pNext').onclick=()=>go(1);
+  document.getElementById('pExit').onclick=exit;
+  document.addEventListener('keydown',e=>{
+    if(!pres.classList.contains('show'))return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+    else if(e.key==='Escape')exit();
+  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pres.classList.contains('show'))pres.classList.remove('show')});
+
+  document.getElementById('bPrint').onclick=()=>window.print();
+})();
+</script>
+</body>
+</html>
