@@ -93,7 +93,18 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 #pres .inner .prompt{font-size:.85em}
 #pres .inner .copy,#pres .inner .slide::after{display:none}
 #pres .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub);background:#fff}
+/* 참여 활동 (ACTIVELY) */
+.live{background:#fff;border:2px solid var(--accent);border-radius:14px;padding:16px 20px;margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center}
+.live-title{font-weight:700;color:var(--accent)}
+.live-ctl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.live-code{font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;width:180px;text-transform:uppercase;letter-spacing:.05em}
+.live-url{font-size:13.5px;color:var(--sub);word-break:break-all}
+.live-url b{color:var(--ink);font-size:1.25em;letter-spacing:.06em}
+.live-qr img,.live-qr canvas{display:block;width:150px;height:150px}
+#pres .live-ctl{display:none}
+#pres .live-qr img{width:min(32vh,320px);height:auto}
 @media (max-width:820px){
+  .live{grid-template-columns:1fr}
   .app{grid-template-columns:1fr}
   nav.side{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
   main{padding:16px 16px 100px}
@@ -280,7 +291,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 
 <h3>진행 시간표</h3>
 <table>
-<tr><td class="t">0:00~0:15</td><td><b>체크인</b> 이름 + "요즘 귀찮은 일 하나" 한 문장씩. 진행자가 화이트보드에 받아 적기 (실습 주제 후보)</td></tr>
+<tr><td class="t">0:00~0:15</td><td><b>체크인</b> 이름 + "요즘 귀찮은 일 하나". 휴대폰으로 QR 찍고 워드클라우드에 한 단어씩 → 화면에 모인 단어가 실습 주제 후보</td></tr>
 <tr><td class="t">0:15~0:30</td><td><b>사례 소개</b> 피팅가이드 도구, 현장 기록지 BEFORE/AFTER (사례 1·2)</td></tr>
 <tr><td class="t">0:30~0:45</td><td><b>라이브 시연</b> 참가자가 말한 귀찮은 일 중 하나로 즉석에서 도구 만들기</td></tr>
 <tr><td class="t">0:45~0:55</td><td><b>요청 잘하는 법 3가지</b> (아래 슬라이드)</td></tr>
@@ -288,6 +299,16 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 <tr><td class="t">1:35~1:55</td><td><b>결과 공유</b> 1인 1분, 화면 보여 주며 "무엇을, 몇 번 고쳤나"</td></tr>
 <tr><td class="t">1:55~2:00</td><td><b>마무리</b> 과제 안내, 다음 회차 예고</td></tr>
 </table>
+
+<div class="live slide">
+<div>
+<div class="live-title">📲 체크인 · 워드클라우드</div>
+<p>요즘 나를 귀찮게 하는 일, <b>한 단어</b>로 보내 주세요.</p>
+<div class="live-ctl" contenteditable="false"><input class="live-code" placeholder="참여 코드 (ABC-DEF)"><button class="btn live-host">진행자 화면 열기</button></div>
+<div class="live-url" contenteditable="false"></div>
+</div>
+<div class="live-qr" contenteditable="false"></div>
+</div>
 
 <h3 class="slide">요청 잘하는 법 3가지</h3>
 <div class="slide">
@@ -1378,11 +1399,11 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
     if(c==='h3') document.execCommand('formatBlock',false,'h3'); else document.execCommand(c);
   });
   let saveT;
-  doc.addEventListener('input',()=>{clearTimeout(saveT);saveT=setTimeout(()=>{ls.set(KEY,doc.innerHTML);say('브라우저에 임시 저장됨')},800)});
+  doc.addEventListener('input',()=>{clearTimeout(saveT);saveT=setTimeout(()=>{ls.set(KEY,(()=>{const c=doc.cloneNode(true);c.querySelectorAll('.live-qr,.live-url').forEach(x=>x.innerHTML='');c.querySelectorAll('.live-code').forEach(x=>x.removeAttribute('value'));return c.innerHTML})());say('브라우저에 임시 저장됨')},800)});
 
   // 임시 저장본 복구
   const draft=ls.get(KEY), banner=document.getElementById('draftBanner');
-  if(draft && draft!==doc.innerHTML) banner.classList.add('show');
+  if(draft && draft!==(()=>{const c=doc.cloneNode(true);c.querySelectorAll('.live-qr,.live-url').forEach(x=>x.innerHTML='');c.querySelectorAll('.live-code').forEach(x=>x.removeAttribute('value'));return c.innerHTML})()) banner.classList.add('show');
   document.getElementById('bLoadDraft').onclick=()=>{doc.innerHTML=draft;banner.classList.remove('show');show(ls.get('lec-page-'+location.pathname)||'overview');say('수정본을 불러왔습니다')};
   document.getElementById('bDropDraft').onclick=()=>{ls.del(KEY);banner.classList.remove('show')};
 
@@ -1400,6 +1421,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
     root.querySelector('#presInner').innerHTML='';
     root.querySelector('#status').textContent='';
     root.querySelectorAll('.prompt > .copy').forEach(x=>x.remove());
+    root.querySelectorAll('.live-qr,.live-url').forEach(x=>x.innerHTML='');
     return '<!DOCTYPE html>\n'+root.outerHTML;
   }
   document.getElementById('bSave').onclick=async()=>{
@@ -1447,6 +1469,36 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pres.classList.contains('show'))pres.classList.remove('show')});
 
   document.getElementById('bPrint').onclick=()=>window.print();
+
+  // 참여 활동 (ACTIVELY): 참여 코드 → 참여 주소·QR
+  (function(){
+    const HOST=new URL('../../actively/',location.href).href;
+    const JOIN=location.protocol==='file:'?'https://jamie-yum.github.io/lecture-archive/actively/':HOST;
+    const CK='lec-live-'+location.pathname;
+    let lib;
+    const loadQR=()=>lib||(lib=new Promise((ok,no)=>{if(window.QRCode)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>{lib=null;no()};document.head.appendChild(s)}));
+    function paint(box,code){
+      const qr=box.querySelector('.live-qr'),url=box.querySelector('.live-url'),inp=box.querySelector('.live-code');
+      if(inp&&inp.value!==code)inp.value=code;
+      if(qr)qr.innerHTML='';
+      if(!url)return;
+      if(!code){url.textContent='진행자 화면에서 세션을 만든 뒤 참여 코드를 넣으면 QR이 생깁니다.';return}
+      const link=JOIN+'?join='+encodeURIComponent(code);
+      url.innerHTML='참여 코드 <b></b><br>';url.querySelector('b').textContent=code;
+      const a=document.createElement('a');a.href=link;a.target='_blank';a.textContent=link.replace(/^https?:\/\//,'');url.appendChild(a);
+      if(qr)loadQR().then(()=>{qr.innerHTML='';new QRCode(qr,{text:link,width:300,height:300,correctLevel:QRCode.CorrectLevel.M})}).catch(()=>{qr.textContent='QR을 불러오지 못했습니다'});
+    }
+    const boxes=()=>document.querySelectorAll('#doc .live');
+    boxes().forEach(b=>paint(b,ls.get(CK)||''));
+    doc.addEventListener('input',e=>{
+      const i=e.target.closest('.live-code'); if(!i)return;
+      e.stopImmediatePropagation();
+      const c=i.value.trim().toUpperCase(); ls.set(CK,c);
+      clearTimeout(i._t); i._t=setTimeout(()=>boxes().forEach(b=>paint(b,c)),300);
+    },true);
+    document.addEventListener('click',e=>{const b=e.target.closest('.live-host');if(!b)return;e.preventDefault();window.open(HOST,'actively-host')});
+  })();
+
 })();
 </script>
 </body>
