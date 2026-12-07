@@ -17,6 +17,12 @@ h1{font-size:34px;margin:4px 0 6px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:130px}
 .stat b{display:block;font-size:26px}
 .stat span{font-size:13px;color:var(--sub)}
+a.tool{display:flex;align-items:center;gap:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;padding:14px 20px;margin-bottom:24px;text-decoration:none;color:inherit;transition:transform .15s}
+a.tool:hover{transform:translateY(-2px)}
+a.tool .ico{font-size:26px}
+a.tool b{display:block;font-size:16.5px;color:var(--accent)}
+a.tool small{font-size:13.5px;color:var(--sub)}
+a.tool .go{margin-left:auto;font-size:20px;color:var(--accent)}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
 .filters input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;background:#fff}
 .tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
@@ -46,6 +52,7 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
   <p class="lead">기업교육·AI 실무 강의안 모음. 각 강의안은 화면에서 바로 수정하고 발표 모드로 강의할 수 있습니다.</p>
 </header>
 <div class="stats" id="stats"></div>
+<a class="tool" href="actively/" target="_blank"><span class="ico">📲</span><span><b>ACTIVELY · 실시간 참여 도구</b><small>투표·워드클라우드·Q&amp;A·퀴즈·만족도·포스트잇 — 진행자 화면 열기</small></span><span class="go">→</span></a>
 <div class="filters">
   <input id="q" type="search" placeholder="강의 제목, 대상, 키워드 검색">
   <span id="tags"></span>
