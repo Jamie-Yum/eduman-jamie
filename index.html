@@ -86,6 +86,13 @@ a{color:var(--accent)}
 .hero .tags span{background:rgba(255,255,255,.12);color:#fff}
 .hero .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 .hero .btn.pri{background:#fff;color:var(--accent);border-color:#fff}
+.book{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.book img{width:96px;border-radius:4px;box-shadow:0 4px 14px rgba(27,42,74,.18)}
+.book b{display:block;font-size:17px;margin-bottom:4px}.book span{font-size:14px;color:var(--sub)}
+.comm{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.comm a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;color:inherit;text-decoration:none;transition:border-color .15s}
+.comm a:hover{border-color:var(--accent)}.comm b{display:block;color:var(--accent);font-size:16px;margin-bottom:4px}.comm span{font-size:14px;color:var(--sub)}.comm em{display:block;font-style:normal;font-size:12.5px;color:var(--accent);margin-top:8px}
+@media (max-width:700px){.comm{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -114,8 +121,16 @@ a{color:var(--accent)}
     <ul class="dl">
       <li><b>학력</b> 한양대학교 교육공학과 일반대학원 석사과정</li>
       <li><b>학력</b> 한양대학교 화학과 · 미디어커뮤니케이션학과 졸업</li>
-      <li><b>저서</b> 『나도, 프레젠테이션 잘하고 싶다』 (공저, 디지털북스, 2014)</li>
     </ul>
+  </div>
+</section>
+
+<section class="blk">
+  <h2>저서 · 커뮤니티</h2>
+  <div class="book"><img src="img/book.jpg" alt="나도, 프레젠테이션 잘하고 싶다 표지"><div><b>『나도, 프레젠테이션 잘하고 싶다』</b><span>공저 · 디지털북스 · 2014</span></div></div>
+  <div class="comm">
+    <a href="https://www.journey-deep.kr" target="_blank" rel="noopener"><b>조니딥</b><span>조직문화를 함께 탐구하는 북클럽 커뮤니티</span><em>journey-deep.kr ↗</em></a>
+    <a href="https://off-record.kr" target="_blank" rel="noopener"><b>오프더레코드 살롱</b><span>서로 다른 분야의 리더들이 질문을 꺼내고 경험을 나누는 리더십 살롱</span><em>off-record.kr ↗</em></a>
   </div>
 </section>
 
