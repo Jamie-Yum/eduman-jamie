@@ -125,7 +125,7 @@ a{color:var(--accent)}
   </form>
 </section>
 
-<footer>© 염제명 Jamie</footer>
+<footer>© 염제명 Jamie <a class="admin-btn" href="room/admin.html">관리자 모드</a></footer>
 </div>
 <script src="room/lp.js"></script>
 <script>
@@ -142,5 +142,6 @@ document.getElementById("inq").onsubmit=async e=>{
 const t=new URLSearchParams(location.search).get("topic");
 if(t){const sel=document.querySelector('select[name=topic]');[...sel.options].some(o=>o.text===t&&(sel.value=o.value,1));}
 </script>
+<script src="admin-hold.js"></script>
 </body>
 </html>
