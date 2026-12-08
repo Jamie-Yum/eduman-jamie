@@ -67,7 +67,8 @@ a{color:var(--accent)}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .fields div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .fields div.new{border-color:var(--accent);background:var(--accent-soft)}
-.fields b{display:block;font-size:15.5px;margin-bottom:2px}
+.fields b{display:flex;align-items:center;gap:8px;font-size:15.5px;margin-bottom:4px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fields span{font-size:13.5px;color:var(--sub)}
 .clients{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:14.5px;color:var(--sub);line-height:1.9;margin:0}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
@@ -137,14 +138,14 @@ a{color:var(--accent)}
 <section class="blk" id="fields">
   <h2>주요 강의 분야</h2>
   <div class="fields">
-    <div><b>🎤 프레젠테이션</b><span>프레젠테이션 스킬, PPT 시각화, 연사 코칭</span></div>
-    <div><b>🧑‍🏫 교수법</b><span>사내강사 양성, 강의 설계·진행</span></div>
-    <div><b>🤝 퍼실리테이션</b><span>팀빌딩, 커뮤니티 빌딩, 조직활성화</span></div>
-    <div><b>💬 커뮤니케이션</b><span>조직 커뮤니케이션, 비폭력대화</span></div>
-    <div><b>🧭 비전·가치</b><span>비전 내재화, 핵심가치 수립</span></div>
-    <div><b>🎯 목표·성과</b><span>OKR 목표설정, 시간관리</span></div>
-    <div><b>💡 문제해결</b><span>Design Thinking, 문제해결</span></div>
-    <div class="new"><b>🤖 AI 실무</b><span>비개발자가 말로 만드는 업무 도구, AI로 정확하게 일하기</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>프레젠테이션</b><span>프레젠테이션 스킬, PPT 시각화, 연사 코칭</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>교수법</b><span>사내강사 양성, 강의 설계·진행</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>퍼실리테이션</b><span>팀빌딩, 커뮤니티 빌딩, 조직활성화</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>커뮤니케이션</b><span>조직 커뮤니케이션, 비폭력대화</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>비전·가치</b><span>비전 내재화, 핵심가치 수립</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>목표·성과</b><span>OKR 목표설정, 시간관리</span></div>
+    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>문제해결</b><span>Design Thinking, 문제해결</span></div>
+    <div class="new"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>AI 실무</b><span>비개발자가 말로 만드는 업무 도구, AI로 정확하게 일하기</span></div>
   </div>
 </section>
 
