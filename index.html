@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>염제명 Jamie · 기업교육 강사 · 강의 아카이브</title>
-<meta name="description" content="기업교육 강사 염제명(Jamie) — 프레젠테이션·퍼실리테이션·커뮤니케이션·AI 실무 강의와 강의 아카이브">
+<title>염제명 Jamie · 기업교육 강사 · 강의 히스토리</title>
+<meta name="description" content="기업교육 강사 염제명(Jamie) — 프레젠테이션·퍼실리테이션·커뮤니케이션·AI 실무 강의와 강의 히스토리">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#f7f6f3;--paper:#fff;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--accent-soft:#e8ecf4}
@@ -97,14 +97,14 @@ a{color:var(--accent)}
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#featured">대표 강의</a><a href="archive.html">강의 아카이브</a><a href="contact.html">강의 문의</a></span></nav>
+<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#featured">대표 강의</a><a href="archive.html">강의 히스토리</a><a href="tools.html">강의 도구</a><a href="contact.html">강의 문의</a></span></nav>
 
 <header class="hero" id="about">
   <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
   <h1>염제명 <span class="en">Jamie</span></h1>
   <p class="lead">2017년부터 10년째 기업교육 강사, 현장에서 교육을 기획·운영하는 HRD 담당자.<br>사람이 실제로 일하는 방식을 바꾸는 교육 — 프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
   <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
-  <div class="cta"><a class="btn pri" href="contact.html">강의 문의</a><a class="btn" href="archive.html">강의 아카이브 보기</a></div>
+  <div class="cta"><a class="btn pri" href="contact.html">강의 문의</a><a class="btn" href="archive.html">강의 히스토리 보기</a></div>
 </header>
 
 <section class="blk">
@@ -159,7 +159,7 @@ a{color:var(--accent)}
 <section class="blk" id="featured">
   <h2>대표 강의</h2>
   <div class="grid" id="feat"></div>
-  <p class="more"><a href="archive.html">전체 강의 아카이브 →</a></p>
+  <p class="more"><a href="archive.html">전체 강의 히스토리 →</a></p>
 </section>
 
 <section class="blk" id="contact">
@@ -177,7 +177,7 @@ a{color:var(--accent)}
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const rows=(window.LECTURES||[]).filter(d=>d.featured&&d.status!=='dev');
   const sec=document.getElementById('featured');
-  if(!rows.length){sec.querySelector('h2').textContent='강의 아카이브';document.querySelector('.topnav a[href="#featured"]')?.remove();document.getElementById('feat').innerHTML='<p class="sub" style="margin:0">강의안과 진행 이력을 모아 두었습니다.</p>';return;}
+  if(!rows.length){sec.querySelector('h2').textContent='강의 히스토리';document.querySelector('.topnav a[href="#featured"]')?.remove();document.getElementById('feat').innerHTML='<p class="sub" style="margin:0">강의안과 진행 이력을 모아 두었습니다.</p>';return;}
   document.getElementById('feat').innerHTML=rows.map(d=>`<a class="card" href="${esc(d.path)}">
     <div class="top"><span>${esc(d.category)}</span>${d.runs?`<span class="badge live">진행 ${d.runs}회</span>`:''}</div>
     <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
