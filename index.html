@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>강의 아카이브</title>
+<title>염제명 Jamie · 기업교육 강사 · 강의 아카이브</title>
+<meta name="description" content="기업교육 강사 염제명(Jamie) — 프레젠테이션·퍼실리테이션·커뮤니케이션·AI 실무 강의와 강의 아카이브">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#f7f6f3;--paper:#fff;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#2f5d50;--accent-soft:#e7efe9}
@@ -41,24 +42,124 @@ a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
 .card .chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--sub)}
 .empty{color:var(--sub);padding:30px 0;text-align:center}
 footer{margin-top:40px;font-size:13px;color:var(--sub)}
+a{color:var(--accent)}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:34px;font-size:14.5px}
+.topnav span{display:flex;gap:16px;flex-wrap:wrap}
+.topnav a{color:var(--ink);text-decoration:none}
+.topnav a:hover{color:var(--accent)}
+.topnav a.muted{color:var(--sub)}
+.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px 36px;margin-bottom:34px}
+.hero h1{font-size:40px}
+.hero h1 .en{font-size:.6em;color:var(--sub);font-weight:500}
+.hero .lead{font-size:18px;color:var(--ink);margin-bottom:14px}
+.hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.hero .tags span{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px;font-size:13.5px}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.blk{margin:0 0 42px}
+.blk h2{font-size:22px;margin:0 0 14px;padding-top:6px}
+.sub{color:var(--sub);margin:-6px 0 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.dl{list-style:none;padding:0;margin:0}
+.dl li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dl b{display:inline-block;min-width:42px;color:var(--accent);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fields div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fields div.new{border-color:var(--accent);background:var(--accent-soft)}
+.fields b{display:block;font-size:15.5px;margin-bottom:2px}
+.fields span{font-size:13.5px;color:var(--sub)}
+.clients{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:14.5px;color:var(--sub);line-height:1.9;margin:0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.tools a.tool{margin:0}
+.inq{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.inq label{font-size:13.5px;color:var(--sub);margin:6px 0}
+.inq .wide{grid-column:1/-1}
+.inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+@media (max-width:700px){.two,.tools,.inq{grid-template-columns:1fr}.hero{padding:24px 20px}.hero h1{font-size:32px}}
 @media (max-width:600px){.wrap{padding:28px 16px 60px}h1{font-size:27px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="small">LECTURE ARCHIVE</div>
-  <h1>염제명 강의 아카이브</h1>
-  <p class="lead">기업교육·AI 실무 강의안 모음. 각 강의안은 화면에서 바로 수정하고 발표 모드로 강의할 수 있습니다.</p>
+<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#fields">강의 분야</a><a href="#archive">강의 아카이브</a><a href="#contact">강의 문의</a><a href="room/admin.html" class="muted">강사 관리</a></span></nav>
+
+<header class="hero" id="about">
+  <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
+  <h1>염제명 <span class="en">Jamie</span></h1>
+  <p class="lead">기업교육 강사 7년, 현장에서 교육을 기획·운영하는 HRD 담당자.<br>사람이 실제로 일하는 방식을 바꾸는 교육 — 프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
+  <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
+  <div class="cta"><a class="btn pri" href="#contact">강의 문의</a><a class="btn" href="#archive">강의 아카이브 보기</a></div>
 </header>
+
+<section class="blk">
+  <h2>경력</h2>
+  <div class="two">
+    <ul class="dl">
+      <li><b>현</b> 제조 기업 교육·고객경험(CX) 담당</li>
+      <li><b>현</b> 한국시니어교류협회 청년자문위원</li>
+      <li><b>전</b> 프리뷰 컨설팅 대표</li>
+      <li><b>전</b> (주)폴앤마크 전임강사 · 폴앤마크연구소 선임연구원</li>
+      <li><b>전</b> 글래드호텔앤리조트(주) 경영기획팀</li>
+      <li><b>전</b> 다섯가지 사랑의 언어, IDI 한국화 컨설턴트</li>
+    </ul>
+    <ul class="dl">
+      <li><b>학력</b> 한양대학교 교육공학과 일반대학원 석사과정</li>
+      <li><b>학력</b> 한양대학교 화학과 · 미디어커뮤니케이션학과 졸업</li>
+      <li><b>저서</b> 『나도, 프레젠테이션 잘하고 싶다』 (공저, 디지털북스, 2014)</li>
+    </ul>
+  </div>
+</section>
+
+<section class="blk" id="fields">
+  <h2>주요 강의 분야</h2>
+  <div class="fields">
+    <div><b>🎤 프레젠테이션</b><span>프레젠테이션 스킬, PPT 시각화, 연사 코칭</span></div>
+    <div><b>🧑‍🏫 교수법</b><span>사내강사 양성, 강의 설계·진행</span></div>
+    <div><b>🤝 퍼실리테이션</b><span>팀빌딩, 커뮤니티 빌딩, 조직활성화</span></div>
+    <div><b>💬 커뮤니케이션</b><span>조직 커뮤니케이션, 비폭력대화</span></div>
+    <div><b>🧭 비전·가치</b><span>비전 내재화, 핵심가치 수립</span></div>
+    <div><b>🎯 목표·성과</b><span>OKR 목표설정, 시간관리</span></div>
+    <div><b>💡 문제해결</b><span>Design Thinking, 문제해결</span></div>
+    <div class="new"><b>🤖 AI 실무</b><span>비개발자가 말로 만드는 업무 도구, AI로 정확하게 일하기</span></div>
+  </div>
+</section>
+
+
+<section class="blk">
+  <h2>함께한 곳</h2>
+  <p class="clients">구찌, 국민건강보험공단, 넥센타이어, 다케다제약, 대림산업, 대상그룹, 대신증권, 롯데케미칼, 리치몬트 코리아, 미래에셋대우증권, 몽클레르, 방정환재단, 배달의민족, 세정, 산업은행, 삼성웰스토리, 삼성화재, 삼성SDI, 삼성전자(무선사업부·메모리사업부·인재개발원), 삼성금융연수원, 서울문화재단, 서울창조경제혁신센터, 서울시청, 월드비전, 아름다운가게, 아산나눔재단, 아워홈, 양성평등교육진흥원, 인천교육지원청, 종근당, 푸르덴셜생명, 포스코, 한살림, 한국수력원자력, 한국저작권위원회, 한국얀센, 현대자동차그룹, 한화, 행복나눔재단, 하림, CJ, CJ인재원, LH, SK, LG인화원, KB국민은행, WADIZ 외</p>
+</section>
+
+<section class="blk" id="archive">
+  <h2>강의 아카이브</h2>
+  <p class="sub">각 강의안은 화면에서 바로 수정하고 발표 모드로 강의할 수 있습니다.</p>
 <div class="stats" id="stats"></div>
-<a class="tool" href="actively/" target="_blank"><span class="ico">📲</span><span><b>ACTIVELY · 실시간 참여 도구</b><small>투표·워드클라우드·Q&amp;A·퀴즈·만족도·포스트잇 — 진행자 화면 열기</small></span><span class="go">→</span></a>
+<div class="tools">
+  <a class="tool" href="actively/" target="_blank"><span class="ico">📲</span><span><b>ACTIVELY · 실시간 참여 도구</b><small>투표·워드클라우드·Q&amp;A·퀴즈·만족도·포스트잇</small></span><span class="go">→</span></a>
+  <a class="tool" href="room/"><span class="ico">🤝</span><span><b>고객 협업 공간</b><small>교육 담당자와 커리큘럼 합의·준비·결과를 함께 기록 (받은 링크로 입장)</small></span><span class="go">→</span></a>
+</div>
 <div class="filters">
   <input id="q" type="search" placeholder="강의 제목, 대상, 키워드 검색">
   <span id="tags"></span>
 </div>
 <div class="grid" id="list"></div>
-<footer>강의 추가·수정은 Claude에게 "강의안 만들어 줘"로 요청 · 목록 데이터는 이 파일의 lectures-data 블록</footer>
+</section>
+
+<section class="blk" id="contact">
+  <h2>강의 문의</h2>
+  <p class="sub">교육 목적과 대상을 간단히 남겨 주시면 확인 후 연락드립니다. 협의가 시작되면 담당자분과 함께 쓰는 협업 공간 링크를 보내 드립니다.</p>
+  <form id="inq" class="inq">
+    <label>성함 *<input name="name" required maxlength="40"></label>
+    <label>소속<input name="org" maxlength="80"></label>
+    <label>연락처 (이메일 또는 전화) *<input name="contact" required maxlength="100"></label>
+    <label>관심 주제<select name="topic"><option>AI 실무</option><option>프레젠테이션</option><option>교수법</option><option>퍼실리테이션·조직활성화</option><option>커뮤니케이션</option><option>비전·가치·목표</option><option>문제해결</option><option>기타</option></select></label>
+    <label class="wide">내용 * (교육 목적, 대상·인원, 희망 일정)<textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+    <div class="wide"><button class="btn pri" type="submit">문의 보내기</button> <span id="inqMsg" class="sub"></span></div>
+  </form>
+</section>
+
+<footer>© 염제명 · 강의 추가·수정은 Claude에게 "강의안 만들어 줘"로 요청 · 목록 데이터는 이 파일의 lectures-data 블록</footer>
 </div>
 
 <!-- 강의 목록 데이터: 새 강의는 배열 맨 앞에 추가 -->
@@ -103,6 +204,17 @@ footer{margin-top:40px;font-size:13px;color:var(--sub)}
   }
   draw();
 })();
+</script>
+<script src="room/lp.js"></script>
+<script>
+document.getElementById("inq").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),m=document.getElementById("inqMsg"),b=e.target.querySelector("button");
+  b.disabled=true;m.textContent="보내는 중…";
+  try{const ok=await LP.rpc("lp_inquire",{p_name:f.get("name"),p_org:f.get("org"),p_contact:f.get("contact"),p_topic:f.get("topic"),p_message:f.get("message")});
+    if(ok){e.target.reset();m.textContent="보냈습니다. 확인 후 연락드리겠습니다.";}else m.textContent="필수 항목을 확인해 주세요. (잠시 후 다시 시도)";}
+  catch(err){m.textContent="보내지 못했습니다: "+err.message;}
+  b.disabled=false;
+};
 </script>
 </body>
 </html>

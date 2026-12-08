@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>강의 협업 공간</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<div class="wrap">
+
+<div id="gate" class="gate" hidden>
+  <div class="small">강의 협업 공간</div>
+  <h1 id="gateTitle">프로젝트 입장</h1>
+  <p class="sub">전달받은 비밀번호를 입력해 주세요. 강의 내용 합의 과정을 강사와 함께 기록하는 공간입니다.</p>
+  <label>이름 (의견에 표시됩니다)<input id="gName" placeholder="예: 김담당" maxlength="20"></label>
+  <label>비밀번호<input id="gPass" type="password" autocomplete="off"></label>
+  <button class="btn pri" id="gGo">입장</button>
+  <p class="err" id="gErr"></p>
+  <p class="small"><a href="admin.html">강사 관리 화면</a></p>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div>
+      <div class="small"><span id="roleTag"></span> · <a href="../">강사 소개·강의 아카이브</a></div>
+      <h1 id="pTitle"></h1>
+      <div class="meta"><span class="chip" id="pClient"></span><span class="chip st" id="pStatus"></span><a class="chip" id="pLecture" target="_blank" hidden>📘 강의안 보기</a><span class="chip muted" id="pUpdated"></span></div>
+    </div>
+    <div class="topbtn"><button class="btn" id="bReload">↻ 새로고침</button><button class="btn" id="bOut">나가기</button></div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section data-tab="overview">
+    <div class="intro">강의 목적과 조건을 함께 정리합니다. 강사·담당자 모두 고칠 수 있습니다.</div>
+    <div id="summary" class="form"></div>
+    <div class="row"><button class="btn pri" id="bSaveSum">요청 정리 저장</button><span class="small" id="sumState"></span></div>
+    <div id="projEdit" class="box only-ins" hidden>
+      <b>프로젝트 정보 (강사만)</b>
+      <div class="grid2">
+        <label>프로젝트 이름<input id="eTitle"></label>
+        <label>고객사 (화면 표시용)<input id="eClient"></label>
+        <label>진행 상태<select id="eStatus"><option>협의 중</option><option>커리큘럼 확정</option><option>준비 중</option><option>진행 완료</option><option>보류</option></select></label>
+        <label>강의안 경로 (예: lectures/2027-ai-edu/index.html)<input id="eLecture"></label>
+      </div>
+      <button class="btn" id="bSaveProj">프로젝트 정보 저장</button>
+    </div>
+  </section>
+
+  <section data-tab="curriculum">
+    <div class="intro">커리큘럼 제안을 버전으로 쌓아 둡니다. 버전마다 의견을 남기면 다음 버전에 반영합니다.</div>
+    <div class="adder only-ins" hidden>
+      <b>새 버전 올리기</b>
+      <input id="cTitle" placeholder="버전 요약 (예: 실습 비중 늘림)">
+      <textarea id="cBody" rows="10" placeholder="차시·시간·주제·핵심 내용·산출물"></textarea>
+      <div class="row"><button class="btn" id="cCopy">최신 버전 내용 불러오기</button><button class="btn pri" id="cAdd">올리기</button></div>
+    </div>
+    <div id="list-curriculum"></div>
+  </section>
+
+  <section data-tab="decision">
+    <div class="intro">합의된 내용만 모아 둡니다. 나중에 "그때 뭐라고 정했지?"를 여기서 확인합니다.</div>
+    <div class="adder only-ins" hidden>
+      <b>결정 추가</b>
+      <input id="dTitle" placeholder="예: 2차시는 실습 위주로 진행">
+      <textarea id="dBody" rows="3" placeholder="배경·근거 (선택)"></textarea>
+      <button class="btn pri" id="dAdd">추가</button>
+    </div>
+    <div id="list-decision"></div>
+  </section>
+
+  <section data-tab="todo">
+    <div class="intro">준비할 일을 함께 체크합니다. 누구나 추가하고 완료 표시할 수 있습니다.</div>
+    <div class="adder">
+      <div class="row"><input id="tTitle" placeholder="예: 교육장 빔프로젝터 확인" style="flex:1"><input id="tDue" type="date"><button class="btn pri" id="tAdd">추가</button></div>
+    </div>
+    <div id="list-todo"></div>
+  </section>
+
+  <section data-tab="file">
+    <div class="intro">관련 자료 링크(사전 설문, 조직 소개, 교안 파일 등)를 모아 둡니다.</div>
+    <div class="adder">
+      <input id="fTitle" placeholder="자료 이름">
+      <input id="fUrl" placeholder="링크 (https://…)">
+      <input id="fBody" placeholder="메모 (선택)">
+      <button class="btn pri" id="fAdd">추가</button>
+    </div>
+    <div id="list-file"></div>
+  </section>
+
+  <section data-tab="result">
+    <div class="intro">교육 후 결과 — 만족도, 결과 보고, 다음 제안.</div>
+    <div class="adder only-ins" hidden>
+      <b>결과 기록 추가</b>
+      <input id="rTitle" placeholder="예: 1차 진행 결과 (만족도 4.7/5)">
+      <textarea id="rBody" rows="6" placeholder="잘된 점·아쉬운 점·다음 제안"></textarea>
+      <input id="rUrl" placeholder="결과 보고서 링크 (선택)">
+      <button class="btn pri" id="rAdd">추가</button>
+    </div>
+    <div id="list-result"></div>
+  </section>
+
+  <section data-tab="talk">
+    <div class="intro">항목에 묶이지 않는 이야기를 자유롭게 남깁니다.</div>
+    <div id="talk"></div>
+  </section>
+</div>
+</div>
+
+<script src="lp.js"></script>
+<script src="room.js"></script>
+</body>
+</html>
