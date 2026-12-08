@@ -1,4 +1,4 @@
-:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#2f5d50;--accent-soft:#e7efe9;--warn:#a4492a;--client:#6b5a1e;--client-soft:#f7f1dc}
+:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--accent-soft:#e8ecf4;--warn:#a4492a;--client:#6b5a1e;--client-soft:#f7f1dc}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all}
@@ -27,7 +27,7 @@ label input,label textarea,label select{margin-top:4px}
 .topbtn{display:flex;gap:6px}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:13px;color:var(--sub);text-decoration:none}
-.chip.st{background:var(--accent-soft);color:var(--accent);border-color:#c8dccf;font-weight:600}
+.chip.st{background:var(--accent-soft);color:var(--accent);border-color:#c5cfe0;font-weight:600}
 .chip.muted{border-style:dashed}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:22px 0 18px;position:sticky;top:0;background:var(--bg);z-index:5;padding-top:6px}
 .tabs button{border:0;background:none;font:inherit;font-size:15px;padding:9px 13px;cursor:pointer;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
