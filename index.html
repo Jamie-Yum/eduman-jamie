@@ -78,18 +78,19 @@ a{color:var(--accent)}
 .inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
 @media (max-width:700px){.two,.tools,.inq{grid-template-columns:1fr}.hero{padding:24px 20px}.hero h1{font-size:32px}}
 @media (max-width:600px){.wrap{padding:28px 16px 60px}h1{font-size:27px}}
+.more{margin:12px 0 0;font-size:15px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#fields">강의 분야</a><a href="#archive">강의 아카이브</a><a href="#contact">강의 문의</a><a href="room/admin.html" class="muted">강사 관리</a></span></nav>
+<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#fields">강의 분야</a><a href="#featured">대표 강의</a><a href="archive.html">강의 아카이브</a><a href="#contact">강의 문의</a><a href="room/admin.html" class="muted">강사 관리</a></span></nav>
 
 <header class="hero" id="about">
   <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
   <h1>염제명 <span class="en">Jamie</span></h1>
   <p class="lead">2017년부터 10년째 기업교육 강사, 현장에서 교육을 기획·운영하는 HRD 담당자.<br>사람이 실제로 일하는 방식을 바꾸는 교육 — 프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
   <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
-  <div class="cta"><a class="btn pri" href="#contact">강의 문의</a><a class="btn" href="#archive">강의 아카이브 보기</a></div>
+  <div class="cta"><a class="btn pri" href="#contact">강의 문의</a><a class="btn" href="archive.html">강의 아카이브 보기</a></div>
 </header>
 
 <section class="blk">
@@ -131,19 +132,12 @@ a{color:var(--accent)}
   <p class="clients">구찌, 국민건강보험공단, 넥센타이어, 다케다제약, 대림산업, 대상그룹, 대신증권, 롯데케미칼, 리치몬트 코리아, 미래에셋대우증권, 몽클레르, 방정환재단, 배달의민족, 세정, 산업은행, 삼성웰스토리, 삼성화재, 삼성SDI, 삼성전자(무선사업부·메모리사업부·인재개발원), 삼성금융연수원, 서울문화재단, 서울창조경제혁신센터, 서울시청, 월드비전, 아름다운가게, 아산나눔재단, 아워홈, 양성평등교육진흥원, 인천교육지원청, 종근당, 푸르덴셜생명, 포스코, 한살림, 한국수력원자력, 한국저작권위원회, 한국얀센, 현대자동차그룹, 한화, 행복나눔재단, 하림, CJ, CJ인재원, LH, SK, LG인화원, KB국민은행, WADIZ 외</p>
 </section>
 
-<section class="blk" id="archive">
-  <h2>강의 아카이브</h2>
-  <p class="sub">각 강의안은 화면에서 바로 수정하고 발표 모드로 강의할 수 있습니다.</p>
-<div class="stats" id="stats"></div>
-<div class="tools">
-  <a class="tool" href="actively/" target="_blank"><span class="ico">📲</span><span><b>ACTIVELY · 실시간 참여 도구</b><small>투표·워드클라우드·Q&amp;A·퀴즈·만족도·포스트잇</small></span><span class="go">→</span></a>
-  <a class="tool" href="room/"><span class="ico">🤝</span><span><b>고객 협업 공간</b><small>교육 담당자와 커리큘럼 합의·준비·결과를 함께 기록 (받은 링크로 입장)</small></span><span class="go">→</span></a>
-</div>
-<div class="filters">
-  <input id="q" type="search" placeholder="강의 제목, 대상, 키워드 검색">
-  <span id="tags"></span>
-</div>
-<div class="grid" id="list"></div>
+
+
+<section class="blk" id="featured">
+  <h2>대표 강의</h2>
+  <div class="grid" id="feat"></div>
+  <p class="more"><a href="archive.html">전체 강의 아카이브 →</a></p>
 </section>
 
 <section class="blk" id="contact">
@@ -159,50 +153,22 @@ a{color:var(--accent)}
   </form>
 </section>
 
-<footer>© 염제명 · 강의 추가·수정은 Claude에게 "강의안 만들어 줘"로 요청 · 목록 데이터는 이 파일의 lectures-data 블록</footer>
+<footer>© 염제명 Jamie</footer>
 </div>
 
-<!-- 강의 목록 데이터: 새 강의는 배열 맨 앞에 추가 -->
-<script id="lectures-data" type="application/json">
-[
-  {
-    "id": "2027-ai-edu",
-    "title": "비개발자를 위한 실전 AI 교육",
-    "summary": "조니딥 모임 6회차 + 기업 강의 상품 4종. 말로 만들고, 고치고, 검증하는 AI 활용",
-    "category": "AI 실무",
-    "audience": "비개발 직장인·실무자·리더",
-    "duration": "모임 6회 / 강의 2시간~8차시",
-    "status": "dev",
-    "tags": ["AI", "업무자동화", "모임", "비개발자"],
-    "runs": 0,
-    "updated": "2026-12-07",
-    "path": "lectures/2027-ai-edu/index.html"
-  }
-]
-</script>
+
+
+<script src="lectures.js"></script>
 <script>
 (function(){
-  const data=JSON.parse(document.getElementById('lectures-data').textContent);
-  const ST={dev:['개발 중','dev'],live:['운영 중','live'],done:['종료','done']};
-  const $=id=>document.getElementById(id);
-  const runs=data.reduce((a,b)=>a+(b.runs||0),0);
-  $('stats').innerHTML=`<div class="stat"><b>${data.length}</b><span>강의안</span></div><div class="stat"><b>${data.filter(d=>d.status==='live').length}</b><span>운영 중</span></div><div class="stat"><b>${runs}</b><span>누적 진행 횟수</span></div>`;
-  const tags=[...new Set(data.flatMap(d=>d.tags||[]))];
-  let on=null;
-  $('tags').innerHTML=tags.map(t=>`<button class="tag" data-t="${t}">${t}</button>`).join(' ');
-  $('tags').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;on=on===b.dataset.t?null:b.dataset.t;document.querySelectorAll('.tag').forEach(x=>x.classList.toggle('on',x.dataset.t===on));draw()};
-  $('q').oninput=draw;
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  function draw(){
-    const q=$('q').value.trim().toLowerCase();
-    const rows=data.filter(d=>(!on||(d.tags||[]).includes(on))&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
-    $('list').innerHTML=rows.length?rows.map(d=>{const s=ST[d.status]||ST.dev;return `<a class="card" href="${esc(d.path)}">
-      <div class="top"><span>${esc(d.category)} · ${esc(d.updated)}</span><span class="badge ${s[1]}">${s[0]}</span></div>
-      <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
-      <div class="chips"><span>👥 ${esc(d.audience)}</span><span>⏱ ${esc(d.duration)}</span>${d.runs?`<span>진행 ${d.runs}회</span>`:''}</div>
-    </a>`}).join(''):'<div class="empty">조건에 맞는 강의가 없습니다</div>';
-  }
-  draw();
+  const rows=(window.LECTURES||[]).filter(d=>d.featured&&d.status!=='dev');
+  const sec=document.getElementById('featured');
+  if(!rows.length){sec.querySelector('h2').textContent='강의 아카이브';document.querySelector('.topnav a[href="#featured"]')?.remove();document.getElementById('feat').innerHTML='<p class="sub" style="margin:0">강의안과 진행 이력을 모아 두었습니다.</p>';return;}
+  document.getElementById('feat').innerHTML=rows.map(d=>`<a class="card" href="${esc(d.path)}">
+    <div class="top"><span>${esc(d.category)}</span>${d.runs?`<span class="badge live">진행 ${d.runs}회</span>`:''}</div>
+    <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
+    <div class="chips"><span>👥 ${esc(d.audience)}</span><span>⏱ ${esc(d.duration)}</span></div></a>`).join('');
 })();
 </script>
 <script src="room/lp.js"></script>

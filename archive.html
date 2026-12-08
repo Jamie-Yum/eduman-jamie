@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강의 아카이브 · 염제명 Jamie</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--paper:#fff;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#2f5d50;--accent-soft:#e7efe9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
+header .small{font-size:13px;color:var(--sub);letter-spacing:.04em}
+h1{font-size:34px;margin:4px 0 6px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 26px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:130px}
+.stat b{display:block;font-size:26px}
+.stat span{font-size:13px;color:var(--sub)}
+a.tool{display:flex;align-items:center;gap:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;padding:14px 20px;margin-bottom:24px;text-decoration:none;color:inherit;transition:transform .15s}
+a.tool:hover{transform:translateY(-2px)}
+a.tool .ico{font-size:26px}
+a.tool b{display:block;font-size:16.5px;color:var(--accent)}
+a.tool small{font-size:13.5px;color:var(--sub)}
+a.tool .go{margin-left:auto;font-size:20px;color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filters input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;background:#fff}
+.tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+a.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub)}
+.badge{border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
+.badge.dev{background:#f7f1dc;color:#6b5a1e}
+.badge.live{background:var(--accent-soft);color:var(--accent)}
+.badge.done{background:#eee;color:#666}
+.card h2{font-size:19px;margin:2px 0}
+.card p{margin:0;color:var(--sub);font-size:14.5px}
+.card .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.card .chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--sub)}
+.empty{color:var(--sub);padding:30px 0;text-align:center}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+a{color:var(--accent)}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:34px;font-size:14.5px}
+.topnav span{display:flex;gap:16px;flex-wrap:wrap}
+.topnav a{color:var(--ink);text-decoration:none}
+.topnav a:hover{color:var(--accent)}
+.topnav a.muted{color:var(--sub)}
+.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px 36px;margin-bottom:34px}
+.hero h1{font-size:40px}
+.hero h1 .en{font-size:.6em;color:var(--sub);font-weight:500}
+.hero .lead{font-size:18px;color:var(--ink);margin-bottom:14px}
+.hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.hero .tags span{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px;font-size:13.5px}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.blk{margin:0 0 42px}
+.blk h2{font-size:22px;margin:0 0 14px;padding-top:6px}
+.sub{color:var(--sub);margin:-6px 0 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.dl{list-style:none;padding:0;margin:0}
+.dl li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dl b{display:inline-block;min-width:42px;color:var(--accent);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fields div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fields div.new{border-color:var(--accent);background:var(--accent-soft)}
+.fields b{display:block;font-size:15.5px;margin-bottom:2px}
+.fields span{font-size:13.5px;color:var(--sub)}
+.clients{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:14.5px;color:var(--sub);line-height:1.9;margin:0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.tools a.tool{margin:0}
+.inq{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.inq label{font-size:13.5px;color:var(--sub);margin:6px 0}
+.inq .wide{grid-column:1/-1}
+.inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+@media (max-width:700px){.two,.tools,.inq{grid-template-columns:1fr}.hero{padding:24px 20px}.hero h1{font-size:32px}}
+@media (max-width:600px){.wrap{padding:28px 16px 60px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="index.html"><b>← 염제명 Jamie</b></a><span><a href="index.html#fields">강의 분야</a><a href="index.html#contact">강의 문의</a><a href="room/admin.html" class="muted">강사 관리</a></span></nav>
+<header>
+  <div class="small">LECTURE ARCHIVE</div>
+
+  <h1>강의 아카이브</h1>
+  <p class="lead">각 강의안은 화면에서 바로 수정하고 발표 모드로 강의할 수 있습니다.</p>
+<div class="stats" id="stats"></div>
+<div class="tools">
+  <a class="tool" href="actively/" target="_blank"><span class="ico">📲</span><span><b>ACTIVELY · 실시간 참여 도구</b><small>투표·워드클라우드·Q&amp;A·퀴즈·만족도·포스트잇</small></span><span class="go">→</span></a>
+  <a class="tool" href="room/"><span class="ico">🤝</span><span><b>고객 협업 공간</b><small>교육 담당자와 커리큘럼 합의·준비·결과를 함께 기록 (받은 링크로 입장)</small></span><span class="go">→</span></a>
+</div>
+<div class="filters">
+  <input id="q" type="search" placeholder="강의 제목, 대상, 키워드 검색">
+  <span id="tags"></span>
+</div>
+<div class="grid" id="list"></div>
+
+</header>
+<footer>강의 추가·수정은 Claude에게 "강의안 만들어 줘"로 요청 · 목록 데이터는 lectures.js</footer>
+</div>
+<script src="lectures.js"></script>
+<script>
+(function(){
+  const data=window.LECTURES;
+  const ST={dev:['개발 중','dev'],live:['운영 중','live'],done:['종료','done']};
+  const $=id=>document.getElementById(id);
+  const runs=data.reduce((a,b)=>a+(b.runs||0),0);
+  $('stats').innerHTML=`<div class="stat"><b>${data.length}</b><span>강의안</span></div><div class="stat"><b>${data.filter(d=>d.status==='live').length}</b><span>운영 중</span></div><div class="stat"><b>${runs}</b><span>누적 진행 횟수</span></div>`;
+  const tags=[...new Set(data.flatMap(d=>d.tags||[]))];
+  let on=null;
+  $('tags').innerHTML=tags.map(t=>`<button class="tag" data-t="${t}">${t}</button>`).join(' ');
+  $('tags').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;on=on===b.dataset.t?null:b.dataset.t;document.querySelectorAll('.tag').forEach(x=>x.classList.toggle('on',x.dataset.t===on));draw()};
+  $('q').oninput=draw;
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function draw(){
+    const q=$('q').value.trim().toLowerCase();
+    const rows=data.filter(d=>(!on||(d.tags||[]).includes(on))&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+    $('list').innerHTML=rows.length?rows.map(d=>{const s=ST[d.status]||ST.dev;return `<a class="card" href="${esc(d.path)}">
+      <div class="top"><span>${esc(d.category)} · ${esc(d.updated)}</span><span class="badge ${s[1]}">${s[0]}</span></div>
+      <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
+      <div class="chips"><span>👥 ${esc(d.audience)}</span><span>⏱ ${esc(d.duration)}</span>${d.runs?`<span>진행 ${d.runs}회</span>`:''}</div>
+    </a>`}).join(''):'<div class="empty">조건에 맞는 강의가 없습니다</div>';
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
