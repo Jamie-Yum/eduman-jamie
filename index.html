@@ -97,14 +97,14 @@ a{color:var(--accent)}
 </head>
 <body>
 <div class="wrap">
-<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#fields">강의 분야</a><a href="#featured">대표 강의</a><a href="archive.html">강의 아카이브</a><a href="#contact">강의 문의</a><a href="room/admin.html" class="muted">강사 관리</a></span></nav>
+<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#fields">강의 분야</a><a href="#featured">대표 강의</a><a href="archive.html">강의 아카이브</a><a href="contact.html">강의 문의</a><a href="room/admin.html" class="muted">강사 관리</a></span></nav>
 
 <header class="hero" id="about">
   <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
   <h1>염제명 <span class="en">Jamie</span></h1>
   <p class="lead">2017년부터 10년째 기업교육 강사, 현장에서 교육을 기획·운영하는 HRD 담당자.<br>사람이 실제로 일하는 방식을 바꾸는 교육 — 프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
   <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
-  <div class="cta"><a class="btn pri" href="#contact">강의 문의</a><a class="btn" href="archive.html">강의 아카이브 보기</a></div>
+  <div class="cta"><a class="btn pri" href="contact.html">강의 문의</a><a class="btn" href="archive.html">강의 아카이브 보기</a></div>
 </header>
 
 <section class="blk">
@@ -163,16 +163,7 @@ a{color:var(--accent)}
 </section>
 
 <section class="blk" id="contact">
-  <h2>강의 문의</h2>
-  <p class="sub">교육 목적과 대상을 간단히 남겨 주시면 확인 후 연락드립니다. 협의가 시작되면 담당자분과 함께 쓰는 협업 공간 링크를 보내 드립니다.</p>
-  <form id="inq" class="inq">
-    <label>성함 *<input name="name" required maxlength="40"></label>
-    <label>소속<input name="org" maxlength="80"></label>
-    <label>연락처 (이메일 또는 전화) *<input name="contact" required maxlength="100"></label>
-    <label>관심 주제<select name="topic"><option>AI 실무</option><option>프레젠테이션</option><option>교수법</option><option>퍼실리테이션·조직활성화</option><option>커뮤니케이션</option><option>비전·가치·목표</option><option>문제해결</option><option>기타</option></select></label>
-    <label class="wide">내용 * (교육 목적, 대상·인원, 희망 일정)<textarea name="message" rows="5" required maxlength="3000"></textarea></label>
-    <div class="wide"><button class="btn pri" type="submit">문의 보내기</button> <span id="inqMsg" class="sub"></span></div>
-  </form>
+  <div class="book" style="justify-content:space-between;flex-wrap:wrap"><div><b>강의 문의</b><span>교육 목적과 대상을 남겨 주시면 확인 후 연락드립니다.</span></div><a class="btn pri" href="contact.html">문의하기 →</a></div>
 </section>
 
 <footer>© 염제명 Jamie</footer>
@@ -193,16 +184,6 @@ a{color:var(--accent)}
     <div class="chips"><span>👥 ${esc(d.audience)}</span><span>⏱ ${esc(d.duration)}</span></div></a>`).join('');
 })();
 </script>
-<script src="room/lp.js"></script>
-<script>
-document.getElementById("inq").onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.target),m=document.getElementById("inqMsg"),b=e.target.querySelector("button");
-  b.disabled=true;m.textContent="보내는 중…";
-  try{const ok=await LP.rpc("lp_inquire",{p_name:f.get("name"),p_org:f.get("org"),p_contact:f.get("contact"),p_topic:f.get("topic"),p_message:f.get("message")});
-    if(ok){e.target.reset();m.textContent="보냈습니다. 확인 후 연락드리겠습니다.";}else m.textContent="필수 항목을 확인해 주세요. (잠시 후 다시 시도)";}
-  catch(err){m.textContent="보내지 못했습니다: "+err.message;}
-  b.disabled=false;
-};
-</script>
+
 </body>
 </html>

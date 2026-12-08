@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강의 문의 · 염제명 Jamie</title>
+<meta name="description" content="기업교육 강사 염제명(Jamie) 강의 문의 — 교육 목적과 대상을 남겨 주시면 연락드립니다">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--paper:#fff;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--accent-soft:#e8ecf4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
+header .small{font-size:13px;color:var(--sub);letter-spacing:.04em}
+h1{font-size:34px;margin:4px 0 6px}
+.lead{color:var(--sub);font-size:17px;margin:0 0 26px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:130px}
+.stat b{display:block;font-size:26px}
+.stat span{font-size:13px;color:var(--sub)}
+a.tool{display:flex;align-items:center;gap:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;padding:14px 20px;margin-bottom:24px;text-decoration:none;color:inherit;transition:transform .15s}
+a.tool:hover{transform:translateY(-2px)}
+a.tool .ico{font-size:26px}
+a.tool b{display:block;font-size:16.5px;color:var(--accent)}
+a.tool small{font-size:13.5px;color:var(--sub)}
+a.tool .go{margin-left:auto;font-size:20px;color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filters input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;background:#fff}
+.tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+a.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card .top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub)}
+.badge{border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
+.badge.dev{background:#f7f1dc;color:#6b5a1e}
+.badge.live{background:var(--accent-soft);color:var(--accent)}
+.badge.done{background:#eee;color:#666}
+.card h2{font-size:19px;margin:2px 0}
+.card p{margin:0;color:var(--sub);font-size:14.5px}
+.card .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.card .chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--sub)}
+.empty{color:var(--sub);padding:30px 0;text-align:center}
+footer{margin-top:40px;font-size:13px;color:var(--sub)}
+a{color:var(--accent)}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:34px;font-size:14.5px}
+.topnav span{display:flex;gap:16px;flex-wrap:wrap}
+.topnav a{color:var(--ink);text-decoration:none}
+.topnav a:hover{color:var(--accent)}
+.topnav a.muted{color:var(--sub)}
+.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px 36px;margin-bottom:34px}
+.hero h1{font-size:40px}
+.hero h1 .en{font-size:.6em;color:var(--sub);font-weight:500}
+.hero .lead{font-size:18px;color:var(--ink);margin-bottom:14px}
+.hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.hero .tags span{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px;font-size:13.5px}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.blk{margin:0 0 42px}
+.blk h2{font-size:22px;margin:0 0 14px;padding-top:6px}
+.sub{color:var(--sub);margin:-6px 0 16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.dl{list-style:none;padding:0;margin:0}
+.dl li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dl b{display:inline-block;min-width:42px;color:var(--accent);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fields div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fields div.new{border-color:var(--accent);background:var(--accent-soft)}
+.fields b{display:block;font-size:15.5px;margin-bottom:2px}
+.fields span{font-size:13.5px;color:var(--sub)}
+.clients{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:14.5px;color:var(--sub);line-height:1.9;margin:0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.tools a.tool{margin:0}
+.inq{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.inq label{font-size:13.5px;color:var(--sub);margin:6px 0}
+.inq .wide{grid-column:1/-1}
+.inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+@media (max-width:700px){.two,.tools,.inq{grid-template-columns:1fr}.hero{padding:24px 20px}.hero h1{font-size:32px}}
+@media (max-width:600px){.wrap{padding:28px 16px 60px}h1{font-size:27px}}
+.more{margin:12px 0 0;font-size:15px}
+.hero{background:var(--accent);border-color:var(--accent);color:#fff}
+.hero .small{color:#aab6cc}
+.hero h1 .en{color:#aab6cc}
+.hero .lead{color:#e8ecf4}
+.hero .tags span{background:rgba(255,255,255,.12);color:#fff}
+.hero .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.hero .btn.pri{background:#fff;color:var(--accent);border-color:#fff}
+.book{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.book img{width:96px;border-radius:4px;box-shadow:0 4px 14px rgba(27,42,74,.18)}
+.book b{display:block;font-size:17px;margin-bottom:4px}.book span{font-size:14px;color:var(--sub)}
+.comm{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.comm a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;color:inherit;text-decoration:none;transition:border-color .15s}
+.comm a:hover{border-color:var(--accent)}.comm b{display:block;color:var(--accent);font-size:16px;margin-bottom:4px}.comm span{font-size:14px;color:var(--sub)}.comm em{display:block;font-style:normal;font-size:12.5px;color:var(--accent);margin-top:8px}
+@media (max-width:700px){.comm{grid-template-columns:1fr}}
+</style>
+<style>
+.steps{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:st}
+.steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--sub);counter-increment:st}
+.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;margin-right:6px}
+.steps b{color:var(--ink)}
+@media (max-width:700px){.steps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="index.html"><b>← 염제명 Jamie</b></a><span><a href="index.html#fields">강의 분야</a><a href="archive.html">강의 아카이브</a></span></nav>
+
+<section class="blk" id="contact">
+  <h1 style="font-size:30px;margin:8px 0 6px">강의 문의</h1>
+  <p class="sub">교육 목적과 대상을 간단히 남겨 주시면 확인 후 연락드립니다.</p>
+  <ol class="steps">
+    <li><b>문의</b><br>목적·대상·일정 공유</li>
+    <li><b>협의</b><br>담당자와 함께 쓰는 협업 공간에서 커리큘럼 합의</li>
+    <li><b>강의</b><br>현장 참여 도구로 진행</li>
+    <li><b>사후 기록</b><br>결과·피드백 정리 공유</li>
+  </ol>
+  <form id="inq" class="inq">
+    <label>성함 *<input name="name" required maxlength="40"></label>
+    <label>소속<input name="org" maxlength="80"></label>
+    <label>연락처 (이메일 또는 전화) *<input name="contact" required maxlength="100"></label>
+    <label>관심 주제<select name="topic"><option>AI 실무</option><option>프레젠테이션</option><option>교수법</option><option>퍼실리테이션·조직활성화</option><option>커뮤니케이션</option><option>비전·가치·목표</option><option>문제해결</option><option>기타</option></select></label>
+    <label class="wide">내용 * (교육 목적, 대상·인원, 희망 일정)<textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+    <div class="wide"><button class="btn pri" type="submit">문의 보내기</button> <span id="inqMsg" class="sub"></span></div>
+  </form>
+</section>
+
+<footer>© 염제명 Jamie</footer>
+</div>
+<script src="room/lp.js"></script>
+<script>
+document.getElementById("inq").onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),m=document.getElementById("inqMsg"),b=e.target.querySelector("button");
+  b.disabled=true;m.textContent="보내는 중…";
+  try{const ok=await LP.rpc("lp_inquire",{p_name:f.get("name"),p_org:f.get("org"),p_contact:f.get("contact"),p_topic:f.get("topic"),p_message:f.get("message")});
+    if(ok){e.target.reset();m.textContent="보냈습니다. 확인 후 연락드리겠습니다.";}else m.textContent="필수 항목을 확인해 주세요. (잠시 후 다시 시도)";}
+  catch(err){m.textContent="보내지 못했습니다: "+err.message;}
+  b.disabled=false;
+};
+</script>
+<script>
+const t=new URLSearchParams(location.search).get("topic");
+if(t){const sel=document.querySelector('select[name=topic]');[...sel.options].some(o=>o.text===t&&(sel.value=o.value,1));}
+</script>
+</body>
+</html>
