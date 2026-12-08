@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Talk</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="vt.css">
+<style>
+.join{max-width:380px;margin:12vh auto 0;text-align:center}
+.join input{font-size:28px;text-align:center;letter-spacing:.3em;margin:18px 0 12px}
+.q{background:var(--accent);color:#fff;border-radius:14px;padding:18px 20px;margin:12px 0 14px}
+.q b{display:block;font-size:19px;line-height:1.45}
+.q small{opacity:.75}
+.tray{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06);padding:12px 16px;z-index:20}
+.tray .in{max-width:1100px;margin:0 auto}
+.sel{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.sel img{width:96px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;flex:none}
+.sel textarea{min-height:64px}
+.mine{display:grid;gap:14px}
+.mine .card img{width:100%;border-radius:10px;display:block;margin-bottom:10px}
+.mine .card p{margin:0;font-size:16px;white-space:pre-wrap}
+.hist{margin-top:30px}
+.hist .item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.hist img{width:72px;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
+.hist .t{flex:1;font-size:13.5px}
+.hist .t b{display:block;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 1. 코드 입력 -->
+  <section id="vJoin" class="join" hidden>
+    <div class="brand">VISUAL TALK</div>
+    <h1>사진으로 나누는 대화</h1>
+    <p class="sub">진행자가 알려 준 4자리 코드를 입력하세요</p>
+    <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    <button class="btn pri" id="go" style="width:100%;justify-content:center">입장</button>
+  </section>
+
+  <!-- 2. 사진 고르기 -->
+  <section id="vPick" hidden>
+    <div class="brand">VISUAL TALK · <span id="sTitle"></span></div>
+    <div class="q"><b id="sQ"></b><small id="sMax"></small></div>
+    <div id="closed" class="card" style="margin-bottom:12px;border-color:var(--warn)" hidden>진행자가 응답을 마감했습니다. 저장된 선택만 볼 수 있습니다.</div>
+    <label class="sub">이름 또는 별명 (선택)<input id="name" maxlength="30" style="margin:4px 0 14px"></label>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- 3. 내 선택 -->
+  <section id="vMine" hidden>
+    <div class="brand">VISUAL TALK · 내 선택</div>
+    <div class="q"><b id="mQ"></b></div>
+    <div class="mine" id="mine"></div>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" id="edit">다시 고르기</button>
+      <button class="btn pri" id="saveImg">이미지로 저장</button>
+    </p>
+  </section>
+
+  <section class="hist" id="hist" hidden>
+    <h3 style="font-size:15px;margin:0 0 8px">내 기록 <span class="sub">(이 기기에 저장됨)</span></h3>
+    <div id="histList"></div>
+  </section>
+
+  <p class="credit">사진: Unsplash · Pexels (무료 라이선스)</p>
+</div>
+
+<div class="tray" id="tray" hidden><div class="in">
+  <div id="selList"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><span class="sub" id="trayMsg" style="margin-right:auto;align-self:center"></span><button class="btn pri" id="submit">저장하기</button></div>
+</div></div>
+
+<div class="modal" id="modal" hidden>
+  <img id="mImg" alt="">
+  <div class="row"><button class="btn" id="mClose">닫기</button><button class="btn pri" id="mPick">이 사진 고르기</button></div>
+</div>
+
+<script src="photos.js"></script>
+<script src="../room/lp.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc;
+const MSG = { closed: '응답이 마감되었습니다', 'too many': '고를 수 있는 장수를 넘었습니다', 'not found': '코드를 확인해 주세요' };
+const P = window.VT_PHOTOS, big = n => `photos/${n}.webp`, thumb = n => `photos/t/${n}.webp`;
+const client = localStorage.vt_client || (localStorage.vt_client = crypto.randomUUID().replace(/-/g, ''));
+let code = new URLSearchParams(location.search).get('c') || '', S = null, sel = [], viewing = null;
+$('name').value = localStorage.vt_name || '';
+
+function show(id) { ['vJoin', 'vPick', 'vMine'].forEach(k => $(k).hidden = k !== id); $('tray').hidden = id !== 'vPick' || !sel.length; renderHist(); }
+const err = e => LP.toast(MSG[e.message] || e.message, true);
+
+async function join() {
+  code = ($('code').value || code).trim();
+  if (!/^\d{4}$/.test(code)) return show('vJoin');
+  try { S = await LP.rpc('vt_join', { p_code: code }); } catch (e) { return err(e); }
+  if (!S) { LP.toast('코드를 확인해 주세요', true); return show('vJoin'); }
+  history.replaceState(null, '', '?c=' + code);
+  $('sTitle').textContent = S.title; $('sQ').textContent = S.question || '지금 마음에 와닿는 사진을 골라 주세요';
+  $('sMax').textContent = `사진 ${S.max_picks}장까지 고를 수 있어요`;
+  $('closed').hidden = S.open;
+  const mine = await LP.rpc('vt_mine', { p_code: code, p_client: client }).catch(() => []);
+  sel = mine.map(m => ({ photo: m.photo, reason: m.reason }));
+  if (mine.length) { renderMine(); show('vMine'); } else { renderGrid(); show('vPick'); }
+}
+
+function renderGrid() {
+  $('grid').innerHTML = P.map(p => `<div class="ph ${sel.some(s => s.photo === p.n) ? 'on' : ''}" data-n="${p.n}"><img loading="lazy" src="${thumb(p.n)}" alt=""><span class="no">${+p.n}</span></div>`).join('');
+  renderTray();
+}
+function renderTray() {
+  $('tray').hidden = !sel.length || $('vPick').hidden;
+  $('selList').innerHTML = sel.map((s, i) => `<div class="sel"><img src="${thumb(s.photo)}" alt=""><textarea data-i="${i}" maxlength="500" placeholder="이 사진을 고른 이유">${esc(s.reason)}</textarea><button class="btn sm" data-rm="${i}">빼기</button></div>`).join('');
+  $('trayMsg').textContent = `${sel.length} / ${S.max_picks}장`;
+  $('submit').disabled = !S.open;
+}
+$('grid').onclick = e => { const d = e.target.closest('.ph'); if (!d) return; viewing = d.dataset.n; $('mImg').src = big(viewing); const on = sel.some(s => s.photo === viewing); $('mPick').textContent = on ? '선택 취소' : '이 사진 고르기'; $('modal').hidden = false; };
+$('mClose').onclick = () => $('modal').hidden = true;
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
+$('mPick').onclick = () => {
+  const i = sel.findIndex(s => s.photo === viewing);
+  if (i >= 0) sel.splice(i, 1);
+  else { if (sel.length >= S.max_picks) { if (S.max_picks === 1) sel = []; else return LP.toast(`${S.max_picks}장까지 고를 수 있어요`, true); } sel.push({ photo: viewing, reason: '' }); }
+  $('modal').hidden = true; renderGrid();
+  if (sel.length) setTimeout(() => $('selList').querySelector('textarea:last-of-type')?.focus(), 50);
+};
+$('selList').oninput = e => { if (e.target.dataset.i) sel[e.target.dataset.i].reason = e.target.value; };
+$('selList').onclick = e => { if (e.target.dataset.rm) { sel.splice(e.target.dataset.rm, 1); renderGrid(); } };
+
+$('submit').onclick = async () => {
+  if (!sel.length) return;
+  const name = $('name').value.trim(); localStorage.vt_name = name;
+  $('submit').disabled = true;
+  try {
+    await LP.rpc('vt_pick', { p_code: code, p_client: client, p_name: name, p_picks: sel });
+    saveHist(); renderMine(); show('vMine'); scrollTo(0, 0); LP.toast('저장했습니다');
+  } catch (e) { err(e); }
+  $('submit').disabled = false;
+};
+
+function renderMine() {
+  $('mQ').textContent = $('sQ').textContent;
+  $('mine').innerHTML = sel.map(s => `<div class="card"><img src="${big(s.photo)}" alt=""><p>${esc(s.reason) || '<span class="sub">(이유 없음)</span>'}</p></div>`).join('');
+  $('edit').hidden = !S.open;
+}
+$('edit').onclick = () => { renderGrid(); show('vPick'); };
+
+// 내 기록: 이 기기 localStorage
+const H = () => { try { return JSON.parse(localStorage.vt_hist || '[]'); } catch (e) { return []; } };
+function saveHist() {
+  const h = H().filter(x => x.code !== code);
+  h.unshift({ code, title: S.title, question: $('sQ').textContent, picks: sel, at: new Date().toISOString() });
+  localStorage.vt_hist = JSON.stringify(h.slice(0, 50));
+}
+function renderHist() {
+  const h = H().filter(x => !$('vJoin').hidden || x.code !== code);
+  $('hist').hidden = !h.length;
+  $('histList').innerHTML = h.map(x => `<div class="item"><img src="${thumb(x.picks[0]?.photo)}" alt=""><div class="t"><b>${esc(x.title || 'Visual Talk')}</b>${esc(x.question)}<br><span class="sub">${LP.date(x.at)}</span></div><button class="btn sm" data-img="${esc(x.code)}">이미지</button></div>`).join('');
+}
+$('histList').onclick = e => { const c = e.target.dataset.img; if (c) { const x = H().find(h => h.code === c); if (x) saveImage(x); } };
+
+// 이미지로 저장 (사진 + 질문 + 이유)
+async function saveImage(x) {
+  const W = 1080, pad = 60, cv = document.createElement('canvas'), g = cv.getContext('2d');
+  const imgs = await Promise.all(x.picks.map(p => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = big(p.photo); })));
+  const wrap = (t, w, font) => { g.font = font; const out = []; for (const para of String(t || '').split('\n')) { let line = ''; for (const ch of para) { if (g.measureText(line + ch).width > w) { out.push(line); line = ch; } else line += ch; } out.push(line); } return out; };
+  const qL = wrap(x.question, W - pad * 2, '600 40px Pretendard, sans-serif');
+  const blocks = x.picks.map(p => wrap(p.reason, W - pad * 2, '32px Pretendard, sans-serif'));
+  const ih = (W - pad * 2) * 2 / 3;
+  let H_ = pad + 40 + qL.length * 56 + 30 + blocks.reduce((a, b) => a + ih + 30 + b.length * 48 + 40, 0) + 60;
+  cv.width = W; cv.height = H_;
+  g.fillStyle = '#f7f6f3'; g.fillRect(0, 0, W, H_);
+  g.fillStyle = '#1b2a4a'; g.fillRect(0, 0, W, 14);
+  let y = pad + 20;
+  g.fillStyle = '#5f6368'; g.font = '700 24px Pretendard, sans-serif'; g.fillText('VISUAL TALK · ' + (x.title || ''), pad, y); y += 56;
+  g.fillStyle = '#1b2a4a'; g.font = '600 40px Pretendard, sans-serif'; qL.forEach(l => { g.fillText(l, pad, y); y += 56; }); y += 10;
+  x.picks.forEach((p, i) => {
+    const im = imgs[i]; if (im) { const s = Math.max((W - pad * 2) / im.width, ih / im.height), sw = (W - pad * 2) / s, sh = ih / s; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, pad, y, W - pad * 2, ih); }
+    y += ih + 50; g.fillStyle = '#1d1d1f'; g.font = '32px Pretendard, sans-serif'; blocks[i].forEach(l => { g.fillText(l, pad, y); y += 48; }); y += 30;
+  });
+  g.fillStyle = '#5f6368'; g.font = '22px Pretendard, sans-serif'; g.fillText(new Date(x.at).toLocaleDateString('ko-KR'), pad, H_ - 30);
+  const a = document.createElement('a'); a.download = `visual-talk-${x.code}.png`; a.href = cv.toDataURL('image/png'); a.click();
+}
+$('saveImg').onclick = () => saveImage(H().find(h => h.code === code) || { code, title: S.title, question: $('sQ').textContent, picks: sel, at: new Date().toISOString() });
+
+$('go').onclick = join;
+$('code').onkeydown = e => { if (e.key === 'Enter') join(); };
+if (code) join(); else show('vJoin');
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Talk · 진행자</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="vt.css">
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}
+.new{display:grid;grid-template-columns:1fr 2fr 120px auto;gap:8px;align-items:end;margin-bottom:18px}
+.new label{font-size:13px;color:var(--sub)}
+.list .row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
+.list .row:hover{border-color:var(--accent)}
+.list .code{font-weight:800;font-size:20px;color:var(--accent);letter-spacing:.08em;width:70px}
+.list .t{flex:1}.list .t b{display:block}.list .t span{font-size:13px;color:var(--sub)}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent)}
+.tag.off{background:#eee;color:var(--sub)}
+.head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:var(--accent);color:#fff;border-radius:16px;padding:22px 26px;margin-bottom:14px}
+.head .bigcode{font-size:56px;font-weight:800;letter-spacing:.12em;line-height:1}
+.head .q{font-size:22px;font-weight:600;margin:10px 0 6px}
+.head .url{font-size:13px;opacity:.8;word-break:break-all}
+.head #qr{background:#fff;padding:8px;border-radius:10px;width:fit-content;justify-self:end}
+.head #qr img,.head #qr canvas{display:block;width:150px;height:150px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.bp{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bp img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;cursor:zoom-in}
+.bp .body{padding:12px 14px}
+.bp .cnt{font-size:13px;color:var(--accent);font-weight:700}
+.bp ul{list-style:none;padding:0;margin:6px 0 0}
+.bp li{padding:6px 0;border-top:1px solid var(--line);font-size:14.5px;white-space:pre-wrap}
+.bp li b{color:var(--accent);margin-right:6px}
+.bp .ims{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px}
+.wall{position:fixed;inset:0;background:#0d1220;z-index:40;overflow:auto;padding:16px}
+.wall .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.wall .x{position:fixed;right:16px;top:12px;z-index:41}
+.empty{color:var(--sub);text-align:center;padding:40px 0}
+@media (max-width:760px){.new{grid-template-columns:1fr}.head{grid-template-columns:1fr}.head .bigcode{font-size:42px}.head #qr{justify-self:start}}
+@media print{.top,.bar,.new,#qr,.credit{display:none!important}.head{background:none;color:var(--ink);border:1px solid var(--line)}.bp{break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><div class="brand">VISUAL TALK · 진행자</div><h1>사진으로 나누는 대화</h1></div><a href="../tools.html">← 강의 도구</a></div>
+
+  <section id="login" class="card" style="max-width:380px" hidden>
+    <p style="margin-top:0">관리자 비밀번호 (강의 협업 공간과 같음)</p>
+    <input type="password" id="pw" autocomplete="current-password">
+    <p><button class="btn pri" id="loginBtn">들어가기</button></p>
+  </section>
+
+  <section id="home" hidden>
+    <div class="card new">
+      <label>제목<input id="nTitle" maxlength="100" placeholder="예: 12월 리더십 과정"></label>
+      <label>질문<input id="nQ" maxlength="300" placeholder="예: 지금 우리 팀의 모습과 닮은 사진은?"></label>
+      <label>고를 수 있는 장수<select id="nMax"><option>1</option><option>2</option><option>3</option></select></label>
+      <button class="btn pri" id="create">세션 만들기</button>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="room" hidden>
+    <div class="bar"><button class="btn sm" id="back">← 목록</button></div>
+    <div class="head">
+      <div><div class="sub" style="color:#c9d2e6">참여 코드</div><div class="bigcode" id="rCode"></div><div class="q" id="rQ"></div><div class="url" id="rUrl"></div></div>
+      <div id="qr"></div>
+    </div>
+    <div class="bar">
+      <div class="seg"><button data-v="photo" class="on">사진별</button><button data-v="person">사람별</button></div>
+      <span class="sub" id="rCount"></span>
+      <span class="sp"></span>
+      <button class="btn sm" id="wallBtn">사진 펼쳐 보기</button>
+      <button class="btn sm" id="toggle"></button>
+      <button class="btn sm" id="csv">CSV 저장</button>
+      <button class="btn sm" id="print">인쇄·PDF</button>
+      <button class="btn sm" id="del" style="color:var(--warn)">삭제</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+  <p class="credit">사진: Unsplash · Pexels (무료 라이선스) · 목록 <code>vt/photos.js</code></p>
+</div>
+
+<div class="wall" id="wall" hidden><button class="btn x" id="wallX">닫기</button><div class="grid" id="wallGrid"></div></div>
+<div class="modal" id="modal" hidden><img id="mImg" alt=""><div class="row"><button class="btn" id="mClose">닫기</button></div></div>
+
+<script src="photos.js"></script>
+<script src="../room/lp.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc;
+const big = n => `photos/${n}.webp`, thumb = n => `photos/t/${n}.webp`;
+let cur = null, D = null, view = 'photo', timer = null;
+const host = (op, data) => LP.rpc('vt_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
+function show(id) { ['login', 'home', 'room'].forEach(k => $(k).hidden = k !== id); }
+
+async function home() {
+  clearInterval(timer); cur = null; history.replaceState(null, '', location.pathname);
+  let L; try { L = await host('list'); } catch (e) { LP.admin.set(''); show('login'); if (e.message !== '관리자 비밀번호가 맞지 않습니다' || $('pw').value) LP.toast(e.message, true); return; }
+  show('home');
+  $('list').innerHTML = L.length ? L.map(s => `<div class="row" data-id="${s.id}"><span class="code">${s.code}</span><span class="t"><b>${esc(s.title || '(제목 없음)')}</b><span>${esc(s.question)} · ${LP.date(s.created_at)}</span></span><span class="tag">${s.people}명</span><span class="tag ${s.open ? '' : 'off'}">${s.open ? '응답 중' : '마감'}</span></div>`).join('') : '<p class="empty">아직 만든 세션이 없습니다</p>';
+}
+$('loginBtn').onclick = () => { LP.admin.set($('pw').value); home(); };
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('create').onclick = async () => {
+  try { const r = await host('create', { title: $('nTitle').value.trim(), question: $('nQ').value.trim(), max_picks: +$('nMax').value }); $('nTitle').value = $('nQ').value = ''; open(r.id); }
+  catch (e) { LP.toast(e.message, true); }
+};
+$('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
+$('back').onclick = home;
+
+async function open(id) { cur = id; history.replaceState(null, '', '?s=' + id); show('room'); await load(true); clearInterval(timer); timer = setInterval(load, 5000); }
+async function load(first) {
+  try { D = await host('board', { id: cur }); } catch (e) { return LP.toast(e.message, true); }
+  if (!D) return home();
+  const s = D.session, url = new URL('./?c=' + s.code, location.href).href;
+  if (first) {
+    $('rCode').textContent = s.code; $('rUrl').textContent = url; $('qr').innerHTML = '';
+    if (window.QRCode) new QRCode($('qr'), { text: url, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  }
+  $('rQ').textContent = s.question || '지금 마음에 와닿는 사진을 골라 주세요';
+  $('toggle').textContent = s.open ? '응답 마감' : '응답 다시 받기';
+  render();
+}
+function render() {
+  const P = D.picks, people = [...new Set(P.map(p => p.client))];
+  $('rCount').textContent = `${people.length}명 참여 · 사진 ${new Set(P.map(p => p.photo)).size}장 선택됨`;
+  if (!P.length) { $('board').innerHTML = '<p class="empty">참여자가 사진을 고르면 여기에 나타납니다</p>'; return; }
+  const nm = p => esc(p.name || '익명');
+  if (view === 'photo') {
+    const g = {}; P.forEach(p => (g[p.photo] = g[p.photo] || []).push(p));
+    $('board').innerHTML = Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([n, ps]) =>
+      `<div class="bp"><img src="${big(n)}" data-big="${n}" alt=""><div class="body"><span class="cnt">${+n}번 · ${ps.length}명</span><ul>${ps.map(p => `<li><b>${nm(p)}</b>${esc(p.reason)}</li>`).join('')}</ul></div></div>`).join('');
+  } else {
+    $('board').innerHTML = people.map(c => { const ps = P.filter(p => p.client === c);
+      return `<div class="bp"><div class="ims">${ps.map(p => `<img src="${thumb(p.photo)}" data-big="${p.photo}" alt="">`).join('')}</div><div class="body"><span class="cnt">${nm(ps[0])}</span><ul>${ps.map(p => `<li>${esc(p.reason)}</li>`).join('')}</ul></div></div>`; }).join('');
+  }
+}
+document.querySelector('.seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); render(); };
+$('board').onclick = e => { const n = e.target.dataset.big; if (n) { $('mImg').src = big(n); $('modal').hidden = false; } };
+$('mClose').onclick = () => $('modal').hidden = true;
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').hidden = true; };
+$('toggle').onclick = async () => { await host('update', { id: cur, open: !D.session.open }).catch(e => LP.toast(e.message, true)); load(); };
+$('del').onclick = async () => { if (!confirm(`세션 ${D.session.code}와 참여 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return; await host('delete', { id: cur }); home(); };
+$('print').onclick = () => print();
+$('csv').onclick = () => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['시간', '이름', '사진 번호', '이유'], ...D.picks.map(p => [LP.date(p.at), p.name || '익명', +p.photo, p.reason])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `visual-talk-${D.session.code}.csv`; a.click();
+};
+$('wallBtn').onclick = () => { $('wallGrid').innerHTML = VT_PHOTOS.map(p => `<div class="ph" data-big="${p.n}"><img loading="lazy" src="${thumb(p.n)}" data-big="${p.n}" alt=""><span class="no">${+p.n}</span></div>`).join(''); $('wall').hidden = false; };
+$('wallX').onclick = () => $('wall').hidden = true;
+$('wallGrid').onclick = e => { const n = e.target.dataset.big; if (n) { $('mImg').src = big(n); $('modal').hidden = false; } };
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('modal').hidden = true; $('wall').hidden = true; } });
+
+const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = () => cur && load(true); document.head.appendChild(s);
+const sid = new URLSearchParams(location.search).get('s');
+if (!LP.admin.get()) show('login'); else if (sid) host('list').then(() => open(sid)).catch(() => { LP.admin.set(''); show('login'); }); else home();
+</script>
+</body>
+</html>
