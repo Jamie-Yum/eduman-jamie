@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funcilitation Card · 진행자</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../vt/vt.css">
+<link rel="stylesheet" href="fc.css">
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}
+.list .row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
+.list .row:hover{border-color:var(--accent)}
+.list .code{font-weight:800;font-size:20px;color:var(--accent);letter-spacing:.08em;width:70px}
+.list .t{flex:1}.list .t span{font-size:13px;color:var(--sub);display:block}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent)}
+.lay{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+.join{display:flex;align-items:center;gap:14px;background:var(--accent);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.join .c{font-size:34px;font-weight:800;letter-spacing:.12em}
+.join .u{font-size:12px;opacity:.8;word-break:break-all;flex:1}
+.join #qr{background:#fff;padding:4px;border-radius:8px}
+.join #qr img,.join #qr canvas{display:block;width:84px;height:84px}
+.big{display:flex;gap:8px;margin:14px 0}
+.big .btn{flex:1;justify-content:center;padding:14px;font-size:16px}
+.side .card{padding:14px 16px;margin-bottom:12px}
+.side h4{margin:0 0 8px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{color:#fff;border-color:transparent}
+.notes{list-style:none;padding:0;margin:0;max-height:360px;overflow:auto}
+.notes li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;white-space:pre-wrap}
+.notes li b{color:var(--accent);margin-right:6px}
+.notes .rt{font-size:12px;color:var(--sub);margin-top:10px}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,92vw);background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.15);z-index:45;overflow:auto;padding:18px}
+.drawer .m{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.drawer .m b{font-size:15.5px}.drawer .m span{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 8px;margin-left:6px}
+.drawer .m p{margin:6px 0 0;font-size:14px;color:var(--sub)}
+#stage:fullscreen{background:var(--bg);padding:5vh 6vw;display:flex;flex-direction:column;justify-content:center}
+#stage:fullscreen .fcard .topic{font-size:min(5vw,60px)}
+#stage:fullscreen .fcard .meta b{font-size:min(2.4vw,28px)}
+#stage:fullscreen .fcard .time b{font-size:min(4vw,48px)}
+.empty{color:var(--sub);text-align:center;padding:30px 0}
+@media (max-width:900px){.lay{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><div class="brand">FUNCILITATION CARD · 진행자</div><h1>대화를 이끄는 카드</h1></div><a href="../tools.html">← 강의 도구</a></div>
+
+  <section id="login" class="card" style="max-width:380px" hidden>
+    <p style="margin-top:0">관리자 비밀번호 (강의 협업 공간과 같음)</p>
+    <input type="password" id="pw" autocomplete="current-password">
+    <p><button class="btn pri" id="loginBtn">들어가기</button></p>
+  </section>
+
+  <section id="home" hidden>
+    <div class="card" style="display:flex;gap:8px;margin-bottom:16px"><input id="nTitle" maxlength="100" placeholder="세션 제목 (예: 12월 팀 워크숍)"><button class="btn pri" id="create" style="white-space:nowrap">세션 만들기</button></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="room" hidden>
+    <p><button class="btn sm" id="back">← 목록</button> <span class="sub" id="rTitle"></span></p>
+    <div class="lay">
+      <div>
+        <div class="join"><div><div style="font-size:12px;opacity:.8">참여 코드</div><div class="c" id="rCode"></div></div><div class="u" id="rUrl"></div><div id="qr"></div></div>
+        <div id="stage"><div id="card"></div></div>
+        <div class="big">
+          <button class="btn pri" id="draw">🎲 카드 뽑기</button>
+          <button class="btn" id="timer">▶ 타이머 시작</button>
+          <button class="btn" id="full">⛶ 크게 보기</button>
+        </div>
+        <div class="card" style="display:flex;gap:8px"><input id="quick" maxlength="300" placeholder="주제를 직접 입력해서 바로 띄우기"><button class="btn" id="quickBtn" style="white-space:nowrap">이 주제로</button></div>
+      </div>
+      <div class="side">
+        <div class="card"><h4>주제 묶음</h4><div class="chips" id="cats"></div></div>
+        <div class="card"><h4>시간</h4><div class="chips" id="times"></div></div>
+        <div class="card"><h4>직접 입력 주제 <span class="sub" id="cCount"></span></h4>
+          <textarea id="custom" rows="5" placeholder="한 줄에 주제 하나&#10;예: 이번 프로젝트에서 가장 어려웠던 순간"></textarea>
+          <p style="margin:8px 0 0"><button class="btn sm" id="saveCustom">저장</button> <span class="sub">'✏️ 직접 입력' 묶음에서 뽑힘</span></p></div>
+        <div class="card"><h4>참여자 한 줄 <label class="sub" style="font-weight:400;float:right"><input type="checkbox" id="allNotes" style="width:auto"> 전체 카드</label></h4><ul class="notes" id="notes"></ul>
+          <p style="margin:8px 0 0"><button class="btn sm" id="csv">CSV 저장</button></p></div>
+        <div class="card"><button class="btn" id="methBtn" style="width:100%;justify-content:center">📚 기법 카드 보기</button></div>
+        <p><button class="btn sm" id="del" style="color:var(--warn)">세션 삭제</button></p>
+      </div>
+    </div>
+  </section>
+</div>
+<aside class="drawer" id="drawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>기법 카드 · 진행자 참고</b><button class="btn sm" id="methX">닫기</button></p><div id="meths"></div></aside>
+
+<script src="cards.js"></script>
+<script src="fc.js"></script>
+<script src="../room/lp.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc;
+const CUSTOM = { id: '직접 입력', color: '#1b2a4a' };
+let cur = null, S = null, N = [], custom = [], poll = null, tick = null, beeped = null;
+const pref = JSON.parse(localStorage.fc_pref || '{}');
+let selCats = pref.cats || FC.cats.map(c => c.id), selTime = pref.time ?? 0;
+const savePref = () => localStorage.fc_pref = JSON.stringify({ cats: selCats, time: selTime });
+const host = (op, data) => LP.rpc('fc_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
+function show(id) { ['login', 'home', 'room'].forEach(k => $(k).hidden = k !== id); }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+async function home() {
+  clearInterval(poll); cur = null; history.replaceState(null, '', location.pathname);
+  let L; try { L = await host('list'); } catch (e) { LP.admin.set(''); show('login'); if ($('pw').value) LP.toast(e.message, true); return; }
+  show('home');
+  $('list').innerHTML = L.length ? L.map(s => `<div class="row" data-id="${s.id}"><span class="code">${s.code}</span><span class="t"><b>${esc(s.title || '(제목 없음)')}</b><span>${LP.date(s.created_at)}</span></span><span class="tag">카드 ${s.rounds}장</span><span class="tag">${s.people}명 참여</span></div>`).join('') : '<p class="empty">아직 만든 세션이 없습니다</p>';
+}
+$('loginBtn').onclick = () => { LP.admin.set($('pw').value); home(); };
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('create').onclick = async () => { try { const r = await host('create', { title: $('nTitle').value.trim() }); $('nTitle').value = ''; open(r.id); } catch (e) { LP.toast(e.message, true); } };
+$('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
+$('back').onclick = home;
+
+async function open(id) {
+  cur = id; history.replaceState(null, '', '?s=' + id); show('room');
+  await load(true); clearInterval(poll); poll = setInterval(load, 4000);
+}
+async function load(first) {
+  let D; try { D = await host('get', { id: cur }); } catch (e) { return LP.toast(e.message, true); }
+  if (!D) return home();
+  FCU.sync(D.now); S = D.session.state || {}; N = D.notes;
+  if (first) {
+    const s = D.session, url = new URL('./?c=' + s.code, location.href).href;
+    $('rTitle').textContent = s.title; $('rCode').textContent = s.code; $('rUrl').textContent = url;
+    custom = s.custom || []; $('custom').value = custom.join('\n'); $('qr').innerHTML = '';
+    if (window.QRCode) new QRCode($('qr'), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    renderPrefs();
+  }
+  renderCard(); renderNotes();
+}
+
+// 설정: 주제 묶음 · 시간
+function renderPrefs() {
+  const cs = [...FC.cats, CUSTOM];
+  $('cats').innerHTML = cs.map(c => { const on = selCats.includes(c.id); return `<button class="chip ${on ? 'on' : ''}" data-c="${esc(c.id)}" style="${on ? 'background:' + c.color : ''}">${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}</button>`; }).join('');
+  $('times').innerHTML = [0, ...FC.times].map(t => `<button class="chip ${selTime === t ? 'on' : ''}" data-t="${t}" style="${selTime === t ? 'background:var(--accent)' : ''}">${t ? FCU.label(t) : '무작위'}</button>`).join('');
+  $('cCount').textContent = custom.length ? `(${custom.length}개)` : '';
+}
+$('cats').onclick = e => { const c = e.target.dataset.c; if (!c) return; selCats = selCats.includes(c) ? selCats.filter(x => x !== c) : [...selCats, c]; savePref(); renderPrefs(); };
+$('times').onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; selTime = +t; savePref(); renderPrefs(); };
+$('saveCustom').onclick = async () => {
+  custom = $('custom').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200);
+  try { await host('custom', { id: cur, custom }); if (custom.length && !selCats.includes(CUSTOM.id)) { selCats.push(CUSTOM.id); savePref(); } renderPrefs(); LP.toast('저장했습니다'); } catch (e) { LP.toast(e.message, true); }
+};
+
+// 뽑기
+const usedKey = () => 'fc_used_' + cur;
+function drawTopic() {
+  const pool = [];
+  FC.cats.filter(c => selCats.includes(c.id)).forEach(c => c.topics.forEach(t => pool.push({ cat: c.id, color: c.color, topic: t })));
+  if (selCats.includes(CUSTOM.id)) custom.forEach(t => pool.push({ cat: CUSTOM.id, color: CUSTOM.color, topic: t }));
+  if (!pool.length) { LP.toast('주제 묶음을 하나 이상 고르세요', true); return null; }
+  let used = JSON.parse(localStorage[usedKey()] || '[]'), fresh = pool.filter(p => !used.includes(p.topic));
+  if (!fresh.length) { used = []; fresh = pool; }
+  const t = pick(fresh.filter(p => p.topic !== S.topic).length ? fresh.filter(p => p.topic !== S.topic) : fresh);
+  used.push(t.topic); localStorage[usedKey()] = JSON.stringify(used);
+  return t;
+}
+const drawSecs = () => selTime || pick(FC.times);
+async function save(st, timer) { S = st; renderCard(); try { await host('state', { id: cur, state: st, timer: !!timer }); if (timer) load(); } catch (e) { LP.toast(e.message, true); } }
+$('draw').onclick = () => { const t = drawTopic(); if (!t) return; save({ round: (S.round || 0) + 1, ...t, secs: drawSecs(), first: pick(FC.first), order: pick(FC.order) }); };
+$('card').onclick = e => {
+  const k = e.target.dataset.re; if (!k || !S.topic) return;
+  const st = { ...S }; delete st.started_at;
+  if (k === 'topic') { const t = drawTopic(); if (!t) return; Object.assign(st, t); }
+  if (k === 'secs') st.secs = pick(FC.times.filter(x => x !== S.secs));
+  if (k === 'first') st.first = pick(FC.first.filter(x => x !== S.first));
+  if (k === 'order') st.order = pick(FC.order.filter(x => x !== S.order));
+  save(st);
+};
+$('quickBtn').onclick = () => { const t = $('quick').value.trim(); if (!t) return; $('quick').value = ''; save({ round: (S.round || 0) + 1, cat: CUSTOM.id, color: CUSTOM.color, topic: t, secs: S.secs && !selTime ? S.secs : drawSecs(), first: pick(FC.first), order: pick(FC.order) }); };
+$('quick').onkeydown = e => { if (e.key === 'Enter') $('quickBtn').click(); };
+$('timer').onclick = () => { if (!S.topic) return; const st = { ...S }; delete st.started_at; save(st, true); };
+
+function renderCard() {
+  $('card').innerHTML = FCU.card(S, true);
+  $('timer').textContent = S.started_at ? '↺ 타이머 다시' : '▶ 타이머 시작';
+}
+clearInterval(tick);
+tick = setInterval(() => {
+  if (!S || !S.started_at) return;
+  const l = FCU.left(S), el = $('card').querySelector('.time b');
+  if (el) { el.textContent = l === 0 ? '시간 끝' : l >= 60 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : `${l}초`; el.parentElement.classList.toggle('end', l === 0); }
+  if (l === 0 && beeped !== S.started_at) { beeped = S.started_at; FCU.beep(); }
+}, 250);
+
+// 참여자 한 줄
+function renderNotes() {
+  const all = $('allNotes').checked, list = all ? N : N.filter(n => n.round === S.round);
+  if (!list.length) { $('notes').innerHTML = '<li class="sub">아직 없습니다</li>'; return; }
+  let last = null;
+  $('notes').innerHTML = list.map(n => { const h = all && n.round !== last ? `<div class="rt">${n.round}. ${esc(n.topic)}</div>` : ''; last = n.round; return h + `<li><b>${esc(n.name || '익명')}</b>${esc(n.body)}</li>`; }).join('');
+}
+$('allNotes').onchange = renderNotes;
+$('csv').onclick = () => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['카드', '주제', '이름', '한 줄', '시간'], ...N.slice().reverse().map(n => [n.round, n.topic, n.name || '익명', n.body, LP.date(n.at)])];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `funcilitation-${$('rCode').textContent}.csv`; a.click();
+};
+
+// 기법 카드
+$('meths').innerHTML = FC.methods.map(m => `<div class="m"><b>${esc(m.name)}</b><span>${esc(m.when)}</span><p>${esc(m.how)}</p></div>`).join('');
+$('methBtn').onclick = () => $('drawer').hidden = false;
+$('methX').onclick = () => $('drawer').hidden = true;
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.();
+$('del').onclick = async () => { if (!confirm(`세션 ${$('rCode').textContent}와 참여자 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return; await host('delete', { id: cur }); localStorage.removeItem(usedKey()); home(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = true; });
+
+const q = document.createElement('script'); q.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; q.onload = () => cur && load(true); document.head.appendChild(q);
+const sid = new URLSearchParams(location.search).get('s');
+if (!LP.admin.get()) show('login'); else if (sid) host('list').then(() => open(sid)).catch(() => { LP.admin.set(''); show('login'); }); else home();
+</script>
+</body>
+</html>

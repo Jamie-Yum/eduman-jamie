@@ -1,0 +1,16 @@
+/* Funcilitation Card 공통 (기본은 ../vt/vt.css) */
+.fcard{background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(27,42,74,.12);overflow:hidden;border:1px solid var(--line)}
+.fcard .band{padding:12px 22px;color:#fff;font-weight:700;font-size:14px;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+.fcard .topic{padding:34px 28px 26px;font-size:34px;font-weight:700;line-height:1.35;color:var(--ink);min-height:150px;display:flex;align-items:center}
+.fcard .meta{display:grid;grid-template-columns:auto 1fr 1fr;border-top:1px solid var(--line)}
+.fcard .meta>div{padding:14px 20px;border-left:1px solid var(--line)}
+.fcard .meta>div:first-child{border-left:0}
+.fcard .meta small{display:block;font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+.fcard .meta b{font-size:17px;line-height:1.4}
+.fcard .time b{font-size:30px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.fcard .time.end b{color:var(--warn)}
+.fcard .empty{padding:60px 28px;text-align:center;color:var(--sub);font-size:18px}
+.re{border:0;background:none;color:var(--sub);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:6px}
+.re:hover{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:640px){.fcard .topic{font-size:24px;padding:24px 20px;min-height:110px}.fcard .meta{grid-template-columns:1fr}.fcard .meta>div{border-left:0;border-top:1px solid var(--line)}.fcard .meta>div:first-child{border-top:0}}
+.fcard .band .re{color:#fff;opacity:.85}.fcard .band .re:hover{background:rgba(255,255,255,.2);color:#fff}

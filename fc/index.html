@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funcilitation Card</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../vt/vt.css">
+<link rel="stylesheet" href="fc.css">
+<style>
+.wrap{max-width:640px}
+.join{max-width:380px;margin:12vh auto 0;text-align:center}
+.join input{font-size:28px;text-align:center;letter-spacing:.3em;margin:18px 0 12px}
+.note{margin-top:14px}
+.note textarea{min-height:80px}
+.mine{list-style:none;padding:0;margin:0}
+.mine li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:14.5px;white-space:pre-wrap}
+.mine li small{display:block;color:var(--sub);font-size:12.5px;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="vJoin" class="join" hidden>
+    <div class="brand">FUNCILITATION CARD</div>
+    <h1>대화를 이끄는 카드</h1>
+    <p class="sub">진행자가 알려 준 4자리 코드를 입력하세요</p>
+    <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    <button class="btn pri" id="go" style="width:100%;justify-content:center">입장</button>
+  </section>
+
+  <section id="vCard" hidden>
+    <div class="brand" style="margin-bottom:10px">FUNCILITATION CARD · <span id="sTitle"></span></div>
+    <div id="card"></div>
+    <div class="card note" id="noteBox" hidden>
+      <label class="sub">이름 또는 별명 (선택)<input id="name" maxlength="30" style="margin:4px 0 10px"></label>
+      <textarea id="body" maxlength="500" placeholder="이 주제에 대한 내 생각 한 줄 (선택)"></textarea>
+      <p style="margin:8px 0 0;display:flex;gap:8px;align-items:center"><button class="btn pri" id="saveNote">남기기</button><span class="sub" id="noteMsg"></span></p>
+    </div>
+    <h3 style="font-size:15px;margin:26px 0 8px" id="mineH" hidden>내가 남긴 한 줄</h3>
+    <ul class="mine" id="mine"></ul>
+  </section>
+</div>
+
+<script src="fc.js"></script>
+<script src="../room/lp.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc;
+const client = localStorage.fc_client || (localStorage.fc_client = crypto.randomUUID().replace(/-/g, ''));
+let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false;
+$('name').value = localStorage.fc_name || '';
+
+async function join() {
+  code = ($('code').value || code).trim();
+  if (!/^\d{4}$/.test(code)) { $('vJoin').hidden = false; return; }
+  let r; try { r = await LP.rpc('fc_join', { p_code: code }); } catch (e) { return LP.toast(e.message, true); }
+  if (!r) { LP.toast('코드를 확인해 주세요', true); $('vJoin').hidden = false; return; }
+  history.replaceState(null, '', '?c=' + code);
+  $('vJoin').hidden = true; $('vCard').hidden = false; $('sTitle').textContent = r.title;
+  apply(r); loadMine(); setInterval(refresh, 2000);
+}
+async function refresh() { try { const r = await LP.rpc('fc_join', { p_code: code }); if (r) apply(r); } catch (e) {} }
+function apply(r) {
+  FCU.sync(r.now);
+  const st = r.state || {}, changed = JSON.stringify(st) !== JSON.stringify(S);
+  S = st;
+  if (changed) $('card').innerHTML = FCU.card(S, false);
+  $('noteBox').hidden = !S.topic;
+  if (S.round !== lastRound) { lastRound = S.round; dirty = false; $('noteMsg').textContent = ''; const m = (window._mine || []).find(x => x.round === S.round); $('body').value = m ? m.body : ''; }
+}
+setInterval(() => {
+  if (!S.started_at) return;
+  const l = FCU.left(S), el = $('card').querySelector('.time b');
+  if (el) { el.textContent = l === 0 ? '시간 끝' : l >= 60 ? `${Math.floor(l / 60)}:${String(l % 60).padStart(2, '0')}` : `${l}초`; el.parentElement.classList.toggle('end', l === 0); }
+}, 250);
+
+async function loadMine() {
+  const m = await LP.rpc('fc_mine', { p_code: code, p_client: client }).catch(() => []);
+  window._mine = m; $('mineH').hidden = !m.length;
+  $('mine').innerHTML = m.map(x => `<li><small>${x.round}. ${esc(x.topic)}</small>${esc(x.body)}</li>`).join('');
+  const cur = m.find(x => x.round === S.round); if (cur && !dirty) $('body').value = cur.body;
+}
+$('body').oninput = () => dirty = true;
+$('saveNote').onclick = async () => {
+  const name = $('name').value.trim(); localStorage.fc_name = name;
+  $('saveNote').disabled = true;
+  try { await LP.rpc('fc_note', { p_code: code, p_client: client, p_name: name, p_round: S.round, p_body: $('body').value }); dirty = false; $('noteMsg').textContent = '남겼습니다'; loadMine(); }
+  catch (e) { LP.toast(e.message, true); }
+  $('saveNote').disabled = false;
+};
+$('go').onclick = join;
+$('code').onkeydown = e => { if (e.key === 'Enter') join(); };
+if (code) join(); else $('vJoin').hidden = false;
+</script>
+</body>
+</html>
