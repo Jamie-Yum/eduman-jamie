@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카운트다운 시계</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--accent-soft:#e8ecf4;--warn:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}
+.brand{font-size:12px;letter-spacing:.14em;color:var(--sub);font-weight:700}
+.now{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.now b{color:var(--ink);font-size:18px}
+.face{background:var(--accent);color:#fff;border-radius:24px;padding:40px 20px 30px;text-align:center;position:relative;overflow:hidden}
+.face .bar{position:absolute;left:0;bottom:0;height:8px;background:#7f9cd6;transition:width .25s linear}
+.face.warn .bar{background:#f0b44c}
+.face.end{background:var(--warn);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:#8a1c16}}
+.digits{font-size:min(22vw,180px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em}
+.label{font-size:16px;opacity:.75;margin-top:10px;min-height:1.4em}
+.face .clock{position:absolute;right:18px;top:14px;font-size:15px;opacity:.8;font-variant-numeric:tabular-nums}
+.ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 20px;font:inherit;font-size:16px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;min-width:130px;justify-content:center}
+.btn.sm{padding:7px 13px;font-size:14px}
+.presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.presets .btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.set{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:15px;color:var(--sub)}
+.set input{width:70px;font:inherit;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px}
+.set input.w{width:200px;text-align:left;font-size:15px}
+.opt{display:flex;gap:14px;justify-content:center;margin-top:14px;font-size:14px;color:var(--sub)}
+/* 팝업(작은 창) */
+body.mini .wrap{padding:0;max-width:none}
+body.mini .top,body.mini .setup,body.mini .opt{display:none}
+body.mini .face{border-radius:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:20px 10px}
+body.mini .digits{font-size:min(30vw,48vh)}
+body.mini .ctrl{position:fixed;left:0;right:0;bottom:12px;margin:0;opacity:0;transition:opacity .2s}
+body.mini:hover .ctrl{opacity:1}
+body.mini .ctrl .btn{padding:6px 12px;font-size:13px;min-width:0}
+body.mini #popup{display:none}
+:fullscreen .face{border-radius:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><div class="brand">COUNTDOWN</div><div class="now">현재 시간 <b id="now"></b></div></div><a href="../tools.html">← 강의 도구</a></div>
+
+  <div class="face" id="face">
+    <div class="clock" id="clock"></div>
+    <div class="digits" id="digits">05:00</div>
+    <div class="label" id="label"></div>
+    <div class="bar" id="bar" style="width:100%"></div>
+  </div>
+
+  <div class="ctrl">
+    <button class="btn pri" id="start">▶ 시작</button>
+    <button class="btn" id="reset">↺ 다시</button>
+    <button class="btn" id="plus">+1분</button>
+    <button class="btn" id="popup">⧉ 팝업으로 띄우기</button>
+    <button class="btn" id="full">⛶ 전체 화면</button>
+  </div>
+
+  <div class="setup">
+    <div class="presets" id="presets"></div>
+    <div class="set">
+      <input id="mm" type="number" min="0" max="180" value="5"> 분
+      <input id="ss" type="number" min="0" max="59" value="0"> 초
+      <input id="lb" class="w" maxlength="40" placeholder="표시할 문구 (예: 조별 토론)">
+      <button class="btn sm" id="apply">맞추기</button>
+    </div>
+    <div class="opt">
+      <label><input type="checkbox" id="sound" checked> 끝나면 알림음</label>
+      <label><input type="checkbox" id="showClock" checked> 시계 안에 현재 시간</label>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const mini = new URLSearchParams(location.search).has('mini');
+if (mini) document.body.classList.add('mini');
+const ch = 'BroadcastChannel' in window ? new BroadcastChannel('la_timer') : null;
+// 상태: total(초), end(끝나는 시각 ms, 진행 중일 때), remain(멈춘 상태의 남은 초), label
+let T = JSON.parse(localStorage.la_timer || 'null') || { total: 300, end: null, remain: 300, label: '' };
+let rang = false, pop = null;
+
+const pad = n => String(n).padStart(2, '0');
+const fmt = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${pad(m)}:${pad(x)}`; };
+const remain = () => T.end ? Math.max(0, Math.ceil((T.end - Date.now()) / 1000)) : T.remain;
+const timeStr = d => `${d.getHours() < 12 ? '오전' : '오후'} ${(d.getHours() % 12) || 12}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+function set(next, from) {
+  T = { ...T, ...next }; rang = false;
+  localStorage.la_timer = JSON.stringify(T);
+  if (!from && ch) ch.postMessage(T);
+  draw();
+}
+if (ch) ch.onmessage = e => { T = e.data; rang = false; draw(); };
+addEventListener('storage', e => { if (e.key === 'la_timer' && e.newValue) { T = JSON.parse(e.newValue); draw(); } });
+
+function draw() {
+  const r = remain();
+  $('digits').textContent = fmt(r);
+  $('label').textContent = r === 0 && T.total ? (T.label ? T.label + ' · ' : '') + '시간 끝' : T.label;
+  $('bar').style.width = (T.total ? r / T.total * 100 : 0) + '%';
+  $('face').classList.toggle('end', r === 0 && T.total > 0);
+  $('face').classList.toggle('warn', r > 0 && r <= Math.min(60, T.total * .2));
+  $('start').textContent = T.end && r > 0 ? '❚❚ 멈춤' : r === 0 ? '▶ 다시 시작' : '▶ 시작';
+  document.title = (T.end ? fmt(r) + ' · ' : '') + '카운트다운 시계';
+  if (r === 0 && T.end && !rang) { rang = true; if ($('sound').checked && (mini || !(pop && !pop.closed))) beep(); }
+}
+function tick() {
+  const d = new Date(), s = timeStr(d);
+  $('now').textContent = s; $('clock').textContent = $('showClock').checked ? s : '';
+  draw();
+}
+setInterval(tick, 200); tick();
+
+$('start').onclick = () => {
+  const r = remain();
+  if (T.end && r > 0) set({ end: null, remain: r });
+  else set({ end: Date.now() + (r || T.total) * 1000, remain: r || T.total });
+};
+$('reset').onclick = () => set({ end: null, remain: T.total });
+$('plus').onclick = () => { const r = remain() + 60; set(T.end ? { end: Date.now() + r * 1000, total: Math.max(T.total, r) } : { remain: r, total: Math.max(T.total, r) }); };
+const setTotal = (sec, label) => set({ total: sec, remain: sec, end: null, label: label ?? T.label });
+$('apply').onclick = () => setTotal(Math.min(10800, (+$('mm').value || 0) * 60 + (+$('ss').value || 0)), $('lb').value.trim());
+$('lb').onkeydown = $('mm').onkeydown = $('ss').onkeydown = e => { if (e.key === 'Enter') $('apply').click(); };
+const P = [30, 60, 180, 300, 600, 900, 1200, 1800];
+$('presets').innerHTML = P.map(s => `<button class="btn sm" data-s="${s}">${s < 60 ? s + '초' : s / 60 + '분'}</button>`).join('');
+$('presets').onclick = e => { const s = +e.target.dataset.s; if (s) { $('mm').value = Math.floor(s / 60); $('ss').value = s % 60; setTotal(s, $('lb').value.trim()); } };
+$('popup').onclick = () => { const w = pop = window.open('?mini', 'la_timer_popup', 'width=460,height=300,menubar=no,toolbar=no,location=no,status=no'); if (!w) alert('팝업이 막혔습니다. 브라우저 주소창 오른쪽에서 팝업을 허용해 주세요.'); };
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Space') { e.preventDefault(); $('start').click(); } if (e.key === 'r') $('reset').click(); });
+$('mm').value = Math.floor(T.total / 60); $('ss').value = T.total % 60; $('lb').value = T.label;
+$('showClock').onchange = tick;
+
+function beep() { try { const a = new AudioContext(); [0, .3, .6, 1.2, 1.5, 1.8].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.25, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .22); o.start(a.currentTime + t); o.stop(a.currentTime + t + .25); }); } catch (e) {} }
+</script>
+</body>
+</html>
