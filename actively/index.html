@@ -1271,9 +1271,9 @@ body.ui-dark #screen-participant { background: var(--off); }
 <div id="screen-landing" class="screen active">
   <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">
     <div style="font-size:26px;font-weight:900;letter-spacing:-0.5px;">ACTIVELY</div>
-    <div style="font-size:14px;color:var(--muted);font-weight:700;">진행자 화면은 관리자 PIN을 입력하면 열립니다</div>
+    <div style="font-size:14px;color:var(--muted);font-weight:700;">진행자 화면은 관리자 비밀번호를 입력하면 열립니다</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button class="primary-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="createNewSession()">🔐 PIN 입력하고 시작</button>
+      <button class="primary-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="createNewSession()">🔐 관리자 비밀번호로 시작</button>
       <button class="ghost-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="openUnifiedHistory()">🗂 세션 히스토리</button>
     </div>
     <div id="localHistory" hidden></div>
@@ -5625,7 +5625,7 @@ async function getStoredPin() {
   try { const r = await _sb.rpc('actv_pin_status'); return r.data ? 'set' : null; } catch (e) { return null; }
 }
 async function _checkPin(pin) {
-  try { const r = await _sb.rpc('actv_check_pin', { p_pin: pin }); if (r.data) window._adminPin = pin; return !!r.data; } catch (e) { return false; }
+  try { const r = await _sb.rpc('actv_check_pin', { p_pin: pin }); if (r.data) { window._adminPin = pin; sessionStorage.setItem('lp_admin', pin); } return !!r.data; } catch (e) { return false; }
 }
 
 // PIN 오버레이 열기 (새 세션 만들기 버튼에서 호출)
@@ -5637,10 +5637,6 @@ async function showAdminPinOverlay(hostArgs) {
   ov.style.display = 'flex';
 
   // PIN이 아직 없으면 안내 표시
-  const stored = await getStoredPin();
-  const note = document.getElementById('adminFirstSetupNote');
-  if (note) note.style.display = stored ? 'none' : 'block';
-
   const input = document.getElementById('adminPinInput');
   if (input) { input.value = ''; setTimeout(() => input.focus(), 100); }
 }
@@ -5674,25 +5670,15 @@ async function verifyAdminPin() {
   const input = document.getElementById('adminPinInput');
   const err = document.getElementById('adminPinError');
   const val = (input ? input.value : '').trim();
-  if (!val) { if(err) err.textContent = 'PIN을 입력해 주세요.'; return; }
-
-  const stored = await getStoredPin();
-
-  // PIN 미설정 상태
-  if (!stored) {
-    if(err) err.textContent = 'PIN이 설정되지 않았어요. PIN 변경에서 먼저 설정해 주세요.';
-    return;
-  }
+  if (!val) { if(err) err.textContent = '관리자 비밀번호를 입력해 주세요.'; return; }
 
   if (!(await _checkPin(val))) {
-    if(err) err.textContent = '❌ PIN이 올바르지 않습니다.';
+    if(err) err.textContent = '❌ 관리자 비밀번호가 맞지 않습니다.';
     if(input) { input.value = ''; input.focus(); }
     return;
   }
 
-  // 인증 성공 → 이 기기에 기억
   _adminVerified = true;
-  try { localStorage.setItem('actv_pin', val); } catch (e) {}
   const args = _pendingHostArgs;
   _pendingHostArgs = null;
   closeAdminPinOverlay();
@@ -5866,11 +5852,12 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
   }
 
-  // 첫 화면 없이 바로 진행자 화면 (이 기기에 기억된 PIN이 맞으면 창 없이)
+  // 첫 화면 없이 바로 진행자 화면 (Visual Talk·FC와 같은 관리자 비밀번호, 브라우저를 닫을 때까지 유지)
+  try { localStorage.removeItem('actv_pin'); } catch (e) {}
   if (!joinCode) (async () => {
-    const saved = localStorage.getItem('actv_pin');
+    const saved = sessionStorage.getItem('lp_admin');
     if (saved && await _checkPin(saved)) { _adminVerified = true; startAsHost(ctx || 'edu', 'poll', ''); }
-    else { localStorage.removeItem('actv_pin'); createNewSession(); }
+    else { sessionStorage.removeItem('lp_admin'); createNewSession(); }
   })();
 
   // 세션 저장 훅 — startAsHost 이후에도 실행되도록 감싸기
@@ -5948,18 +5935,17 @@ window.addEventListener('load', loadAppState);
       <!-- 로그인 화면 -->
       <div id="adminLoginView">
         <div style="font-size:20px;font-weight:900;margin-bottom:4px;">🔐 관리자 인증</div>
-        <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:16px;">PIN을 입력해 진행자 화면으로 들어가세요</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:16px;">관리자 비밀번호를 입력해 진행자 화면으로 들어가세요</div>
         <input id="adminTitleInput" placeholder="세션 제목 (선택) 예: 12월 리더십 과정" maxlength="80"
           style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font-family:var(--font);font-size:14px;font-weight:700;outline:none;margin-bottom:10px;color:var(--text);"
           onkeydown="if(event.key==='Enter') document.getElementById('adminPinInput').focus()" />
-        <input id="adminPinInput" type="password" placeholder="PIN 입력" maxlength="8"
-          style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;letter-spacing:6px;text-align:center;outline:none;margin-bottom:10px;color:var(--text);"
+        <input id="adminPinInput" type="password" placeholder="관리자 비밀번호" autocomplete="current-password"
+          style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:16px;text-align:center;outline:none;margin-bottom:10px;color:var(--text);"
           onkeydown="if(event.key==='Enter') verifyAdminPin()" />
         <div id="adminPinError" style="color:#e05050;font-size:12px;font-weight:700;min-height:18px;margin-bottom:10px;text-align:center;"></div>
         <button onclick="verifyAdminPin()" style="width:100%;padding:12px;border:none;border-radius:12px;background:var(--theme-g);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);">확인</button>
         <div style="margin-top:12px;display:flex;gap:8px;">
           <button onclick="closeAdminPinOverlay()" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--off);font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">취소</button>
-          <button onclick="showAdminPinChange()" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--off);font-weight:700;cursor:pointer;font-family:var(--font);color:var(--muted);">🔑 PIN 변경</button>
         </div>
         <div id="adminFirstSetupNote" style="display:none;margin-top:14px;padding:10px 12px;background:var(--theme-l);border-radius:10px;font-size:12px;color:var(--theme-a);font-weight:800;text-align:center;">
           아직 PIN이 설정되지 않았어요.<br>PIN 변경에서 먼저 설정해 주세요.

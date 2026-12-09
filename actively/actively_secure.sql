@@ -149,3 +149,8 @@ grant execute on function actv_host_op(text,text,text,text,jsonb,jsonb,jsonb,tex
   to anon, authenticated;
 
 commit;
+
+-- 7) 진행자 인증을 강의 도구 공통 관리자 비밀번호(lp__admin_ok)로 통일 — PIN은 더 쓰지 않음
+create or replace function actv_pin_status() returns boolean language sql security definer set search_path = public as $$ select true; $$;
+create or replace function actv_check_pin(p_pin text) returns boolean language sql security definer set search_path = public, extensions as $$ select lp__admin_ok(p_pin); $$;
+create or replace function actv_set_pin(p_old text, p_new text) returns boolean language sql security definer set search_path = public as $$ select false; $$;
