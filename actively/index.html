@@ -5690,8 +5690,9 @@ async function verifyAdminPin() {
     return;
   }
 
-  // 인증 성공
+  // 인증 성공 → 이 기기에 기억
   _adminVerified = true;
+  try { localStorage.setItem('actv_pin', val); } catch (e) {}
   const args = _pendingHostArgs;
   _pendingHostArgs = null;
   closeAdminPinOverlay();
@@ -5736,7 +5737,8 @@ async function saveNewAdminPin() {
     const r = await _sb.rpc('actv_set_pin', { p_old: oldVal || null, p_new: newVal });
     if (r.error || !r.data) throw (r.error || new Error('pin'));
     // 저장 성공 → 자동으로 인증 처리 후 바로 세션 진입
-    _adminVerified = true;
+    _adminVerified = true; window._adminPin = newVal;
+    try { localStorage.setItem('actv_pin', newVal); } catch (e) {}
     const args = _pendingHostArgs;
     _pendingHostArgs = null;
     closeAdminPinOverlay();
@@ -5864,8 +5866,12 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
   }
 
-  // 첫 화면 없이 바로 진행자 PIN 창
-  if (!joinCode) createNewSession();
+  // 첫 화면 없이 바로 진행자 화면 (이 기기에 기억된 PIN이 맞으면 창 없이)
+  if (!joinCode) (async () => {
+    const saved = localStorage.getItem('actv_pin');
+    if (saved && await _checkPin(saved)) { _adminVerified = true; startAsHost(ctx || 'edu', 'poll', ''); }
+    else { localStorage.removeItem('actv_pin'); createNewSession(); }
+  })();
 
   // 세션 저장 훅 — startAsHost 이후에도 실행되도록 감싸기
   const _origStart = startAsHost;
