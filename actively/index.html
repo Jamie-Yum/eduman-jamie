@@ -1269,58 +1269,15 @@ body.ui-dark #screen-participant { background: var(--off); }
      LANDING SCREEN
 ============================================================ -->
 <div id="screen-landing" class="screen active">
-
-  <div class="landing-hero">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:36px">
-      <div style="font-size:20px;font-weight:800;color:#fff;letter-spacing:-0.5px">ACTIVELY</div>
-      <div class="ui-switcher" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.15)">
-        <button class="ui-sw-btn active" id="land-sw-light" onclick="setUiMode('light')" title="라이트" style="color:#fff">☀️</button>
-        <button class="ui-sw-btn" id="land-sw-dark" onclick="setUiMode('dark')" title="다크" style="color:#fff">🌙</button>
-        <button class="ui-sw-btn" id="land-sw-vivid" onclick="setUiMode('vivid')" title="비비드" style="color:#fff">🎨</button>
-      </div>
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;">
+    <div style="font-size:26px;font-weight:900;letter-spacing:-0.5px;">ACTIVELY</div>
+    <div style="font-size:14px;color:var(--muted);font-weight:700;">진행자 화면은 관리자 PIN을 입력하면 열립니다</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="primary-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="createNewSession()">🔐 PIN 입력하고 시작</button>
+      <button class="ghost-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="openUnifiedHistory()">🗂 세션 히스토리</button>
     </div>
-    <div class="hero-eyebrow">실시간 청중 참여 플랫폼</div>
-    <h1 class="hero-title">청중을 대화의<br><em>중심</em>으로</h1>
-    <p class="hero-sub">강의, 회의, 이벤트 어디서나. 투표·워드클라우드·Q&A·퀴즈로 청중과 실시간으로 소통하세요.</p>
-    
+    <div id="localHistory" hidden></div>
   </div>
-
-  
-<div class="landing-body">
-  <div class="section-label">새 세션</div>
-  <div class="new-session-card">
-    <div class="new-session-left">
-      <div class="new-session-head">세션 정보</div>
-      <div style="margin-top:16px;display:grid;gap:14px;">
-        <div>
-          <div style="font-size:12px;color:var(--muted);font-weight:900;margin-bottom:7px;">📌 세션 제목</div>
-          <input id="sessionTitleInput" placeholder="예: 2월 신입 교육 / 팀 주간회의" style="width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);font-family:var(--font);font-weight:700;font-size:16px;outline:none;color:var(--text);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--theme-a)'" onblur="this.style.borderColor='var(--border)'" />
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div>
-            <div style="font-size:12px;color:var(--muted);font-weight:900;margin-bottom:7px;">📅 날짜</div>
-            <input id="sessionDateInput" type="date" style="width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);font-family:var(--font);font-weight:700;font-size:14px;outline:none;color:var(--text);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--theme-a)'" onblur="this.style.borderColor='var(--border)'" />
-          </div>
-          <div>
-            <div style="font-size:12px;color:var(--muted);font-weight:900;margin-bottom:7px;">👥 대상</div>
-            <input id="sessionAudienceInput" placeholder="예: 마케팅팀, 신입사원" style="width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);font-family:var(--font);font-weight:700;font-size:14px;outline:none;color:var(--text);transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--theme-a)'" onblur="this.style.borderColor='var(--border)'" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="new-session-right">
-      <button class="primary-btn" onclick="createNewSession()">🚀 새 세션 만들기</button>
-      <button class="ghost-btn" onclick="openUnifiedHistory()">🗂 세션 히스토리</button>
-    </div>
-  </div>
-
-  <div class="history-block">
-    <div class="history-title">최근 기록</div>
-    <div class="history-sub">기기/브라우저에 저장된 최근 세션이에요. (관리자 링크로 접속하면 모든 기기에서 히스토리가 동기화돼요)</div>
-    <div id="localHistory" class="history-list"></div>
-  </div>
-</div>
 </div>
 
 <!-- ============================================================
@@ -1343,6 +1300,7 @@ body.ui-dark #screen-participant { background: var(--off); }
         <button class="ui-sw-btn" id="sw-vivid" onclick="setUiMode('vivid')" title="비비드">🎨</button>
       </div>
       <div class="nav-room-code">참여 코드 <span id="navRoomCode">—</span></div>
+      <button class="btn-sm btn-ghost" onclick="openUnifiedHistory()">🗂 히스토리</button>
       <button class="btn-sm btn-ghost" onclick="previewParticipant()">👤 참여자 화면</button>
       <button class="btn-sm btn-primary-theme" onclick="copyJoinLink()">🔗 링크 복사</button>
     </div>
@@ -5740,7 +5698,9 @@ async function verifyAdminPin() {
 
   // 대기 중이던 startAsHost 실행
   if (args) {
-    const [c, act, title, code] = args;
+    let [c, act, title, code] = args;
+    const t = (document.getElementById('adminTitleInput')?.value || '').trim();
+    if (!code && t) title = t;
     startAsHost(c, act, title, code);
   }
 }
@@ -5904,6 +5864,9 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
   }
 
+  // 첫 화면 없이 바로 진행자 PIN 창
+  if (!joinCode) createNewSession();
+
   // 세션 저장 훅 — startAsHost 이후에도 실행되도록 감싸기
   const _origStart = startAsHost;
   window._startAsHostWrapped = true;
@@ -5979,7 +5942,10 @@ window.addEventListener('load', loadAppState);
       <!-- 로그인 화면 -->
       <div id="adminLoginView">
         <div style="font-size:20px;font-weight:900;margin-bottom:4px;">🔐 관리자 인증</div>
-        <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:20px;">PIN을 입력해 호스트 화면에 접근하세요</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:16px;">PIN을 입력해 진행자 화면으로 들어가세요</div>
+        <input id="adminTitleInput" placeholder="세션 제목 (선택) 예: 12월 리더십 과정" maxlength="80"
+          style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font-family:var(--font);font-size:14px;font-weight:700;outline:none;margin-bottom:10px;color:var(--text);"
+          onkeydown="if(event.key==='Enter') document.getElementById('adminPinInput').focus()" />
         <input id="adminPinInput" type="password" placeholder="PIN 입력" maxlength="8"
           style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;letter-spacing:6px;text-align:center;outline:none;margin-bottom:10px;color:var(--text);"
           onkeydown="if(event.key==='Enter') verifyAdminPin()" />
