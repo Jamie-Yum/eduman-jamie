@@ -7,185 +7,264 @@
 <meta name="description" content="기업교육 강사 염제명(Jamie) — 프레젠테이션·퍼실리테이션·커뮤니케이션·AI 실무 강의와 강의 히스토리">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--bg:#f7f6f3;--paper:#fff;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--accent-soft:#e8ecf4}
+:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--accent-soft:#e8ecf4;--pale:#aab6cc}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.6;word-break:keep-all}
-.wrap{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
-header .small{font-size:13px;color:var(--sub);letter-spacing:.04em}
-h1{font-size:34px;margin:4px 0 6px}
-.lead{color:var(--sub);font-size:17px;margin:0 0 26px}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:130px}
-.stat b{display:block;font-size:26px}
-.stat span{font-size:13px;color:var(--sub)}
-a.tool{display:flex;align-items:center;gap:14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;padding:14px 20px;margin-bottom:24px;text-decoration:none;color:inherit;transition:transform .15s}
-a.tool:hover{transform:translateY(-2px)}
-a.tool .ico{font-size:26px}
-a.tool b{display:block;font-size:16.5px;color:var(--accent)}
-a.tool small{font-size:13.5px;color:var(--sub)}
-a.tool .go{margin-left:auto;font-size:20px;color:var(--accent)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.filters input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;background:#fff}
-.tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
-.tag.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
-a.card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
-.card .top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--sub)}
-.badge{border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600}
-.badge.dev{background:#f7f1dc;color:#6b5a1e}
-.badge.live{background:var(--accent-soft);color:var(--accent)}
-.badge.done{background:#eee;color:#666}
-.card h2{font-size:19px;margin:2px 0}
-.card p{margin:0;color:var(--sub);font-size:14.5px}
-.card .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.card .chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--sub)}
-.empty{color:var(--sub);padding:30px 0;text-align:center}
-footer{margin-top:40px;font-size:13px;color:var(--sub)}
 a{color:var(--accent)}
-.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:34px;font-size:14.5px}
-.topnav span{display:flex;gap:16px;flex-wrap:wrap}
-.topnav a{color:var(--ink);text-decoration:none}
-.topnav a:hover{color:var(--accent)}
-.topnav a.muted{color:var(--sub)}
-.hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px 36px;margin-bottom:34px}
-.hero h1{font-size:40px}
-.hero h1 .en{font-size:.6em;color:var(--sub);font-weight:500}
-.hero .lead{font-size:18px;color:var(--ink);margin-bottom:14px}
-.hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
-.hero .tags span{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 12px;font-size:13.5px}
-.cta{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);text-decoration:none}
+.in{max-width:1120px;margin:0 auto;padding:0 24px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 20px;font:inherit;font-size:15px;color:var(--ink);text-decoration:none}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.blk{margin:0 0 42px}
-.blk h2{font-size:22px;margin:0 0 14px;padding-top:6px}
-.sub{color:var(--sub);margin:-6px 0 16px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-.dl{list-style:none;padding:0;margin:0}
-.dl li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
-.dl b{display:inline-block;min-width:42px;color:var(--accent);font-size:13px}
-.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.fields div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.fields div.new{border-color:var(--accent);background:var(--accent-soft)}
-.fields b{display:flex;align-items:center;gap:8px;font-size:15.5px;margin-bottom:4px}
-.ic{width:20px;height:20px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.fields span{font-size:13.5px;color:var(--sub)}
-.clients{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:14.5px;color:var(--sub);line-height:1.9;margin:0}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
-.tools a.tool{margin:0}
-.inq{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.inq label{font-size:13.5px;color:var(--sub);margin:6px 0}
-.inq .wide{grid-column:1/-1}
-.inq input,.inq select,.inq textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
-@media (max-width:700px){.two,.tools,.inq{grid-template-columns:1fr}.hero{padding:24px 20px}.hero h1{font-size:32px}}
-@media (max-width:600px){.wrap{padding:28px 16px 60px}h1{font-size:27px}}
-.more{margin:12px 0 0;font-size:15px}
-.hero{background:var(--accent);border-color:var(--accent);color:#fff}
-.hero .small{color:#aab6cc}
-.hero h1 .en{color:#aab6cc}
-.hero .lead{color:#e8ecf4}
-.hero .tags span{background:rgba(255,255,255,.12);color:#fff}
+
+/* 상단 */
+.top{background:var(--accent);color:#fff;overflow:hidden}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:22px 0;font-size:14.5px}
+.topnav span{display:flex;gap:18px;flex-wrap:wrap}
+.topnav a{color:#dfe5f0;text-decoration:none}.topnav a:hover{color:#fff}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:end;gap:20px;min-height:520px}
+.hero .txt{padding:40px 0 64px}
+.hero .small{font-size:13px;color:var(--pale);letter-spacing:.08em}
+.hero h1{font-size:52px;margin:6px 0 14px;line-height:1.15}.hero h1 .en{font-size:.5em;color:var(--pale);font-weight:500}
+.hero .lead{font-size:18px;color:#e8ecf4;margin:0 0 22px}
+.hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px}
+.hero .tags span{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 13px;font-size:13.5px}
 .hero .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
 .hero .btn.pri{background:#fff;color:var(--accent);border-color:#fff}
-.book{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px}
-.book img{width:96px;border-radius:4px;box-shadow:0 4px 14px rgba(27,42,74,.18)}
-.book b{display:block;font-size:17px;margin-bottom:4px}.book span{font-size:14px;color:var(--sub)}
-.comm{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.comm a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;color:inherit;text-decoration:none;transition:border-color .15s}
-.comm a:hover{border-color:var(--accent)}.comm b{display:block;color:var(--accent);font-size:16px;margin-bottom:4px}.comm span{font-size:14px;color:var(--sub)}.comm em{display:block;font-style:normal;font-size:12.5px;color:var(--accent);margin-top:8px}
-@media (max-width:700px){.comm{grid-template-columns:1fr}}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.hero .pic{position:relative;align-self:end;height:100%;display:flex;justify-content:center;align-items:flex-end}
+.hero .pic::before{content:"";position:absolute;width:78%;aspect-ratio:1;bottom:12%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+.hero .pic img{position:relative;max-height:500px;width:auto;max-width:100%;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.15)}
+.stats div{padding:20px 0;text-align:center;border-right:1px solid rgba(255,255,255,.15)}.stats div:last-child{border:0}
+.stats b{display:block;font-size:28px}.stats span{font-size:13px;color:var(--pale)}
+
+/* 섹션 구분 */
+.sec{padding:72px 0}
+.sec.white{background:#fff}
+.sec.navy{background:var(--accent);color:#fff}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head .no{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--accent);margin-bottom:6px}
+.head .no::after{content:"";display:inline-block;width:36px;height:2px;background:currentColor;vertical-align:middle;margin-left:10px}
+.head h2{font-size:30px;margin:0;line-height:1.25}
+.head p{margin:6px 0 0;color:var(--sub);font-size:15px}
+.head a{font-size:15px;text-decoration:none;font-weight:600}
+.navy .head .no{color:var(--pale)}.navy .head p{color:#c9d2e3}.navy .head a{color:#fff}
+
+/* 01 현장 */
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:8px;grid-auto-flow:dense}
+.mosaic figure{margin:0;overflow:hidden;border-radius:12px;position:relative;background:#ddd}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.mosaic figure:hover img{transform:scale(1.05)}
+.mosaic figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 10px;font-size:13px;color:#fff;background:linear-gradient(transparent,rgba(10,18,36,.75))}
+.mosaic .w2{grid-column:span 2}.mosaic .h2{grid-row:span 2}
+
+/* 02 분야 */
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fld{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;color:#fff;background:#333}
+.fld img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.fld:hover img{transform:scale(1.06)}
+.fld::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,42,74,.05) 30%,rgba(27,42,74,.92))}
+.fld div{position:absolute;left:0;right:0;bottom:0;padding:18px;z-index:1}
+.fld b{display:flex;align-items:center;gap:8px;font-size:18px;margin-bottom:4px}
+.fld span{font-size:13.5px;color:#dfe5f0;line-height:1.5;display:block}
+.fld.new::before{content:"NEW";position:absolute;top:12px;left:12px;z-index:1;background:#fff;color:var(--accent);font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
+
+/* 03 대표 강의 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+a.card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+a.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+a.card .bd{padding:16px 18px}
+a.card small{font-size:12.5px;color:var(--sub)}a.card h3{font-size:18px;margin:2px 0 4px}a.card p{margin:0;font-size:14px;color:var(--sub)}
+.hist{position:relative;display:block;border-radius:16px;overflow:hidden;min-height:260px;color:#fff;text-decoration:none}
+.hist img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hist::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,42,74,.95) 35%,rgba(27,42,74,.2))}
+.hist div{position:relative;z-index:1;padding:44px 40px;max-width:520px}
+.hist b{display:block;font-size:26px;margin-bottom:8px}.hist span{color:#dfe5f0}
+.hist em{display:inline-block;margin-top:18px;font-style:normal;background:#fff;color:var(--accent);border-radius:10px;padding:9px 18px;font-weight:600}
+
+/* 04 저서·커뮤니티 */
+.bc{display:grid;grid-template-columns:.8fr 1fr 1fr;gap:14px}
+.bookc{background:var(--accent-soft);border-radius:16px;padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.bookc img{width:62%;max-width:210px;border-radius:4px;box-shadow:0 14px 30px rgba(27,42,74,.3);transform:rotate(-3deg)}
+.bookc b{font-size:17px}.bookc span{font-size:13.5px;color:var(--sub)}
+.cm{position:relative;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;min-height:340px;display:block}
+.cm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.cm:hover img{transform:scale(1.05)}
+.cm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,42,74,0) 25%,rgba(27,42,74,.93))}
+.cm div{position:absolute;left:0;right:0;bottom:0;padding:24px;z-index:1}
+.cm small{font-size:12px;letter-spacing:.1em;color:var(--pale)}.cm b{display:block;font-size:22px;margin:2px 0 6px}
+.cm span{font-size:14px;color:#dfe5f0;display:block}.cm em{display:block;font-style:normal;font-size:13px;margin-top:12px;color:#fff;opacity:.85}
+
+/* 05 강의 도구 */
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tl a{display:block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:22px 20px;color:#fff;text-decoration:none;transition:background .15s}
+.tl a:hover{background:rgba(255,255,255,.14)}
+.tl .ic{width:30px;height:30px;stroke-width:1.5;margin-bottom:14px}
+.tl b{display:block;font-size:15px;letter-spacing:.04em}.tl span{font-size:13.5px;color:#c9d2e3}
+
+/* 06 경력 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.dl{list-style:none;padding:0;margin:0}
+.dl li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dl b{display:inline-block;min-width:46px;color:var(--accent);font-size:13px}
+.clients{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.clients span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--sub)}
+h3.lab{font-size:15px;color:var(--accent);margin:34px 0 0}
+
+/* 문의 */
+.ask{position:relative;color:#fff;overflow:hidden}
+.ask img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ask::after{content:"";position:absolute;inset:0;background:rgba(27,42,74,.86)}
+.ask .in{position:relative;z-index:1;padding-top:80px;padding-bottom:80px;text-align:center}
+.ask h2{font-size:32px;margin:0 0 10px}.ask p{color:#dfe5f0;margin:0 0 26px;font-size:16.5px}
+.ask .btn{background:#fff;color:var(--accent);border-color:#fff;font-weight:600}
+footer{padding:26px 0;font-size:13px;color:var(--sub)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:0}.hero .txt{padding:24px 0 0}.hero .pic img{max-height:380px}
+  .fields,.tl{grid-template-columns:repeat(2,1fr)}
+  .mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}
+  .bc{grid-template-columns:1fr 1fr}.bookc{grid-column:1/-1;flex-direction:row;text-align:left}.bookc img{width:110px}
+  .stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(2){border-right:0}
+}
+@media (max-width:600px){
+  .hero h1{font-size:38px}.sec{padding:52px 0}.head h2{font-size:24px}
+  .two,.bc{grid-template-columns:1fr}.cm{min-height:260px}
+  .fld{aspect-ratio:3/4}.fld span{display:none}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<nav class="topnav"><b>염제명 Jamie</b><span><a href="#about">소개</a><a href="#featured">대표 강의</a><a href="archive.html">강의 히스토리</a><a href="tools.html">강의 도구</a><a href="contact.html">강의 문의</a></span></nav>
 
-<header class="hero" id="about">
-  <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
-  <h1>염제명 <span class="en">Jamie</span></h1>
-  <p class="lead">2017년부터 10년째 기업교육 강사, 현장에서 교육을 기획·운영하는 HRD 담당자.<br>사람이 실제로 일하는 방식을 바꾸는 교육 — 프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
-  <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
-  <div class="cta"><a class="btn pri" href="contact.html">강의 문의</a><a class="btn" href="archive.html">강의 히스토리 보기</a></div>
-</header>
-
-<section class="blk">
-  <h2>경력</h2>
-  <div class="two">
-    <ul class="dl">
-      <li><b>현</b> 제조 기업 교육·고객경험(CX) 담당</li>
-      <li><b>현</b> 한국시니어교류협회 청년자문위원</li>
-      <li><b>전</b> 프리뷰 컨설팅 대표</li>
-      <li><b>전</b> (주)폴앤마크 전임강사 · 폴앤마크연구소 선임연구원</li>
-      <li><b>전</b> 글래드호텔앤리조트(주) 경영기획팀</li>
-      <li><b>전</b> 다섯가지 사랑의 언어, IDI 한국화 컨설턴트</li>
-    </ul>
-    <ul class="dl">
-      <li><b>학력</b> 한양대학교 교육공학과 일반대학원 석사과정</li>
-      <li><b>학력</b> 한양대학교 화학과 · 미디어커뮤니케이션학과 졸업</li>
-    </ul>
+<div class="top" id="about">
+  <div class="in">
+    <nav class="topnav"><b>염제명 Jamie</b><span><a href="#scene">현장</a><a href="#fields">강의 분야</a><a href="archive.html">강의 히스토리</a><a href="tools.html">강의 도구</a><a href="contact.html">강의 문의</a></span></nav>
+    <header class="hero">
+      <div class="txt">
+        <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
+        <h1>염제명 <span class="en">Jamie</span></h1>
+        <p class="lead">사람이 실제로 일하는 방식을 바꾸는 교육.<br>프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
+        <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
+        <div class="cta"><a class="btn pri" href="contact.html">강의 문의</a><a class="btn" href="archive.html">강의 히스토리 보기</a></div>
+      </div>
+      <div class="pic"><img src="img/profile.webp" alt="염제명 프로필 사진"></div>
+    </header>
   </div>
-</section>
-
-<section class="blk">
-  <h2>저서 · 커뮤니티</h2>
-  <div class="book"><img src="img/book.jpg" alt="나도, 프레젠테이션 잘하고 싶다 표지"><div><b>『나도, 프레젠테이션 잘하고 싶다』</b><span>공저 · 디지털북스 · 2014</span></div></div>
-  <div class="comm">
-    <a href="https://www.journey-deep.kr" target="_blank" rel="noopener"><b>조니딥</b><span>조직문화를 함께 탐구하는 북클럽 커뮤니티</span><em>journey-deep.kr ↗</em></a>
-    <a href="https://off-record.kr" target="_blank" rel="noopener"><b>오프더레코드 살롱</b><span>서로 다른 분야의 리더들이 질문을 꺼내고 경험을 나누는 리더십 살롱</span><em>off-record.kr ↗</em></a>
+  <div class="in stats">
+    <div><b>10년</b><span>기업교육 강사 (2017~)</span></div>
+    <div><b>50+</b><span>함께한 기업·기관</span></div>
+    <div><b>8</b><span>주요 강의 분야</span></div>
+    <div><b>1</b><span>저서 (공저)</span></div>
   </div>
-</section>
-
-<section class="blk" id="fields">
-  <h2>주요 강의 분야</h2>
-  <div class="fields">
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>프레젠테이션</b><span>프레젠테이션 스킬, PPT 시각화, 연사 코칭</span></div>
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>교수법</b><span>사내강사 양성, 강의 설계·진행</span></div>
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>퍼실리테이션</b><span>팀빌딩, 커뮤니티 빌딩, 조직활성화</span></div>
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>커뮤니케이션</b><span>조직 커뮤니케이션, 비폭력대화</span></div>
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>비전·가치</b><span>비전 내재화, 핵심가치 수립</span></div>
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>목표·성과</b><span>OKR 목표설정, 시간관리</span></div>
-    <div><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>문제해결</b><span>Design Thinking, 문제해결</span></div>
-    <div class="new"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>AI 실무</b><span>비개발자가 말로 만드는 업무 도구, AI로 정확하게 일하기</span></div>
-  </div>
-</section>
-
-
-<section class="blk">
-  <h2>함께한 곳</h2>
-  <p class="clients">구찌, 국민건강보험공단, 넥센타이어, 다케다제약, 대림산업, 대상그룹, 대신증권, 롯데케미칼, 리치몬트 코리아, 미래에셋대우증권, 몽클레르, 방정환재단, 배달의민족, 세정, 산업은행, 삼성웰스토리, 삼성화재, 삼성SDI, 삼성전자(무선사업부·메모리사업부·인재개발원), 삼성금융연수원, 서울문화재단, 서울창조경제혁신센터, 서울시청, 월드비전, 아름다운가게, 아산나눔재단, 아워홈, 양성평등교육진흥원, 인천교육지원청, 종근당, 푸르덴셜생명, 포스코, 한살림, 한국수력원자력, 한국저작권위원회, 한국얀센, 현대자동차그룹, 한화, 행복나눔재단, 하림, CJ, CJ인재원, LH, SK, LG인화원, KB국민은행, WADIZ 외</p>
-</section>
-
-
-
-<section class="blk" id="featured">
-  <h2>대표 강의</h2>
-  <div class="grid" id="feat"></div>
-  <p class="more"><a href="archive.html">전체 강의 히스토리 →</a></p>
-</section>
-
-<section class="blk" id="contact">
-  <div class="book" style="justify-content:space-between;flex-wrap:wrap"><div><b>강의 문의</b><span>교육 목적과 대상을 남겨주시면 해결책을 함께 찾습니다.</span></div><a class="btn pri" href="contact.html">문의하기 →</a></div>
-</section>
-
-<footer>© 염제명 Jamie <a class="admin-btn" href="room/admin.html">관리자 모드</a></footer>
 </div>
 
+<section class="sec white" id="scene">
+  <div class="in">
+    <div class="head"><div><span class="no">01 · SCENE</span><h2>강의 현장</h2><p>기업·공공기관·군부대·커뮤니티, 현장에서 함께한 장면들</p></div></div>
+    <div class="mosaic">
+      <figure class="w2 h2"><img src="img/scene/05.webp" alt="" loading="lazy"><figcaption>조직활성화 워크숍</figcaption></figure>
+      <figure><img src="img/scene/06.webp" alt="" loading="lazy"><figcaption>문제해결 강의</figcaption></figure>
+      <figure><img src="img/scene/09.webp" alt="" loading="lazy"><figcaption>비주얼 카드 대화</figcaption></figure>
+      <figure class="w2"><img src="img/scene/03.webp" alt="" loading="lazy"><figcaption>리더 대상 강의</figcaption></figure>
+      <figure><img src="img/scene/07.webp" alt="" loading="lazy"><figcaption>커뮤니티 모임</figcaption></figure>
+      <figure class="h2"><img src="img/scene/10.webp" alt="" loading="lazy"><figcaption>성찰 기록</figcaption></figure>
+      <figure class="w2"><img src="img/scene/01.webp" alt="" loading="lazy"><figcaption>군부대 특강</figcaption></figure>
+      <figure class="w2"><img src="img/scene/04.webp" alt="" loading="lazy"><figcaption>공공기관 교육</figcaption></figure>
+      <figure><img src="img/scene/08.webp" alt="" loading="lazy"><figcaption>질문과 대화</figcaption></figure>
+    </div>
+  </div>
+</section>
 
+<section class="sec" id="fields">
+  <div class="in">
+    <div class="head"><div><span class="no">02 · FIELDS</span><h2>주요 강의 분야</h2><p>조직과 사람이 실제로 달라지는 8가지 주제</p></div><a href="contact.html">분야별 문의 →</a></div>
+    <div class="fields">
+      <a class="fld" href="contact.html?topic=프레젠테이션"><img src="img/scene/06.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>프레젠테이션</b><span>프레젠테이션 스킬, PPT 시각화, 연사 코칭</span></div></a>
+      <a class="fld" href="contact.html?topic=교수법"><img src="img/scene/02.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>교수법</b><span>사내강사 양성, 강의 설계·진행</span></div></a>
+      <a class="fld" href="contact.html?topic=퍼실리테이션·조직활성화"><img src="img/scene/05.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>퍼실리테이션</b><span>팀빌딩, 커뮤니티 빌딩, 조직활성화</span></div></a>
+      <a class="fld" href="contact.html?topic=커뮤니케이션"><img src="img/scene/08.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>커뮤니케이션</b><span>조직 커뮤니케이션, 비폭력대화</span></div></a>
+      <a class="fld" href="contact.html?topic=비전·가치·목표"><img src="vt/photos/t/43.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>비전·가치</b><span>비전 내재화, 핵심가치 수립</span></div></a>
+      <a class="fld" href="contact.html?topic=비전·가치·목표"><img src="vt/photos/t/63.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>목표·성과</b><span>OKR 목표설정, 시간관리</span></div></a>
+      <a class="fld" href="contact.html?topic=문제해결"><img src="vt/photos/t/11.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>문제해결</b><span>Design Thinking, 문제해결</span></div></a>
+      <a class="fld new" href="contact.html?topic=AI%20실무"><img src="vt/photos/t/39.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>AI 실무</b><span>비개발자가 말로 만드는 업무 도구</span></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec white" id="featured">
+  <div class="in">
+    <div class="head"><div><span class="no">03 · LECTURES</span><h2>대표 강의</h2><p>강의안과 진행 이력을 모아 둔 강의 히스토리</p></div><a href="archive.html">전체 보기 →</a></div>
+    <div id="feat"></div>
+  </div>
+</section>
+
+<section class="sec" id="book">
+  <div class="in">
+    <div class="head"><div><span class="no">04 · BOOK &amp; COMMUNITY</span><h2>저서 · 커뮤니티</h2><p>강의 밖에서도 배우고 나누는 자리</p></div></div>
+    <div class="bc">
+      <div class="bookc"><img src="img/book.jpg" alt="나도, 프레젠테이션 잘하고 싶다 표지"><div><b>『나도, 프레젠테이션 잘하고 싶다』</b><br><span>공저 · 디지털북스 · 2014</span></div></div>
+      <a class="cm" href="https://www.journey-deep.kr" target="_blank" rel="noopener"><img src="vt/photos/34.webp" alt="" loading="lazy"><div><small>BOOK CLUB</small><b>조니딥</b><span>조직문화를 함께 탐구하는 북클럽 커뮤니티</span><em>journey-deep.kr ↗</em></div></a>
+      <a class="cm" href="https://off-record.kr" target="_blank" rel="noopener"><img src="vt/photos/06.webp" alt="" loading="lazy"><div><small>LEADERSHIP SALON</small><b>오프더레코드 살롱</b><span>서로 다른 분야의 리더들이 질문을 꺼내고 경험을 나누는 리더십 살롱</span><em>off-record.kr ↗</em></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec navy" id="tools">
+  <div class="in">
+    <div class="head"><div><span class="no">05 · TOOLS</span><h2>강의 도구</h2><p>강의장에서 바로 쓰는 참여형 도구</p></div><a href="tools.html">도구 모두 보기 →</a></div>
+    <div class="tl">
+      <a href="actively/"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-7"/></svg><b>ACTIVELY</b><span>실시간 투표·질문·워드클라우드</span></a>
+      <a href="vt/host.html"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><b>VISUAL TALK</b><span>사진을 고르며 나누는 대화</span></a>
+      <a href="fc/host.html"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="16" rx="2"/><path d="M8 2h12a2 2 0 0 1 2 2v14"/></svg><b>FUNCILITATION CARD</b><span>주제·시간·순서를 정하는 대화 카드</span></a>
+      <a href="timer/"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg><b>COUNTDOWN</b><span>팝업으로 띄우는 타이머</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec white" id="career">
+  <div class="in">
+    <div class="head"><div><span class="no">06 · PROFILE</span><h2>경력 · 함께한 곳</h2></div></div>
+    <div class="two">
+      <ul class="dl">
+        <li><b>현</b> 제조 기업 교육·고객경험(CX) 담당</li>
+        <li><b>현</b> 한국시니어교류협회 청년자문위원</li>
+        <li><b>전</b> 프리뷰 컨설팅 대표</li>
+        <li><b>전</b> (주)폴앤마크 전임강사 · 폴앤마크연구소 선임연구원</li>
+      </ul>
+      <ul class="dl">
+        <li><b>전</b> 글래드호텔앤리조트(주) 경영기획팀</li>
+        <li><b>전</b> 다섯가지 사랑의 언어, IDI 한국화 컨설턴트</li>
+        <li><b>학력</b> 한양대학교 교육공학과 일반대학원 석사과정</li>
+        <li><b>학력</b> 한양대학교 화학과 · 미디어커뮤니케이션학과 졸업</li>
+      </ul>
+    </div>
+    <h3 class="lab">함께한 곳</h3>
+    <div class="clients" id="clients"></div>
+  </div>
+</section>
+
+<section class="ask" id="contact">
+  <img src="img/scene/03.webp" alt="" loading="lazy">
+  <div class="in"><h2>강의 문의</h2><p>교육 목적과 대상을 남겨주시면 해결책을 함께 찾습니다.</p><a class="btn" href="contact.html">문의하기 →</a></div>
+</section>
+
+<footer><div class="in">© 염제명 Jamie <a class="admin-btn" href="room/admin.html">관리자 모드</a></div></footer>
 
 <script src="lectures.js"></script>
 <script>
 (function(){
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.getElementById('clients').innerHTML='구찌, 국민건강보험공단, 넥센타이어, 다케다제약, 대림산업, 대상그룹, 대신증권, 롯데케미칼, 리치몬트 코리아, 미래에셋대우증권, 몽클레르, 방정환재단, 배달의민족, 세정, 산업은행, 삼성웰스토리, 삼성화재, 삼성SDI, 삼성전자, 삼성금융연수원, 서울문화재단, 서울창조경제혁신센터, 서울시청, 월드비전, 아름다운가게, 아산나눔재단, 아워홈, 양성평등교육진흥원, 인천교육지원청, 종근당, 푸르덴셜생명, 포스코, 한살림, 한국수력원자력, 한국저작권위원회, 한국얀센, 현대자동차그룹, 한화, 행복나눔재단, 하림, CJ인재원, LH, SK, LG인화원, KB국민은행, WADIZ'.split(', ').map(c=>`<span>${c}</span>`).join('');
+  const imgs=['img/scene/06.webp','img/scene/05.webp','img/scene/03.webp','img/scene/04.webp','img/scene/02.webp'];
   const rows=(window.LECTURES||[]).filter(d=>d.featured&&d.status!=='dev');
-  const sec=document.getElementById('featured');
-  if(!rows.length){sec.querySelector('h2').textContent='강의 히스토리';document.querySelector('.topnav a[href="#featured"]')?.remove();document.getElementById('feat').innerHTML='<p class="sub" style="margin:0">강의안과 진행 이력을 모아 두었습니다.</p>';return;}
-  document.getElementById('feat').innerHTML=rows.map(d=>`<a class="card" href="${esc(d.path)}">
-    <div class="top"><span>${esc(d.category)}</span>${d.runs?`<span class="badge live">진행 ${d.runs}회</span>`:''}</div>
-    <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
-    <div class="chips"><span>👥 ${esc(d.audience)}</span><span>⏱ ${esc(d.duration)}</span></div></a>`).join('');
+  const el=document.getElementById('feat');
+  if(!rows.length){el.innerHTML=`<a class="hist" href="archive.html"><img src="img/scene/04.webp" alt=""><div><b>강의 히스토리</b><span>진행한 강의의 강의안과 진행 이력을 한곳에 모았습니다.</span><br><em>강의 히스토리 보기 →</em></div></a>`;return;}
+  el.className='grid';
+  el.innerHTML=rows.map((d,i)=>`<a class="card" href="${esc(d.path)}"><img src="${esc(d.image||imgs[i%imgs.length])}" alt="" loading="lazy"><div class="bd">
+    <small>${esc(d.category)}${d.runs?` · 진행 ${d.runs}회`:''}</small><h3>${esc(d.title)}</h3><p>${esc(d.summary)}</p></div></a>`).join('');
 })();
 </script>
-
 <script src="admin-hold.js"></script>
 </body>
 </html>
