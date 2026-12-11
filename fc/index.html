@@ -17,6 +17,8 @@
 .mine{list-style:none;padding:0;margin:0}
 .mine li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:14.5px;white-space:pre-wrap}
 .mine li small{display:block;color:var(--sub);font-size:12.5px;margin-bottom:2px}
+.demo-note{margin-bottom:12px;background:#fff8e6;border-color:#f2d58a;font-size:13.5px}
+.demo-note p{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -27,10 +29,13 @@
     <p class="sub">진행자가 알려 준 4자리 코드를 입력하세요</p>
     <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
     <button class="btn pri" id="go" style="width:100%;justify-content:center">입장</button>
+    <button class="btn" id="demo" style="width:100%;justify-content:center;margin-top:8px">코드 없이 체험해 보기</button>
   </section>
 
   <section id="vCard" hidden>
     <div class="brand" style="margin-bottom:10px">FUNCILITATION CARD · <span id="sTitle"></span></div>
+    <div class="card demo-note" id="demoBar" hidden>체험 모드 · 실제 강의에서는 진행자가 카드를 뽑고 타이머를 시작합니다. 남긴 한 줄은 저장되지 않습니다.
+      <p><button class="btn pri" id="dDraw">🎲 다른 카드 뽑기</button><button class="btn" id="dTimer">▶ 타이머 시작</button></p></div>
     <div id="card"></div>
     <div class="card note" id="noteBox" hidden>
       <label class="sub">이름 또는 별명 (선택)<input id="name" maxlength="30" style="margin:4px 0 10px"></label>
@@ -42,6 +47,7 @@
   </section>
 </div>
 
+<script src="cards.js"></script>
 <script src="fc.js"></script>
 <script src="../room/lp.js"></script>
 <script>
@@ -50,8 +56,18 @@ const client = localStorage.fc_client || (localStorage.fc_client = crypto.random
 let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false;
 $('name').value = localStorage.fc_name || '';
 
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function demoDraw() {
+  const c = pick(FC.cats);
+  apply({ state: { round: (S.round || 0) + 1, cat: c.id, color: c.color, topic: pick(c.topics), secs: pick(FC.times), first: pick(FC.first), order: pick(FC.order) } });
+}
 async function join() {
   code = ($('code').value || code).trim();
+  if (code === 'demo') {
+    history.replaceState(null, '', '?c=demo');
+    $('vJoin').hidden = true; $('vCard').hidden = false; $('demoBar').hidden = false; $('sTitle').textContent = '체험';
+    window._mine = []; return demoDraw();
+  }
   if (!/^\d{4}$/.test(code)) { $('vJoin').hidden = false; return; }
   let r; try { r = await LP.rpc('fc_join', { p_code: code }); } catch (e) { return LP.toast(e.message, true); }
   if (!r) { LP.toast('코드를 확인해 주세요', true); $('vJoin').hidden = false; return; }
@@ -83,12 +99,21 @@ async function loadMine() {
 $('body').oninput = () => dirty = true;
 $('saveNote').onclick = async () => {
   const name = $('name').value.trim(); localStorage.fc_name = name;
+  if (code === 'demo') {
+    const m = window._mine.filter(x => x.round !== S.round); m.push({ round: S.round, topic: S.topic, body: $('body').value });
+    window._mine = m; $('mineH').hidden = false; dirty = false; $('noteMsg').textContent = '체험 모드라 저장하지 않았습니다';
+    $('mine').innerHTML = m.map(x => `<li><small>${x.round}. ${esc(x.topic)}</small>${esc(x.body)}</li>`).join('');
+    return;
+  }
   $('saveNote').disabled = true;
   try { await LP.rpc('fc_note', { p_code: code, p_client: client, p_name: name, p_round: S.round, p_body: $('body').value }); dirty = false; $('noteMsg').textContent = '남겼습니다'; loadMine(); }
   catch (e) { LP.toast(e.message, true); }
   $('saveNote').disabled = false;
 };
 $('go').onclick = join;
+$('demo').onclick = () => { $('code').value = ''; code = 'demo'; join(); };
+$('dDraw').onclick = demoDraw;
+$('dTimer').onclick = () => { if (S.topic) apply({ state: { ...S, started_at: new Date().toISOString() } }); };
 $('code').onkeydown = e => { if (e.key === 'Enter') join(); };
 if (code) join(); else $('vJoin').hidden = false;
 </script>
