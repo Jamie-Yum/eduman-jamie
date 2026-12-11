@@ -25,5 +25,5 @@ textarea{resize:vertical}
 #lpToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d1d1f;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:99}
 #lpToast.show{opacity:1;transform:translateX(-50%)}
 #lpToast.bad{background:var(--warn)}
-.credit{font-size:11.5px;color:var(--sub);margin-top:28px}
+.credit{font-size:11.5px;color:var(--sub);margin-top:28px;text-align:center}
 .credit a{color:var(--sub)}
