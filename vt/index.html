@@ -26,6 +26,7 @@
 .hist img{width:72px;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
 .hist .t{flex:1;font-size:13.5px}
 .hist .t b{display:block;font-size:14.5px}
+.demo-note{margin-bottom:12px;background:#fff8e6;border-color:#f2d58a;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -37,12 +38,14 @@
     <p class="sub">진행자가 알려 준 4자리 코드를 입력하세요</p>
     <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
     <button class="btn pri" id="go" style="width:100%;justify-content:center">입장</button>
+    <button class="btn" id="demo" style="width:100%;justify-content:center;margin-top:8px">코드 없이 체험해 보기</button>
   </section>
 
   <!-- 2. 사진 고르기 -->
   <section id="vPick" hidden>
     <div class="brand">VISUAL TALK · <span id="sTitle"></span></div>
     <div class="q"><b id="sQ"></b><small id="sMax"></small></div>
+    <div class="card demo-note" hidden>체험 모드 · 고른 사진과 이유는 서버에 저장되지 않습니다</div>
     <div id="closed" class="card" style="margin-bottom:12px;border-color:var(--warn)" hidden>진행자가 응답을 마감했습니다. 저장된 선택만 볼 수 있습니다.</div>
     <label class="sub">이름 또는 별명 (선택)<input id="name" maxlength="30" style="margin:4px 0 14px"></label>
     <div class="grid" id="grid"></div>
@@ -52,6 +55,7 @@
   <section id="vMine" hidden>
     <div class="brand">VISUAL TALK · 내 선택</div>
     <div class="q"><b id="mQ"></b></div>
+    <div class="card demo-note" hidden>체험 모드 · 실제 강의에서는 진행자 화면에 모두의 선택이 모입니다</div>
     <div class="mine" id="mine"></div>
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
       <button class="btn" id="edit">다시 고르기</button>
@@ -90,8 +94,16 @@ $('name').value = localStorage.vt_name || '';
 function show(id) { ['vJoin', 'vPick', 'vMine'].forEach(k => $(k).hidden = k !== id); $('tray').hidden = id !== 'vPick' || !sel.length; renderHist(); }
 const err = e => LP.toast(MSG[e.message] || e.message, true);
 
+const DEMO = { title: '체험', question: '지금 내 마음을 닮은 사진은?', max_picks: 2, open: true };
 async function join() {
   code = ($('code').value || code).trim();
+  const demo = code === 'demo';
+  document.querySelectorAll('.demo-note').forEach(n => n.hidden = !demo);
+  if (demo) {
+    S = DEMO; sel = []; history.replaceState(null, '', '?c=demo');
+    $('sTitle').textContent = S.title; $('sQ').textContent = S.question; $('sMax').textContent = `사진 ${S.max_picks}장까지 고를 수 있어요`; $('closed').hidden = true;
+    renderGrid(); return show('vPick');
+  }
   if (!/^\d{4}$/.test(code)) return show('vJoin');
   try { S = await LP.rpc('vt_join', { p_code: code }); } catch (e) { return err(e); }
   if (!S) { LP.toast('코드를 확인해 주세요', true); return show('vJoin'); }
@@ -130,6 +142,7 @@ $('selList').onclick = e => { if (e.target.dataset.rm) { sel.splice(e.target.dat
 $('submit').onclick = async () => {
   if (!sel.length) return;
   const name = $('name').value.trim(); localStorage.vt_name = name;
+  if (code === 'demo') { renderMine(); show('vMine'); scrollTo(0, 0); return LP.toast('체험 모드라 저장하지 않았습니다'); }
   $('submit').disabled = true;
   try {
     await LP.rpc('vt_pick', { p_code: code, p_client: client, p_name: name, p_picks: sel });
@@ -184,6 +197,7 @@ async function saveImage(x) {
 $('saveImg').onclick = () => saveImage(H().find(h => h.code === code) || { code, title: S.title, question: $('sQ').textContent, picks: sel, at: new Date().toISOString() });
 
 $('go').onclick = join;
+$('demo').onclick = () => { $('code').value = ''; code = 'demo'; join(); };
 $('code').onkeydown = e => { if (e.key === 'Enter') join(); };
 if (code) join(); else show('vJoin');
 </script>
