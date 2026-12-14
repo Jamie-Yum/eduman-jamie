@@ -1731,7 +1731,7 @@ body.ui-dark #screen-participant { background: var(--off); }
           <div style="background:var(--off);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;">
             <canvas id="qrCanvas" width="150" height="150" style="border-radius:6px;cursor:pointer;" onclick="openQRModal()" title="클릭하면 크게 볼 수 있어요"></canvas>
             <div style="font-size:11px;color:var(--muted);text-align:center;line-height:1.4;">카메라로 스캔하면 바로 입장</div>
-            <button onclick="openQRModal()" style="width:100%;padding:7px 0;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-card);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">QR 크게 보기</button>
+            <div style="display:flex;gap:6px;width:100%"><button onclick="openQRModal()" style="flex:1;padding:7px 0;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-card);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">크게 보기</button><button onclick="openQRWindow()" style="flex:1;padding:7px 0;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-card);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">새 창 띄우기</button></div>
           </div>
           <!-- 링크 복사 -->
           <div style="background:var(--off);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
@@ -1804,7 +1804,7 @@ body.ui-dark #screen-participant { background: var(--off); }
      QR 전체화면 모달
 ============================================================ -->
 <div id="qrModal" onclick="closeQRModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.80);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:900;align-items:center;justify-content:center;padding:20px;">
-  <div onclick="event.stopPropagation()" style="background:var(--surface-card);border-radius:28px;padding:32px 28px 28px;max-width:440px;width:100%;text-align:center;box-shadow:0 40px 100px rgba(0,0,0,0.4);position:relative;animation:qrModalIn 0.22s cubic-bezier(.34,1.56,.64,1);">
+  <div onclick="event.stopPropagation()" style="background:var(--surface-card);border-radius:28px;padding:28px 28px 24px;max-width:min(94vw,900px);width:auto;min-width:min(440px,94vw);max-height:96vh;overflow:auto;text-align:center;box-shadow:0 40px 100px rgba(0,0,0,0.4);position:relative;animation:qrModalIn 0.22s cubic-bezier(.34,1.56,.64,1);">
     <button onclick="closeQRModal()" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border:none;background:var(--off);border-radius:50%;font-size:20px;line-height:1;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;">×</button>
 
     <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">참여 QR 코드</div>
@@ -1812,7 +1812,7 @@ body.ui-dark #screen-participant { background: var(--off); }
 
     <!-- 큰 QR -->
     <div style="display:inline-block;background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,0.10);margin-bottom:20px;">
-      <canvas id="qrCanvasLarge" width="260" height="260" style="display:block;border-radius:10px;"></canvas>
+      <canvas id="qrCanvasLarge" width="260" height="260" style="display:block;border-radius:10px;max-width:100%;height:auto;"></canvas>
     </div>
 
     <!-- 코드 강조 -->
@@ -1825,6 +1825,7 @@ body.ui-dark #screen-participant { background: var(--off); }
     <div id="qrModalUrl" style="font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:14px;padding:8px 10px;background:var(--off);border-radius:8px;"></div>
 
     <button id="qrModalCopyBtn" onclick="copyJoinLink();this.textContent='복사됨!';setTimeout(()=>this.textContent='링크 복사',1800)" style="width:100%;padding:14px;border:none;border-radius:14px;background:var(--theme-g);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);">링크 복사</button>
+    <button onclick="openQRWindow()" style="width:100%;margin-top:8px;padding:12px;border:1.5px solid var(--border);border-radius:14px;background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);">새 창으로 띄우기 (발표 화면용)</button>
   </div>
 </div>
 
@@ -4892,7 +4893,8 @@ function openQRModal() {
   document.body.style.overflow = 'hidden';
 
   // 큰 QR 렌더
-  const doLarge = () => renderQRToCanvas('qrCanvasLarge', url, 260);
+  const big = Math.max(260, Math.min(window.innerHeight - 430, window.innerWidth - 120, 640));
+  const doLarge = () => renderQRToCanvas('qrCanvasLarge', url, Math.round(big));
   if (!window._qrLoaded) {
     const s = document.createElement('script');
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
@@ -4901,6 +4903,38 @@ function openQRModal() {
   } else {
     doLarge();
   }
+}
+
+// ── QR 새 창 (발표 화면·보조 모니터용) ──
+function openQRWindow() {
+  const url = window._lastQRUrl || (location.origin + location.pathname + (roomCode ? '?join=' + roomCode : ''));
+  const code = roomCode || '—';
+  const title = document.getElementById('sessionTitleTop')?.textContent?.trim() || 'ACTIVELY';
+  const w = window.open('', 'actvQR', 'width=960,height=900');
+  if (!w) { alert('팝업이 막혀 있어요. 주소창 오른쪽에서 팝업을 허용해 주세요.'); return; }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>참여 QR · ${esc(code)}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;height:100%;background:#1b2a4a;color:#fff;font-family:Pretendard,system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:2vh 3vw;box-sizing:border-box}
+h1{margin:0;font-size:clamp(20px,3.6vh,44px);font-weight:800}
+.q{background:#fff;border-radius:2vh;padding:2vh;line-height:0}
+.q img,.q canvas{width:var(--s);height:var(--s)}
+.code{font-size:clamp(28px,7vh,96px);font-weight:900;letter-spacing:.18em}
+.code small{display:block;font-size:clamp(12px,1.8vh,20px);letter-spacing:.1em;font-weight:600;opacity:.7}
+.u{font-size:clamp(12px,1.9vh,22px);opacity:.75;word-break:break-all}
+button{position:fixed;right:14px;top:14px;font:inherit;font-size:13px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;opacity:.6}
+button:hover{opacity:1}:fullscreen button{display:none}</style></head><body>
+<button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">전체 화면</button>
+<h1>${esc(title)}</h1><div class="q" id="q"></div>
+<div class="code"><small>휴대폰 카메라로 QR을 찍거나, 참여 코드를 입력하세요</small>${esc(code)}</div><div class="u">${esc(url)}</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+<script>const U=${JSON.stringify(url)};function draw(){const s=Math.round(Math.min(innerHeight*0.56,innerWidth*0.8));document.documentElement.style.setProperty('--s',s+'px');const q=document.getElementById('q');q.innerHTML='';new QRCode(q,{text:U,width:s*2,height:s*2,colorDark:'#1a1916',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+draw();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,150)});document.addEventListener('dblclick',()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen());<\/script>
+</body></html>`);
+  w.document.close();
+  w.focus();
 }
 
 // ── QR 모달 닫기 ──
