@@ -1264,6 +1264,12 @@ body.ui-dark #screen-participant { background: var(--off); }
   .qa-float-panel{left:12px;right:12px;bottom:calc(56px + env(safe-area-inset-bottom,0));width:auto;max-width:none;}
 }
 .join-code-in::placeholder{letter-spacing:0;font-size:14px;font-weight:700}
+.names-box{margin-top:14px;border-top:1px dashed var(--border2);padding-top:10px;font-size:12.5px}
+.names-box summary{cursor:pointer;font-weight:900;color:var(--muted);font-size:12px;margin-bottom:6px}
+.nb-row{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--border)}
+.nb-row b{flex:0 0 30%;font-weight:800;word-break:keep-all}
+.nb-row span{flex:1;color:var(--text);opacity:.85}
+.nb-empty{color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -2217,10 +2223,11 @@ async function _writeSet(room, sub, value) {
     await _host(room, 'update', 'actv_sessions', { patch: { [_SESSION_COLS[sub]]: value ?? null } }); return;
   }
   if ((m = sub.match(/^nicknames\/(.+)$/))) { await _q('nickname', _sb.rpc('actv_set_nickname', { p_room: room, p_pid: m[1], p_nick: String(value || '').slice(0, 30) })); return; }
-  if (sub === 'poll') { await _host(room, 'upsert', 'actv_polls', { rows: [{ room_code: room, live: !!value.live, question: value.q || '', options: value.opts || [], votes: value.votes || {} }] }); return; }
-  if (sub === 'poll/votes') { await _host(room, 'update', 'actv_polls', { patch: { votes: value || {} } }); return; }
+  if (sub === 'poll') { _host(room, 'delete', 'actv_names', { match: { kind: 'poll' } }).catch(() => {}); await _host(room, 'upsert', 'actv_polls', { rows: [{ room_code: room, live: !!value.live, question: value.q || '', options: value.opts || [], votes: value.votes || {} }] }); return; }
+  if (sub === 'poll/votes') { _host(room, 'delete', 'actv_names', { match: { kind: 'poll' } }).catch(() => {}); await _host(room, 'update', 'actv_polls', { patch: { votes: value || {} } }); return; }
   if (sub === 'poll/live') { await _host(room, 'update', 'actv_polls', { patch: { live: !!value } }); return; }
   if (sub === 'wordcloud') {
+    _host(room, 'delete', 'actv_names', { match: { kind: 'wc' } }).catch(() => {});
     await _host(room, 'delete', 'actv_wordcloud');
     const rows = Object.entries(value || {}).map(([word, count]) => ({ room_code: room, word, count }));
     if (rows.length) await _host(room, 'upsert', 'actv_wordcloud', { rows });
@@ -2242,6 +2249,7 @@ async function _writeSet(room, sub, value) {
   if ((m = sub.match(/^ratingItems\/(.+)$/))) { await _host(room, 'upsert', 'actv_rating_items', { rows: [_ratingRow(room, m[1], value)] }); return; }
   if (sub === 'ratingVotes' || (m = sub.match(/^ratingVotes\/(.+)$/))) {
     const one = m ? m[1] : null;
+    _host(room, 'delete', 'actv_names', { match: one ? { kind: 'rating', item: one } : { kind: 'rating' } }).catch(() => {});
     await _host(room, 'delete', 'actv_rating_votes', { match: one ? { item_id: one } : {} });
     const rows = [];
     Object.entries(one ? { [one]: value } : (value || {})).forEach(([id, arr]) => (arr || []).forEach(score => rows.push({ room_code: room, item_id: id, score })));
@@ -2256,6 +2264,7 @@ async function _writeSet(room, sub, value) {
   if ((m = sub.match(/^sliderItems\/(.+)$/))) { await _host(room, 'upsert', 'actv_slider_items', { rows: [_sliderRow(room, m[1], value)] }); return; }
   if (sub === 'sliderVotes' || (m = sub.match(/^sliderVotes\/(.+)$/))) {
     const one = m ? m[1] : null;
+    _host(room, 'delete', 'actv_names', { match: one ? { kind: 'slider', item: one } : { kind: 'slider' } }).catch(() => {});
     await _host(room, 'delete', 'actv_slider_votes', { match: one ? { item_id: one } : {} });
     const rows = [];
     Object.entries(one ? { [one]: value } : (value || {})).forEach(([id, arr]) => (arr || []).forEach(v => rows.push({ room_code: room, item_id: id, value: v })));
@@ -2283,29 +2292,34 @@ async function _writeRemove(room, sub) {
   if (sub in _SESSION_COLS) { await _host(room, 'update', 'actv_sessions', { patch: { [_SESSION_COLS[sub]]: null } }); return; }
   if (sub === 'quizAnswers') { await _host(room, 'delete', 'actv_quiz_answers'); return; }
   if (sub === 'postits') { await _host(room, 'delete', 'actv_postits'); return; }
-  if (sub === 'wordcloud') { await _host(room, 'delete', 'actv_wordcloud'); return; }
+  if (sub === 'wordcloud') { _host(room, 'delete', 'actv_names', { match: { kind: 'wc' } }).catch(() => {}); await _host(room, 'delete', 'actv_wordcloud'); return; }
   if ((m = sub.match(/^ratingItems\/(.+)$/))) { await _host(room, 'delete', 'actv_rating_items', { match: { id: m[1] } }); return; }
-  if ((m = sub.match(/^ratingVotes\/(.+)$/))) { await _host(room, 'delete', 'actv_rating_votes', { match: { item_id: m[1] } }); return; }
+  if ((m = sub.match(/^ratingVotes\/(.+)$/))) { _host(room, 'delete', 'actv_names', { match: { kind: 'rating', item: m[1] } }).catch(() => {}); await _host(room, 'delete', 'actv_rating_votes', { match: { item_id: m[1] } }); return; }
   if ((m = sub.match(/^sliderItems\/(.+)$/))) { await _host(room, 'delete', 'actv_slider_items', { match: { id: m[1] } }); return; }
-  if ((m = sub.match(/^sliderVotes\/(.+)$/))) { await _host(room, 'delete', 'actv_slider_votes', { match: { item_id: m[1] } }); return; }
+  if ((m = sub.match(/^sliderVotes\/(.+)$/))) { _host(room, 'delete', 'actv_names', { match: { kind: 'slider', item: m[1] } }).catch(() => {}); await _host(room, 'delete', 'actv_slider_votes', { match: { item_id: m[1] } }); return; }
   console.warn('[ACTIVELY] 지원하지 않는 remove 경로:', sub);
 }
 
+function _logName(room, kind, item, val) {
+  const nick = (typeof participantNickname !== 'undefined' && participantNickname) || '';
+  if (!nick || (typeof IS_PREVIEW !== 'undefined' && IS_PREVIEW)) return;
+  _sb.from('actv_names').insert({ room_code: room, kind, item: String(item || '').slice(0, 60), nickname: nick.slice(0, 30), val: String(val ?? '').slice(0, 60) }).then(() => {}, () => {});
+}
 async function _writeTransaction(room, sub, fn) {
   let m;
   if (sub === 'participants') { await _q('incr:participants', _sb.rpc('actv_incr_participants', { p_room: room })); return true; }
   if (sub === 'responses') { await _q('incr:responses', _sb.rpc('actv_incr_responses', { p_room: room })); return true; }
-  if ((m = sub.match(/^poll\/votes\/(\d+)$/))) { await _q('incr:poll', _sb.rpc('actv_incr_poll_vote', { p_room: room, p_idx: parseInt(m[1], 10) })); return true; }
-  if ((m = sub.match(/^wordcloud\/(.+)$/))) { await _q('incr:wc', _sb.rpc('actv_incr_wordcloud', { p_room: room, p_word: m[1].slice(0, 40) })); return true; }
+  if ((m = sub.match(/^poll\/votes\/(\d+)$/))) { await _q('incr:poll', _sb.rpc('actv_incr_poll_vote', { p_room: room, p_idx: parseInt(m[1], 10) })); _logName(room, 'poll', '', m[1]); return true; }
+  if ((m = sub.match(/^wordcloud\/(.+)$/))) { await _q('incr:wc', _sb.rpc('actv_incr_wordcloud', { p_room: room, p_word: m[1].slice(0, 40) })); _logName(room, 'wc', '', m[1].slice(0, 40)); return true; }
   if ((m = sub.match(/^qa\/(.+)\/votes$/))) { const d = (fn(0) || 0) >= 1 ? 1 : -1; await _q('incr:qa', _sb.rpc('actv_incr_qa_vote', { p_room: room, p_id: m[1], p_delta: d })); return true; }
   if ((m = sub.match(/^ratingVotes\/(.+)$/))) {
     const add = fn([]) || [];
-    if (add.length) await _q('rating', _sb.from('actv_rating_votes').insert(add.map(score => ({ room_code: room, item_id: m[1], score }))));
+    if (add.length) { await _q('rating', _sb.from('actv_rating_votes').insert(add.map(score => ({ room_code: room, item_id: m[1], score })))); _logName(room, 'rating', m[1], add[0]); }
     return true;
   }
   if ((m = sub.match(/^sliderVotes\/(.+)$/))) {
     const add = fn([]) || [];
-    if (add.length) await _q('slider', _sb.from('actv_slider_votes').insert(add.map(value => ({ room_code: room, item_id: m[1], value }))));
+    if (add.length) { await _q('slider', _sb.from('actv_slider_votes').insert(add.map(value => ({ room_code: room, item_id: m[1], value })))); _logName(room, 'slider', m[1], add[0]); }
     return true;
   }
   console.warn('[ACTIVELY] 지원하지 않는 transaction 경로:', sub);
@@ -3053,6 +3067,45 @@ function updateCount(id,val) { const el=document.getElementById(id); if(el) el.t
 function goHome() { fbOffAll(); showQAFab(false);
     showScreen('landing'); }
 function scrollToJoin() { document.getElementById('join-section').scrollIntoView({behavior:'smooth'}); }
+// ── 응답자 이름 (진행자 화면) ──
+let _namesSig = '';
+function _namesBox(id, anchorSel) {
+  let b = document.getElementById(id); if (b) return b;
+  const host = document.querySelector(anchorSel); if (!host) return null;
+  b = document.createElement('details'); b.id = id; b.className = 'names-box'; b.open = true;
+  host.appendChild(b); return b;
+}
+function _namesHtml(groups) {
+  return Object.keys(groups).map(k => `<div class="nb-row"><b>${escapeHtml(k)}</b><span>${groups[k].map(escapeHtml).join(', ')}</span></div>`).join('');
+}
+function _renderNames(rows) {
+  const by = { poll: {}, wc: {}, rating: {}, slider: {} }, cnt = { poll: 0, wc: 0, rating: 0, slider: 0 };
+  rows.forEach(r => {
+    if (!by[r.kind]) return;
+    let k, label = r.nickname;
+    if (r.kind === 'poll') k = (pollData.opts || [])[+r.val] || ('선택지 ' + (+r.val + 1));
+    else if (r.kind === 'wc') k = r.val;
+    else if (r.kind === 'rating') { k = ratingItemsById?.[r.item]?.title || '만족도'; label += ` (${r.val}점)`; }
+    else { k = sliderItemsById?.[r.item]?.title || '슬라이더'; label += ` (${r.val})`; }
+    (by[r.kind][k] = by[r.kind][k] || []).push(label); cnt[r.kind]++;
+  });
+  [['poll', '#poll-result-card .card-body'], ['wc', '#ap-wordcloud .card-body'], ['rating', '#ap-rating > .card > .card-body'], ['slider', '#ap-slider > .card > .card-body']].forEach(([kind, sel]) => {
+    const b = _namesBox('names-' + kind, sel); if (!b) return;
+    const open = b.open, html = _namesHtml(by[kind]);
+    b.innerHTML = `<summary>응답자 이름 ${cnt[kind]}명</summary>` + (html || '<div class="nb-empty">닉네임을 입력한 참여자의 응답이 여기에 표시됩니다</div>');
+    b.open = open;
+  });
+}
+async function refreshResponderNames() {
+  if (typeof _sb === 'undefined' || !_sb || !roomCode || !document.getElementById('screen-host')?.classList.contains('active')) return;
+  const { data } = await _sb.from('actv_names').select('id,kind,item,nickname,val').eq('room_code', roomCode).order('id').limit(5000);
+  const rows = data || [];
+  const sig = roomCode + ':' + rows.length + ':' + (rows.length ? rows[rows.length - 1].id : 0) + ':' + JSON.stringify(pollData.opts || []);
+  if (sig === _namesSig) return;
+  _namesSig = sig; _renderNames(rows);
+}
+setInterval(() => { refreshResponderNames().catch(() => {}); }, 4000);
+
 function showScreen(name) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+name).classList.add('active'); }
 function goToSetup() { startAsHost('edu','poll'); }
 
