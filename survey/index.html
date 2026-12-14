@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>사전 설문 · 교육맨 제이미</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="sv.css">
+<style>
+.head{background:var(--accent);color:#fff;border-radius:16px;padding:26px 24px;margin-bottom:16px}
+.head small{opacity:.7;font-size:12.5px;letter-spacing:.06em}
+.head h1{margin:4px 0 6px;font-size:24px}
+.head p{margin:0;opacity:.88;white-space:pre-wrap;font-size:15px}
+.q h3{margin:0 0 10px;font-size:16.5px}
+.q h3 .req{color:#c33;margin-left:3px}
+.q h3 .n{color:var(--sub);font-weight:600;margin-right:6px}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:15px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.opt input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.scale{display:flex;gap:6px}
+.scale label{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 0;cursor:pointer;font-weight:700}
+.scale label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.scale input{display:none}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin-top:4px}
+.q.bad{border-color:#d44}
+.q .em{color:#c33;font-size:13px;margin-top:6px}
+.submit{width:100%;padding:14px;font-size:16px;font-weight:700;justify-content:center}
+.done{text-align:center;padding:60px 20px}
+.done b{display:block;font-size:22px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="box"><div class="done muted">설문을 불러오는 중...</div></div>
+</div>
+<script src="../room/lp.js"></script>
+<script>
+(async () => {
+  const code = new URLSearchParams(location.search).get('s') || '';
+  const box = document.getElementById('box'), esc = LP.esc;
+  const end = (t, s) => box.innerHTML = `<div class="card done"><b>${t}</b><span class="muted">${s || ''}</span></div>`;
+  if (!code) return end('설문 주소가 올바르지 않습니다', '받으신 링크를 다시 확인해 주세요');
+  let S; try { S = await LP.rpc('sv_get', { p_code: code }); } catch (e) { return end('설문을 불러오지 못했습니다', e.message); }
+  if (!S) return end('설문을 찾을 수 없습니다', '받으신 링크를 다시 확인해 주세요');
+  document.title = S.title + ' · 사전 설문';
+  if (!S.open) return end('설문이 마감되었습니다', '참여해 주셔서 감사합니다');
+  const doneKey = 'sv_done_' + code;
+  const Q = S.questions || [];
+  const field = (q, i) => {
+    const nm = 'q' + i;
+    if (q.type === 'single' || q.type === 'multi') {
+      const t = q.type === 'single' ? 'radio' : 'checkbox';
+      return (q.opts || []).map(o => `<label class="opt"><input type="${t}" name="${nm}" value="${esc(o)}">${esc(o)}</label>`).join('');
+    }
+    if (q.type === 'scale') return `<div class="scale">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${nm}" value="${n}">${n}</label>`).join('')}</div><div class="ends"><span>${esc(q.min || '전혀 아니다')}</span><span>${esc(q.max || '매우 그렇다')}</span></div>`;
+    if (q.type === 'long') return `<textarea name="${nm}" maxlength="2000" placeholder="자유롭게 적어 주세요"></textarea>`;
+    return `<input name="${nm}" maxlength="200">`;
+  };
+  box.innerHTML = `<div class="head"><small>PRE-SURVEY</small><h1>${esc(S.title)}</h1>${S.intro ? `<p>${esc(S.intro)}</p>` : ''}</div>
+    ${localStorage.getItem(doneKey) ? '<div class="card muted">이 기기에서 이미 응답하셨습니다. 다시 제출하면 응답이 하나 더 추가됩니다.</div>' : ''}
+    <form id="f">${Q.map((q, i) => `<div class="card q" data-i="${i}"><h3><span class="n">${i + 1}.</span>${esc(q.q)}${q.req ? '<span class="req">*</span>' : ''}</h3>${field(q, i)}<div class="em"></div></div>`).join('')}
+    <button class="btn pri submit" type="submit">제출하기</button></form>`;
+  const f = document.getElementById('f');
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const ans = {}; let first = null;
+    Q.forEach((q, i) => {
+      const nm = 'q' + i, card = f.querySelector(`.q[data-i="${i}"]`);
+      let v;
+      if (q.type === 'multi') v = [...f.querySelectorAll(`[name="${nm}"]:checked`)].map(x => x.value);
+      else if (q.type === 'single' || q.type === 'scale') { const c = f.querySelector(`[name="${nm}"]:checked`); v = c ? (q.type === 'scale' ? +c.value : c.value) : null; }
+      else v = (f.elements[nm].value || '').trim();
+      const empty = v == null || v === '' || (Array.isArray(v) && !v.length);
+      card.classList.toggle('bad', !!(q.req && empty)); card.querySelector('.em').textContent = q.req && empty ? '필수 문항입니다' : '';
+      if (q.req && empty && !first) first = card;
+      if (!empty) ans[q.id || nm] = v;
+    });
+    if (first) return first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const b = f.querySelector('.submit'); b.disabled = true; b.textContent = '제출 중...';
+    try { await LP.rpc('sv_submit', { p_code: code, p_answers: ans }); localStorage.setItem(doneKey, '1'); window.scrollTo(0, 0); end('응답해 주셔서 감사합니다', '보내 주신 내용은 교육을 준비하는 데 반영하겠습니다'); }
+    catch (err) { b.disabled = false; b.textContent = '제출하기'; LP.toast(err.message === 'closed' ? '설문이 마감되었습니다' : '제출하지 못했습니다: ' + err.message, 1); }
+  };
+})();
+</script>
+</body>
+</html>

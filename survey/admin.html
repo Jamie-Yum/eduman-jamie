@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>니즈 설문 · 교육맨 제이미</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="sv.css">
+<style>
+.list .card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.list .card .t{flex:1;min-width:200px}
+.list h3{margin:0 0 2px;font-size:17px}
+.qed{border-left:3px solid var(--accent)}
+.qed .hd{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.qed .hd b{color:var(--accent)}
+.qed .hd select{width:auto}
+.qed .hd .sp{flex:1}
+.qed .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sub);margin-top:8px}
+.share{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.share .qr{background:#fff;padding:8px;border:1px solid var(--line);border-radius:10px;width:156px;height:156px}
+.share .url{word-break:break-all;font-size:14px;background:var(--bg);border-radius:8px;padding:8px 10px;margin:6px 0}
+.res h3{margin:0 0 10px;font-size:16px}
+.bar{display:grid;grid-template-columns:minmax(90px,34%) 1fr 70px;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.bar .tr{background:var(--bg);border-radius:6px;height:22px;overflow:hidden}
+.bar .fl{background:var(--accent);height:100%;border-radius:6px;transition:width .3s}
+.bar .v{text-align:right;color:var(--sub);font-size:13px}
+.avg{font-size:30px;font-weight:800;color:var(--accent)}
+.texts{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.texts div{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:14.5px;white-space:pre-wrap}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.kpi b{display:block;font-size:24px}
+@media(max-width:600px){.share{grid-template-columns:1fr}.qed .two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap wide" id="app" hidden>
+  <div class="top"><a href="../tools.html">← 강의 도구</a><h1 id="h">니즈 설문</h1><span id="topAct"></span></div>
+  <div id="view"></div>
+</div>
+<script src="../room/lp.js"></script>
+<script src="../admin-gate.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+  const { rpc, esc, toast } = LP, $ = id => document.getElementById(id);
+  const pw = () => LP.admin.get();
+  const TYPES = { single: '객관식 (하나)', multi: '객관식 (여러 개)', scale: '척도 (1~5)', text: '짧은 글', long: '긴 글' };
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const PRESET = {
+    title: '교육 사전 니즈 설문',
+    intro: '더 도움이 되는 교육을 준비하기 위해 여러분의 의견을 듣고자 합니다.\n응답은 익명으로 모이며 교육 설계에만 활용됩니다. (약 3분)',
+    questions: [
+      { type: 'single', q: '현재 직무 경력은 어느 정도인가요?', opts: ['1년 미만', '1~3년', '3~5년', '5~10년', '10년 이상'], req: true },
+      { type: 'scale', q: '이번 교육 주제에 대한 나의 현재 이해 수준은?', min: '처음 들어본다', max: '남에게 가르칠 수 있다', req: true },
+      { type: 'long', q: '업무에서 요즘 가장 어렵거나 고민되는 점은 무엇인가요?', req: true },
+      { type: 'long', q: '이번 교육에서 꼭 다뤘으면 하는 내용이 있다면 적어 주세요.' },
+      { type: 'multi', q: '선호하는 교육 방식을 모두 골라 주세요.', opts: ['강의·설명', '직접 실습', '그룹 토론', '사례 분석', '게임·활동'] },
+      { type: 'long', q: '강사에게 바라는 점이나 하고 싶은 말이 있다면 자유롭게 적어 주세요.' },
+    ],
+  };
+  let list = [], timer = null;
+  const link = s => new URL('index.html?s=' + s.code, location.href).href;
+
+  async function start() {
+    const r = await AdminGate.require(p => rpc('sv_admin_list', { p_admin: p }), { msg: '니즈 설문은 관리자만 만들고 볼 수 있습니다', cancel: false });
+    list = r; $('app').hidden = false; route();
+  }
+  window.onhashchange = route;
+  async function route() {
+    clearInterval(timer);
+    const [v, id] = location.hash.slice(1).split('/');
+    if (v === 'edit') return editor(id === 'new' ? null : list.find(s => s.id === id));
+    if (v === 'res') return results(list.find(s => s.id === id));
+    try { list = await rpc('sv_admin_list', { p_admin: pw() }); } catch (e) { toast(e.message, 1); }
+    home();
+  }
+
+  function home() {
+    $('h').textContent = '니즈 설문';
+    $('topAct').innerHTML = '<a class="btn pri" href="#edit/new">+ 새 설문</a>';
+    $('view').innerHTML = `<p class="muted" style="margin-top:-10px">교육 전에 대상자에게 링크·QR로 보내 니즈를 파악하고, 결과를 바로 확인합니다. 응답은 익명입니다.</p>
+      <div class="list">${list.length ? list.map(s => `<div class="card"><div class="t"><h3>${esc(s.title) || '(제목 없음)'}</h3>
+        <span class="muted">응답 ${s.responses}명 · 문항 ${(s.questions || []).length}개</span> <span class="badge ${s.open ? '' : 'off'}">${s.open ? '응답 받는 중' : '마감'}</span></div>
+        <a class="btn sm pri" href="#res/${s.id}">결과 보기</a><a class="btn sm" href="#edit/${s.id}">편집·공유</a></div>`).join('')
+      : '<div class="card muted">아직 설문이 없습니다. <b>+ 새 설문</b>을 누르면 기본 니즈 설문 문항이 채워진 상태로 시작합니다.</div>'}</div>`;
+  }
+
+  function editor(s) {
+    const S = s ? JSON.parse(JSON.stringify(s)) : { id: null, ...JSON.parse(JSON.stringify(PRESET)), open: true };
+    S.questions.forEach(q => q.id = q.id || uid());
+    $('h').textContent = s ? '설문 편집' : '새 설문';
+    $('topAct').innerHTML = '<a class="btn" href="#">목록</a>';
+    const qHtml = (q, i) => `<div class="card qed" data-i="${i}">
+      <div class="hd"><b>${i + 1}</b><select data-k="type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${q.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <span class="sp"></span><button class="btn sm" data-a="up">↑</button><button class="btn sm" data-a="down">↓</button><button class="btn sm del" data-a="rm">삭제</button></div>
+      <input data-k="q" value="${esc(q.q)}" placeholder="질문">
+      ${q.type === 'single' || q.type === 'multi' ? `<label class="f">선택지 (한 줄에 하나)</label><textarea data-k="opts" rows="4">${esc((q.opts || []).join('\n'))}</textarea>` : ''}
+      ${q.type === 'scale' ? `<div class="two" style="margin-top:8px"><input data-k="min" value="${esc(q.min || '')}" placeholder="1점 설명 (예: 전혀 아니다)"><input data-k="max" value="${esc(q.max || '')}" placeholder="5점 설명 (예: 매우 그렇다)"></div>` : ''}
+      <label class="chk"><input type="checkbox" data-k="req" ${q.req ? 'checked' : ''}> 필수 응답</label></div>`;
+    const draw = () => {
+      $('view').innerHTML = `${s ? shareBox(s) : ''}
+        <div class="card"><label class="f" style="margin-top:0">설문 제목</label><input id="sT" value="${esc(S.title)}">
+          <label class="f">안내 문구</label><textarea id="sI" rows="3">${esc(S.intro)}</textarea>
+          <label class="chk"><input type="checkbox" id="sO" ${S.open ? 'checked' : ''}> 응답 받기 (끄면 마감)</label></div>
+        <div id="qs">${S.questions.map(qHtml).join('')}</div>
+        <div class="row" style="margin:6px 0 20px"><button class="btn" id="add">+ 문항 추가</button></div>
+        <div class="row"><button class="btn pri" id="save">저장</button><a class="btn" href="#">취소</a><span style="flex:1"></span>${s ? '<button class="btn del" id="del">설문 삭제</button>' : ''}</div>`;
+      if (s) paintQR(s);
+      $('sT').oninput = e => S.title = e.target.value; $('sI').oninput = e => S.intro = e.target.value; $('sO').onchange = e => S.open = e.target.checked;
+      $('add').onclick = () => { S.questions.push({ id: uid(), type: 'single', q: '', opts: ['', ''], req: false }); draw(); $('qs').lastElementChild.querySelector('[data-k=q]').focus(); };
+      $('save').onclick = save;
+      if (s) $('del').onclick = async () => {
+        if (!confirm(`'${s.title}' 설문과 응답 ${s.responses}건을 모두 삭제할까요? 되돌릴 수 없습니다.`)) return;
+        try { await rpc('sv_admin_delete', { p_admin: pw(), p_id: s.id }); toast('삭제했습니다'); location.hash = ''; } catch (e) { toast(e.message, 1); }
+      };
+    };
+    $('view').oninput = $('view').onchange = e => {
+      const c = e.target.closest('.qed'); if (!c) return;
+      const q = S.questions[+c.dataset.i], k = e.target.dataset.k; if (!k) return;
+      if (k === 'opts') q.opts = e.target.value.split('\n'); else if (k === 'req') q.req = e.target.checked; else q[k] = e.target.value;
+      if (k === 'type' && e.type === 'change') { if ((q.type === 'single' || q.type === 'multi') && !(q.opts || []).length) q.opts = ['', '']; draw(); }
+    };
+    $('view').onclick = e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const i = +b.closest('.qed').dataset.i, Q = S.questions;
+      if (b.dataset.a === 'rm') Q.splice(i, 1);
+      if (b.dataset.a === 'up' && i > 0) [Q[i - 1], Q[i]] = [Q[i], Q[i - 1]];
+      if (b.dataset.a === 'down' && i < Q.length - 1) [Q[i + 1], Q[i]] = [Q[i], Q[i + 1]];
+      draw();
+    };
+    async function save() {
+      const qs = S.questions.map(q => ({ ...q, q: (q.q || '').trim(), opts: q.type === 'single' || q.type === 'multi' ? (q.opts || []).map(o => o.trim()).filter(Boolean) : undefined }));
+      if (!S.title.trim()) return toast('설문 제목을 적어 주세요', 1);
+      if (!qs.length) return toast('문항을 하나 이상 넣어 주세요', 1);
+      const bad = qs.findIndex(q => !q.q || ((q.type === 'single' || q.type === 'multi') && q.opts.length < 2));
+      if (bad >= 0) return toast(`${bad + 1}번 문항: 질문과 선택지(2개 이상)를 채워 주세요`, 1);
+      try {
+        const r = await rpc('sv_admin_save', { p_admin: pw(), p_id: S.id, p_title: S.title.trim(), p_intro: S.intro.trim(), p_questions: qs, p_open: S.open });
+        list = await rpc('sv_admin_list', { p_admin: pw() });
+        toast('저장했습니다'); location.hash = 'edit/' + r.id; if (s && s.id === r.id) route();
+      } catch (e) { toast(e.message, 1); }
+    }
+    draw();
+  }
+
+  const shareBox = s => `<div class="card share"><div class="qr" id="qr"></div><div>
+    <b>참여 링크</b> <span class="badge ${s.open ? '' : 'off'}">${s.open ? '응답 받는 중' : '마감'}</span>
+    <div class="url">${esc(link(s))}</div>
+    <div class="row"><button class="btn sm pri" onclick="navigator.clipboard.writeText('${link(s)}').then(()=>LP.toast('링크를 복사했습니다'))">링크 복사</button>
+    <a class="btn sm" href="${esc(link(s))}" target="_blank">응답 화면 열기</a><a class="btn sm" href="#res/${s.id}">결과 보기</a></div>
+    <p class="muted" style="margin:8px 0 0">교육 담당자에게 링크를 보내거나, 현장에서 QR을 띄워 주세요.</p></div></div>`;
+  const paintQR = s => { const el = $('qr'); if (el && window.QRCode) { el.innerHTML = ''; new QRCode(el, { text: link(s), width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }); } };
+
+  async function results(s) {
+    if (!s) { location.hash = ''; return; }
+    $('h').textContent = s.title || '설문 결과';
+    $('topAct').innerHTML = `<a class="btn" href="#">목록</a> <a class="btn" href="#edit/${s.id}">편집·공유</a> <button class="btn" id="csv">CSV 받기</button>`;
+    let rows = [];
+    const Q = s.questions || [];
+    const val = (r, q, i) => r.a[q.id || ('q' + i)];
+    const draw = () => {
+      const n = rows.length;
+      const scales = Q.filter(q => q.type === 'scale');
+      $('view').innerHTML = `<div class="kpi"><div><b>${n}</b><span class="muted">응답</span></div>${n ? `<div><b>${new Date(rows[n - 1].t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</b><span class="muted">마지막 응답</span></div>` : ''}<div><b style="font-size:15px;padding-top:6px">5초마다 자동 갱신</b><span class="muted">${s.open ? '응답 받는 중' : '마감됨'}</span></div></div>
+      ${!n ? `<div class="card muted">아직 응답이 없습니다. <a href="#edit/${s.id}">편집·공유</a>에서 링크나 QR을 보내 주세요.</div>` : ''}
+      ${n ? Q.map((q, i) => {
+        const vs = rows.map(r => val(r, q, i)).filter(v => v != null && v !== '' && !(Array.isArray(v) && !v.length));
+        let body = '';
+        if (q.type === 'single' || q.type === 'multi') {
+          const cnt = {}; (q.opts || []).forEach(o => cnt[o] = 0);
+          vs.forEach(v => (Array.isArray(v) ? v : [v]).forEach(o => cnt[o] = (cnt[o] || 0) + 1));
+          const max = Math.max(1, ...Object.values(cnt));
+          body = Object.entries(cnt).sort((a, b) => q.type === 'multi' ? b[1] - a[1] : 0).map(([o, c]) => `<div class="bar"><span>${esc(o)}</span><div class="tr"><div class="fl" style="width:${c / max * 100}%"></div></div><span class="v">${c}명 · ${Math.round(c / n * 100)}%</span></div>`).join('');
+        } else if (q.type === 'scale') {
+          const cnt = [0, 0, 0, 0, 0]; vs.forEach(v => cnt[v - 1]++);
+          const avg = vs.length ? (vs.reduce((a, b) => a + b, 0) / vs.length).toFixed(1) : '-', max = Math.max(1, ...cnt);
+          body = `<div class="row" style="align-items:flex-start;gap:20px"><div><div class="avg">${avg}</div><span class="muted">평균 (5점)</span></div><div style="flex:1;min-width:220px">${cnt.map((c, k) => `<div class="bar"><span>${k + 1}${k === 0 && q.min ? ' · ' + esc(q.min) : k === 4 && q.max ? ' · ' + esc(q.max) : ''}</span><div class="tr"><div class="fl" style="width:${c / max * 100}%"></div></div><span class="v">${c}명</span></div>`).join('')}</div></div>`;
+        } else body = vs.length ? `<div class="texts">${vs.slice().reverse().map(v => `<div>${esc(v)}</div>`).join('')}</div>` : '<span class="muted">응답 없음</span>';
+        return `<div class="card res"><h3>${i + 1}. ${esc(q.q)} <span class="muted" style="font-weight:400">· ${vs.length}명 응답</span></h3>${body}</div>`;
+      }).join('') : ''}`;
+    };
+    const load = async () => { try { rows = await rpc('sv_admin_results', { p_admin: pw(), p_id: s.id }); draw(); } catch (e) { toast(e.message, 1); } };
+    await load(); timer = setInterval(load, 5000);
+    $('csv').onclick = () => {
+      const cell = v => '"' + String(Array.isArray(v) ? v.join(' / ') : v ?? '').replace(/"/g, '""') + '"';
+      const lines = [['응답 시각', ...Q.map((q, i) => (i + 1) + '. ' + q.q)].map(cell).join(',')]
+        .concat(rows.map(r => [new Date(r.t).toLocaleString('ko-KR'), ...Q.map((q, i) => val(r, q, i))].map(cell).join(',')));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
+      a.download = (s.title || '설문') + '_결과.csv'; a.click();
+    };
+  }
+  start();
+})();
+</script>
+</body>
+</html>

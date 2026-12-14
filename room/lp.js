@@ -23,5 +23,5 @@ const LP = (() => {
     t.textContent = msg; t.className = bad ? 'bad show' : 'show';
     clearTimeout(t._h); t._h = setTimeout(() => t.className = '', bad ? 4000 : 1800);
   }
-  return { rpc, esc, link, date, admin, toast };
+  return { rpc, esc, link, date, admin, toast, cfg: { url: URL_, key: KEY } };
 })();
