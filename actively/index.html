@@ -2112,7 +2112,7 @@ function _sessionVal(row, sub) {
 }
 
 // ---- 읽기 ----
-async function _readSession(room) { return await _q('read:session', _sb.from('actv_sessions').select('room_code,ctx,title,active,active_activity,participants,responses,activity_share,qa_show,postit_q,slider_active_id,rating_active_id,rev').eq('room_code', room).maybeSingle()); }
+async function _readSession(room) { return await _q('read:session', _sb.from('actv_sessions').select('room_code,ctx,title,active,active_activity,participants,responses,activity_share,qa_show,postit_q,slider_active_id,rating_active_id,rev,closed').eq('room_code', room).maybeSingle()); }
 async function _readPoll(room) {
   const data = await _q('read:poll', _sb.from('actv_polls').select('*').eq('room_code', room).maybeSingle());
   if (!data) return null;
@@ -6144,5 +6144,177 @@ window.addEventListener('load', loadAppState);
       <div id="qaShowContent" style="padding:16px;display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
+<!-- 진행자 도구: 응답 마감·결과 내보내기·화면 저장·사전 설문 / 참여자: 마감 표시·금칙어 -->
+<style>
+#axTools{position:fixed;left:16px;bottom:16px;z-index:150;display:none;gap:6px;flex-wrap:wrap;background:var(--surface,#fff);border:1px solid var(--border,#e4e2dc);border-radius:14px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+#axTools.on{display:flex}
+#axTools button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--border,#e4e2dc);background:transparent;color:var(--text,#1d1d1f);border-radius:10px;padding:7px 11px;cursor:pointer}
+#axTools button:hover{border-color:var(--theme-a,#1b2a4a)}
+#axTools button.closed{background:#b03030;border-color:#b03030;color:#fff}
+@media(max-width:900px){#axTools{bottom:76px;left:8px;right:8px;justify-content:center}}
+.ax-wrap{position:relative}
+.ax-closed-cover{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;background:color-mix(in srgb,var(--surface,#fff) 88%,transparent);border-radius:12px;font-weight:700;font-size:15px;color:var(--text,#1d1d1f);padding:20px}
+#axSv{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center}
+#axSv.on{display:flex}
+#axSv .bx{background:var(--surface,#fff);color:var(--text,#1d1d1f);border-radius:16px;padding:22px;width:min(440px,92vw);max-height:80vh;overflow:auto}
+#axSv h3{margin:0 0 12px;font-size:17px}
+#axSv a{display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border,#e4e2dc);border-radius:10px;margin-bottom:8px;text-decoration:none;color:inherit;font-size:14px}
+#axSv a:hover{border-color:var(--theme-a,#1b2a4a)}
+#axSv small{color:var(--muted,#777)}
+</style>
+<div id="axTools">
+  <button id="axClose" title="지금 활동의 응답을 닫거나 다시 엽니다">응답 마감</button>
+  <button id="axCsv" title="이 세션의 모든 결과를 CSV로 받습니다">결과 CSV</button>
+  <button id="axPng" title="지금 보이는 활동 화면을 이미지로 저장합니다">화면 저장</button>
+  <button id="axSurvey" title="니즈 설문 결과를 발표 화면으로 엽니다">사전 설문</button>
+</div>
+<div id="axSv"><div class="bx"><h3>사전 설문 결과 띄우기</h3><div id="axSvList">불러오는 중...</div><button onclick="document.getElementById('axSv').classList.remove('on')" style="margin-top:6px;font:inherit;border:0;background:none;color:var(--muted,#777);cursor:pointer">닫기</button></div></div>
+<script>
+(() => {
+  // ── 금칙어 ──
+  const BAD = ['씨발','시발','씨바','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','븅신','개새','좆','존나','졸라','지랄','ㅈㄹ','미친놈','미친년','닥쳐','꺼져','엿먹','느금','니미','니애미','애미','애비','섹스','fuck','shit','bitch','asshole'];
+  const norm = s => String(s || '').toLowerCase().replace(/[\s\d_.,!?~\-*^"'`()\[\]{}<>@#$%&+=|\\/:;]/g, '');
+  window.axIsBad = s => { const t = norm(s); return !!t && BAD.some(w => t.includes(w)); };
+  const block = msg => { try { _toastErr(msg); } catch (e) { alert(msg); } const err = new Error('blocked'); err.blocked = true; throw err; };
+
+  // ── 마감 상태 ──
+  window._axClosed = {};
+  _SESSION_COLS.closed = 'closed';
+  const kindOf = sub => {
+    if (/^poll\/votes/.test(sub)) return 'poll';
+    if (/^wordcloud\//.test(sub)) return 'wordcloud';
+    if (/^ratingVotes\//.test(sub)) return 'rating';
+    if (/^sliderVotes\//.test(sub)) return 'slider';
+    if (sub === 'qa') return 'qa';
+    if (sub === 'postits') return 'postit';
+    return null;
+  };
+  const guard = (sub, text) => {
+    if (isHost) return;
+    const k = kindOf(sub);
+    if (k && window._axClosed[k]) block('응답이 마감되었어요.');
+    if (text && axIsBad(text)) block('부적절한 표현이 있어 보낼 수 없어요.');
+  };
+  const _wt = _writeTransaction;
+  _writeTransaction = async (room, sub, fn) => { const m = sub.match(/^wordcloud\/(.+)$/); guard(sub, m && m[1]); return _wt(room, sub, fn); };
+  const _wp = _writePush;
+  _writePush = (room, sub, value) => {
+    try { guard(sub, value && (value.q || value.text)); } catch (e) { return Promise.reject(e); }
+    if (!isHost && value && value.author && axIsBad(value.author)) return Promise.reject(new Error('blocked'));
+    return _wp(room, sub, value);
+  };
+  const _ws = _writeSet;
+  _writeSet = async (room, sub, value) => {
+    if (!isHost && /^nicknames\//.test(sub) && axIsBad(value)) block('부적절한 닉네임은 쓸 수 없어요.');
+    return _ws(room, sub, value);
+  };
+
+  // ── 참여자: 마감 표시 ──
+  const _join = joinSessionFirebase;
+  joinSessionFirebase = async code => {
+    const ok = await _join(code);
+    if (ok) db.ref(`sessions/${code}/closed`).on('value', s => { window._axClosed = s.val() || {}; paintClosed(); });
+    return ok;
+  };
+  function paintClosed() {
+    const pc = document.getElementById('pContent'); if (!pc || isHost) return;
+    const wrap = pc.parentElement; wrap.classList.add('ax-wrap');
+    let cv = wrap.querySelector(':scope > .ax-closed-cover');
+    const on = !!(window._pAct && window._axClosed[window._pAct]);
+    if (on && !cv) { cv = document.createElement('div'); cv.className = 'ax-closed-cover'; cv.textContent = '응답이 마감되었어요. 발표 화면을 봐 주세요.'; wrap.appendChild(cv); }
+    if (!on && cv) cv.remove();
+  }
+  setInterval(paintClosed, 1000);
+
+  // ── 진행자 도구 ──
+  const LABEL = { poll: '투표', wordcloud: '워드클라우드', qa: 'Q&A', quiz: '퀴즈', rating: '만족도', slider: '슬라이더', postit: '포스트잇' };
+  window._axHostAct = 'poll';
+  const _sw = switchActivity;
+  switchActivity = (act, btn) => { if (act !== 'qa' && act !== 'bgm') window._axHostAct = act; const r = _sw(act, btn); paintTools(); return r; };
+  const _ih = initHostSession;
+  initHostSession = async (c, initialAct, resume) => {
+    const r = await _ih(c, initialAct, resume);
+    if (initialAct) window._axHostAct = initialAct;
+    try { const s = await _readSession(roomCode); window._axClosed = (s && s.closed) || {}; } catch (e) {}
+    paintTools(); return r;
+  };
+  ['launchPoll', 'launchRating', 'launchSlider', 'launchQuizToParticipants'].forEach(fn => {
+    const k = { launchPoll: 'poll', launchRating: 'rating', launchSlider: 'slider', launchQuizToParticipants: 'quiz' }[fn];
+    const orig = window[fn]; if (typeof orig !== 'function') return;
+    window[fn] = async (...a) => { if (window._axClosed[k]) await setClosed(k, false); return orig(...a); };
+  });
+  async function setClosed(k, v) {
+    const next = Object.assign({}, window._axClosed); if (v) next[k] = true; else delete next[k];
+    await db.ref(fbPath('closed')).set(next); window._axClosed = next; paintTools();
+  }
+  function paintTools() {
+    const t = document.getElementById('axTools');
+    const hostOn = isHost && roomCode && document.getElementById('screen-host')?.classList.contains('active');
+    t.classList.toggle('on', !!hostOn);
+    const k = window._axHostAct, b = document.getElementById('axClose');
+    const name = LABEL[k] || '활동';
+    b.textContent = window._axClosed[k] ? `${name} 다시 열기` : `${name} 응답 마감`;
+    b.classList.toggle('closed', !!window._axClosed[k]);
+  }
+  setInterval(paintTools, 1500);
+  document.getElementById('axClose').onclick = async () => {
+    const k = window._axHostAct; if (!k || k === 'bgm') return;
+    try { await setClosed(k, !window._axClosed[k]); _toastOk(window._axClosed[k] ? '응답을 마감했어요' : '응답을 다시 받아요'); } catch (e) { _toastErr('바꾸지 못했어요'); }
+  };
+
+  // CSV
+  const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const avg = a => a.length ? (a.reduce((x, y) => x + (+y || 0), 0) / a.length).toFixed(2) : '';
+  document.getElementById('axCsv').onclick = async () => {
+    const r = roomCode; if (!r) return;
+    try {
+      const [poll, wc, qa, post, ri, rv, si, svv, names, quiz, qans] = await Promise.all([
+        _readPoll(r), _readWordcloud(r), _readQa(r), _readPostits(r), _readRatingItems(r), _readAllRatingVotes(r), _readSliderItems(r), _readAllSliderVotes(r),
+        _q('names', _sb.from('actv_names').select('*').eq('room_code', r)).catch(() => []), _readQuiz(r), _readQuizAnswers(r)]);
+      const rows = [['구분', '항목', '값', '응답 수', '이름/작성자', '시각']];
+      if (poll && (poll.opts || []).length) poll.opts.forEach((o, i) => rows.push(['투표: ' + (poll.q || ''), o, '', (poll.votes || {})[i] || 0, '', '']));
+      Object.entries(wc || {}).sort((a, b) => b[1] - a[1]).forEach(([w, c]) => rows.push(['워드클라우드', w.replace(/_/g, ' '), '', c, '', '']));
+      Object.values(qa || {}).forEach(q => rows.push(['Q&A', q.q, q.answered ? '답변함' : '', q.votes || 0, q.author, q.ts ? new Date(q.ts).toLocaleString() : '']));
+      Object.values(post || {}).forEach(p => rows.push(['포스트잇', p.text, '', '', p.nickname, p.ts ? new Date(p.ts).toLocaleString() : '']));
+      Object.entries(ri || {}).forEach(([id, it]) => { const v = rv[id] || []; if (v.length) rows.push(['만족도', it.title, '평균 ' + avg(v), v.length, '', '']); });
+      Object.entries(si || {}).forEach(([id, it]) => { const v = svv[id] || []; if (v.length) rows.push(['슬라이더', it.title, '평균 ' + avg(v), v.length, '', '']); });
+      if (quiz && quiz.questions) Object.values(qans || {}).forEach(a => rows.push(['퀴즈 ' + (a.qIdx + 1) + '번', (quiz.questions[a.qIdx] || {}).q || '', a.correct ? '정답' : '오답', '', a.nickname, a.ts ? new Date(a.ts).toLocaleString() : '']));
+      (names || []).forEach(n => rows.push(['응답자 이름', { poll: '투표', wc: '워드클라우드', rating: '만족도', slider: '슬라이더' }[n.kind] || n.kind, n.val, '', n.nickname, n.created_at ? new Date(n.created_at).toLocaleString() : '']));
+      if (rows.length === 1) { _toastErr('아직 결과가 없어요'); return; }
+      const blob = new Blob(['\ufeff' + rows.map(x => x.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `ACTIVELY_${(sessionTitle || r).replace(/[\\/:*?"<>|]/g, '')}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    } catch (e) { console.error(e); _toastErr('내보내지 못했어요'); }
+  };
+
+  // 화면 저장
+  document.getElementById('axPng').onclick = async () => {
+    const el = document.querySelector('#screen-host .activity-panel.active') || document.getElementById('screen-host');
+    try {
+      if (!window.html2canvas) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      const bg = getComputedStyle(document.body).backgroundColor;
+      const cv = await html2canvas(el, { backgroundColor: bg, scale: 2, useCORS: true });
+      const a = document.createElement('a'); a.href = cv.toDataURL('image/png');
+      a.download = `ACTIVELY_${LABEL[window._axHostAct] || '화면'}_${new Date().toISOString().slice(0, 10)}.png`; a.click();
+    } catch (e) { console.error(e); _toastErr('이미지로 저장하지 못했어요'); }
+  };
+
+  // 사전 설문
+  document.getElementById('axSurvey').onclick = async () => {
+    const box = document.getElementById('axSv'), list = document.getElementById('axSvList');
+    box.classList.add('on'); list.textContent = '불러오는 중...';
+    const pw = window._adminPin || sessionStorage.getItem('lp_admin') || localStorage.getItem('actv_pin') || '';
+    try {
+      const r = await _sb.rpc('sv_admin_list', { p_admin: pw });
+      if (r.error) throw r.error;
+      const sv = r.data || [];
+      if (pw) sessionStorage.setItem('lp_admin', pw);
+      list.innerHTML = sv.length ? sv.map(s => `<a href="../survey/admin.html#show/${s.id}" onclick="window.open(this.href,'axsv');return false"><span>${escapeHtml(s.title || '(제목 없음)')}</span><small>응답 ${s.responses}명 →</small></a>`).join('')
+        : '아직 만든 설문이 없어요. 관리자 홈 → 니즈 설문에서 만들 수 있어요.';
+    } catch (e) { list.textContent = '관리자 비밀번호 확인이 필요해요. 관리자 홈에서 한 번 로그인한 뒤 다시 눌러 주세요.'; }
+  };
+})();
+</script>
+
 </body>
 </html>

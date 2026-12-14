@@ -8,6 +8,7 @@
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="교육맨 제이미">
 <meta property="og:title" content="강의 문의 · 교육맨 제이미"><meta property="og:description" content="기업교육 강사 염제명(Jamie) 강의 문의 — 교육 목적과 대상을 남겨 주시면 연락드립니다">
+<link rel="canonical" href="https://eduman-jamie.kr/contact.html">
 <meta property="og:url" content="https://eduman-jamie.kr/contact.html"><meta property="og:image" content="https://eduman-jamie.kr/img/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -126,6 +127,7 @@ a{color:var(--accent)}
     <label>연락처 (이메일 또는 전화) *<input name="contact" required maxlength="100"></label>
     <label>관심 주제<select name="topic"><option>AI 실무</option><option>프레젠테이션</option><option>교수법</option><option>퍼실리테이션·조직활성화</option><option>커뮤니케이션</option><option>비전·가치·목표</option><option>문제해결</option><option>기타</option></select></label>
     <label class="wide">내용 * (교육 목적, 대상·인원, 희망 일정)<textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+    <label aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">웹사이트<input name="website" tabindex="-1" autocomplete="off"></label>
     <div class="wide"><button class="btn pri" type="submit">문의 보내기</button> <span id="inqMsg" class="sub"></span></div>
   </form>
 </section>
@@ -134,11 +136,14 @@ a{color:var(--accent)}
 </div>
 <script src="room/lp.js"></script>
 <script>
+const inqT0=Date.now();
 document.getElementById("inq").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target),m=document.getElementById("inqMsg"),b=e.target.querySelector("button");
+  if(f.get("website")||Date.now()-inqT0<4000){e.target.reset();m.textContent="보냈습니다. 확인 후 연락드리겠습니다.";return;}
+  const last=+localStorage.getItem("inq_last")||0;if(Date.now()-last<60000){m.textContent="방금 보내셨어요. 1분 뒤에 다시 보내 주세요.";return;}
   b.disabled=true;m.textContent="보내는 중…";
   try{const ok=await LP.rpc("lp_inquire",{p_name:f.get("name"),p_org:f.get("org"),p_contact:f.get("contact"),p_topic:f.get("topic"),p_message:f.get("message")});
-    if(ok){e.target.reset();m.textContent="보냈습니다. 확인 후 연락드리겠습니다.";}else m.textContent="필수 항목을 확인해 주세요. (잠시 후 다시 시도)";}
+    if(ok){localStorage.setItem("inq_last",Date.now());e.target.reset();m.textContent="보냈습니다. 확인 후 연락드리겠습니다.";}else m.textContent="필수 항목을 확인해 주세요. (잠시 후 다시 시도)";}
   catch(err){m.textContent="보내지 못했습니다: "+err.message;}
   b.disabled=false;
 };

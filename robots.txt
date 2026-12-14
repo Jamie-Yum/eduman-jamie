@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /room/
+Disallow: /survey/
+Disallow: /lectures/
+Disallow: /_template/
+
+Sitemap: https://eduman-jamie.kr/sitemap.xml

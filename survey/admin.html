@@ -33,6 +33,17 @@
 .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px}
 .kpi b{display:block;font-size:24px}
+.present .top > a,.present #topAct .btn:not(#exitShow){display:none}
+.present .wrap.wide{max-width:1200px}
+.present h1{font-size:34px}
+.present .res h3{font-size:22px}
+.present .bar{font-size:18px;grid-template-columns:minmax(120px,34%) 1fr 110px}
+.present .bar .tr{height:30px}
+.present .bar .v{font-size:16px}
+.present .avg{font-size:48px}
+.present .texts{max-height:none}
+.present .texts div{font-size:19px;padding:12px 16px}
+.present .kpi b{font-size:34px}
 @media(max-width:600px){.share{grid-template-columns:1fr}.qed .two{grid-template-columns:1fr}}
 </style>
 </head>
@@ -74,7 +85,8 @@
     clearInterval(timer);
     const [v, id] = location.hash.slice(1).split('/');
     if (v === 'edit') return editor(id === 'new' ? null : list.find(s => s.id === id));
-    if (v === 'res') return results(list.find(s => s.id === id));
+    document.body.classList.toggle('present', v === 'show');
+    if (v === 'res' || v === 'show') return results(list.find(s => s.id === id), v === 'show');
     try { list = await rpc('sv_admin_list', { p_admin: pw() }); } catch (e) { toast(e.message, 1); }
     home();
   }
@@ -155,12 +167,12 @@
     <p class="muted" style="margin:8px 0 0">교육 담당자에게 링크를 보내거나, 현장에서 QR을 띄워 주세요.</p></div></div>`;
   const paintQR = s => { const el = $('qr'); if (el && window.QRCode) { el.innerHTML = ''; new QRCode(el, { text: link(s), width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }); } };
 
-  async function results(s) {
+  async function results(s, present) {
     if (!s) { location.hash = ''; return; }
     $('h').textContent = s.title || '설문 결과';
-    $('topAct').innerHTML = `<a class="btn" href="#">목록</a> <a class="btn" href="#edit/${s.id}">편집·공유</a> <button class="btn" id="csv">CSV 받기</button>`;
+    $('topAct').innerHTML = present ? `<a class="btn" id="exitShow" href="#res/${s.id}">발표 화면 끄기</a>` : `<a class="btn pri" href="#show/${s.id}">발표 화면</a> <a class="btn" href="#">목록</a> <a class="btn" href="#edit/${s.id}">편집·공유</a> <button class="btn" id="csv">CSV 받기</button>`;
     let rows = [];
-    const Q = s.questions || [];
+    const Q = (s.questions || []).map((q, i) => ({ ...q, id: q.id || ('q' + i) })).filter(q => !(present && /이름|성함|연락처|전화|이메일/.test(q.q)));
     const val = (r, q, i) => r.a[q.id || ('q' + i)];
     const draw = () => {
       const n = rows.length;
@@ -185,6 +197,7 @@
     };
     const load = async () => { try { rows = await rpc('sv_admin_results', { p_admin: pw(), p_id: s.id }); draw(); } catch (e) { toast(e.message, 1); } };
     await load(); timer = setInterval(load, 5000);
+    if (present) return;
     $('csv').onclick = () => {
       const cell = v => '"' + String(Array.isArray(v) ? v.join(' / ') : v ?? '').replace(/"/g, '""') + '"';
       const lines = [['응답 시각', ...Q.map((q, i) => (i + 1) + '. ' + q.q)].map(cell).join(',')]
