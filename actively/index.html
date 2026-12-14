@@ -7,12 +7,12 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%238B5CF6'/><circle cx='16' cy='16' r='3.2' fill='white'/><path d='M11 11a7 7 0 000 10' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' opacity='0.85'/><path d='M21 11a7 7 0 010 10' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' opacity='0.85'/><path d='M7.5 7.5a12.5 12.5 0 000 17' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round' opacity='0.4'/><path d='M24.5 7.5a12.5 12.5 0 010 17' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round' opacity='0.4'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-<!-- ✅ Supabase SDK -->
+<!-- Supabase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <script>
 // ============================================================
-//  🟢 SUPABASE 설정
+//  SUPABASE 설정
 // ============================================================
 const SUPABASE_URL = 'https://dvlrzbckneucpvlacdll.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2bHJ6YmNrbmV1Y3B2bGFjZGxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5ODE0OTUsImV4cCI6MjA5MDU1NzQ5NX0.ofzGfyjndiT-FAIcG9TCFtUSXsagTBYOnhsP91vx0sE';
@@ -143,19 +143,20 @@ input, textarea { font-family: inherit; }
   padding: 3px;
 }
 .ui-sw-btn {
-  width: 28px; height: 28px;
-  border-radius: 100px;
+  height: 28px; padding: 0 10px;
+  border-radius: 100px; color: var(--muted); font-weight: 700; white-space: nowrap;
   border: none;
   background: transparent;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px;
+  font-size: 12px;
   transition: all 0.15s;
   position: relative;
 }
-.ui-sw-btn:hover { transform: scale(1.15); }
+.ui-sw-btn:hover { color: var(--text); }
+.ui-sw-btn[title]::after { display: none !important; }
 .ui-sw-btn.active {
-  background: var(--surface-card);
+  background: var(--surface-card); color: var(--text);
   box-shadow: 0 1px 4px rgba(0,0,0,0.18);
 }
 .ui-sw-btn[title]::after {
@@ -518,6 +519,7 @@ input, textarea { font-family: inherit; }
   font-weight: 600;
 }
 
+.card-header-icon:empty{display:none}
 .act-btn-icon {
   width: 32px; height: 32px;
   border-radius: var(--r-sm);
@@ -1261,6 +1263,7 @@ body.ui-dark #screen-participant { background: var(--off); }
 @media (max-width: 720px){
   .qa-float-panel{left:12px;right:12px;bottom:calc(56px + env(safe-area-inset-bottom,0));width:auto;max-width:none;}
 }
+.join-code-in::placeholder{letter-spacing:0;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1273,9 +1276,10 @@ body.ui-dark #screen-participant { background: var(--off); }
     <div style="font-size:26px;font-weight:900;letter-spacing:-0.5px;">ACTIVELY</div>
     <div style="font-size:14px;color:var(--muted);font-weight:700;">진행자 화면은 관리자 비밀번호를 입력하면 열립니다</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button class="primary-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="createNewSession()">🔐 관리자 비밀번호로 시작</button>
-      <button class="ghost-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="openUnifiedHistory()">🗂 세션 히스토리</button>
+      <button class="primary-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="createNewSession()">관리자 비밀번호로 시작</button>
+      <button class="ghost-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="openUnifiedHistory()">세션 히스토리</button>
     </div>
+    <div style="width:100%;max-width:340px;"><div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center;">참여자는 진행자가 알려준 숫자를 입력하세요</div><div style="display:flex;gap:8px;"><input class="join-code-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="참여 코드 6자리" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') joinSession(this)" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;color:var(--text);" /><button class="btn-join" onclick="joinSession(this.previousElementSibling)" style="padding:0 16px;border:none;border-radius:12px;background:var(--theme-g);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);white-space:nowrap;">참여 →</button></div></div></div>
     <div id="localHistory" hidden></div>
   </div>
 </div>
@@ -1287,7 +1291,7 @@ body.ui-dark #screen-participant { background: var(--off); }
 
   <nav class="host-nav">
     <a class="nav-logo" onclick="goHome()" style="cursor:pointer">ACTIVELY</a>
-    <div class="nav-context-pill" id="navCtxPill">🎓 강의/교육</div>
+    <div class="nav-context-pill" id="navCtxPill">강의/교육</div>
     <div class="nav-right">
       <div class="live-badge"><div class="live-dot-red"></div> LIVE</div>
       <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)" title="실시간 연결 상태">
@@ -1295,14 +1299,14 @@ body.ui-dark #screen-participant { background: var(--off); }
         <span id="fbStatusLabel">데모 모드</span>
       </div>
       <div class="ui-switcher" title="UI 테마 변경">
-        <button class="ui-sw-btn active" id="sw-light" onclick="setUiMode('light')" title="라이트">☀️</button>
-        <button class="ui-sw-btn" id="sw-dark" onclick="setUiMode('dark')" title="다크">🌙</button>
-        <button class="ui-sw-btn" id="sw-vivid" onclick="setUiMode('vivid')" title="비비드">🎨</button>
+        <button class="ui-sw-btn active" id="sw-light" onclick="setUiMode('light')" title="라이트">라이트</button>
+        <button class="ui-sw-btn" id="sw-dark" onclick="setUiMode('dark')" title="다크">다크</button>
+        <button class="ui-sw-btn" id="sw-vivid" onclick="setUiMode('vivid')" title="비비드">비비드</button>
       </div>
       <div class="nav-room-code">참여 코드 <span id="navRoomCode">—</span></div>
-      <button class="btn-sm btn-ghost" onclick="openUnifiedHistory()">🗂 히스토리</button>
-      <button class="btn-sm btn-ghost" onclick="previewParticipant()">👤 참여자 화면</button>
-      <button class="btn-sm btn-primary-theme" onclick="copyJoinLink()">🔗 링크 복사</button>
+      <button class="btn-sm btn-ghost" onclick="openUnifiedHistory()">히스토리</button>
+      <button class="btn-sm btn-ghost" onclick="previewParticipant()">참여자 화면</button>
+      <button class="btn-sm btn-primary-theme" onclick="copyJoinLink()">링크 복사</button>
     </div>
   </nav>
 
@@ -1320,41 +1324,33 @@ body.ui-dark #screen-participant { background: var(--off); }
         <div class="panel-section-title">활동 관리</div>
         <div class="activity-nav" id="actNav">
           <button class="act-btn active" onclick="switchActivity('poll',this)">
-            <div class="act-btn-icon">📊</div>
             <span>실시간 투표</span>
             <span class="act-count" id="cnt-poll">0</span>
           </button>
           <button class="act-btn" onclick="switchActivity('wordcloud',this)">
-            <div class="act-btn-icon">☁️</div>
             <span>워드클라우드</span>
             <span class="act-count" id="cnt-wc">0</span>
           </button>
           <button class="act-btn" onclick="openQAFloat()">
-            <div class="act-btn-icon">💬</div>
             <span>Q&A</span>
           </button>
           <button class="act-btn" onclick="switchActivity('quiz',this)">
-            <div class="act-btn-icon">🎯</div>
             <span>퀴즈</span>
             <span class="act-count" id="cnt-quiz">0</span>
           </button>
           <button class="act-btn" onclick="switchActivity('rating',this)">
-            <div class="act-btn-icon">⭐</div>
             <span>만족도 체크</span>
             <span class="act-count" id="cnt-rating">0</span>
           </button>
           <button class="act-btn" onclick="switchActivity('slider',this)">
-            <div class="act-btn-icon">🎚️</div>
             <span>슬라이더 투표</span>
             <span class="act-count" id="cnt-slider">0</span>
           </button>
           <button class="act-btn" onclick="switchActivity('postit',this)">
-            <div class="act-btn-icon">📝</div>
             <span>포스트잇</span>
             <span class="act-count" id="cnt-postit">0</span>
           </button>
           <button class="act-btn" onclick="switchActivity('bgm',this)">
-            <div class="act-btn-icon">🎵</div>
             <span>BGM</span>
           </button>
         </div>
@@ -1376,7 +1372,7 @@ body.ui-dark #screen-participant { background: var(--off); }
         <!-- Edit -->
         <div class="card" id="poll-edit-card">
           <div class="card-header">
-            <div class="card-header-icon">📊</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">실시간 투표 설정</div>
           </div>
           <div class="card-body">
@@ -1395,8 +1391,8 @@ body.ui-dark #screen-participant { background: var(--off); }
               <button class="btn-add-opt" onclick="addOpt()">+ 선택지 추가</button>
             </div>
             <div class="action-row">
-              <button class="btn-launch" onclick="launchPoll()">🚀 투표 시작</button>
-              <button class="btn-outline" onclick="simulateVotes()">🎲 테스트 데이터</button>
+              <button class="btn-launch" onclick="launchPoll()">투표 시작</button>
+              <button class="btn-outline" onclick="simulateVotes()">테스트 데이터</button>
             </div>
           </div>
         </div>
@@ -1404,7 +1400,7 @@ body.ui-dark #screen-participant { background: var(--off); }
         <!-- Results -->
         <div class="card" id="poll-result-card" style="display:none">
           <div class="card-header">
-            <div class="card-header-icon">📊</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">투표 결과</div>
             <div class="live-badge"><div class="live-dot-red"></div> 진행중</div>
           </div>
@@ -1415,10 +1411,10 @@ body.ui-dark #screen-participant { background: var(--off); }
             </div>
             <div id="pr-bars"></div>
             <div class="action-row">
-              <button class="btn-outline" onclick="resetPoll()">🔄 초기화</button>
-              <button class="btn-outline" onclick="editPoll()">✏️ 수정</button>
+              <button class="btn-outline" onclick="resetPoll()">초기화</button>
+              <button class="btn-outline" onclick="editPoll()">수정</button>
               <button class="btn-launch" onclick="simulateVotes()">+ 테스트 투표</button>
-              <button class="btn-launch" onclick="shareActivityResult('poll')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">📺 결과 공유</button>
+              <button class="btn-launch" onclick="shareActivityResult('poll')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">결과 공유</button>
             </div>
           </div>
         </div>
@@ -1428,7 +1424,7 @@ body.ui-dark #screen-participant { background: var(--off); }
       <div class="activity-panel" id="ap-wordcloud">
         <div class="card">
           <div class="card-header">
-            <div class="card-header-icon">☁️</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">워드클라우드</div>
           </div>
           <div class="card-body">
@@ -1444,9 +1440,9 @@ body.ui-dark #screen-participant { background: var(--off); }
               <button class="btn-launch" onclick="addWcWord()">추가</button>
             </div>
             <div style="margin-top:10px;display:flex;gap:8px">
-              <button class="btn-outline" onclick="loadDemoWords()">🎲 데모 단어 로드</button>
-              <button class="btn-outline" onclick="clearWords()">🗑 초기화</button>
-              <button class="btn-launch" onclick="shareActivityResult('wordcloud')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">📺 결과 공유</button>
+              <button class="btn-outline" onclick="loadDemoWords()">데모 단어 로드</button>
+              <button class="btn-outline" onclick="clearWords()">초기화</button>
+              <button class="btn-launch" onclick="shareActivityResult('wordcloud')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">결과 공유</button>
             </div>
           </div>
         </div>
@@ -1457,13 +1453,13 @@ body.ui-dark #screen-participant { background: var(--off); }
       <div class="activity-panel" id="ap-quiz">
         <div class="card" id="quiz-edit-card">
           <div class="card-header">
-            <div class="card-header-icon">🎯</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">퀴즈 설정</div>
           </div>
           <div class="card-body">
             <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
               <div style="flex:1;min-width:160px;">
-                <label class="form-label">⏱ 문제당 제한 시간 (초)</label>
+                <label class="form-label">문제당 제한 시간 (초)</label>
                 <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
                   <input type="number" id="quizTimerInput" min="0" max="300" value="20"
                     class="form-input" style="width:90px;text-align:center;font-size:18px;font-weight:800;"
@@ -1473,15 +1469,15 @@ body.ui-dark #screen-participant { background: var(--off); }
                 </div>
               </div>
               <div style="flex:1;min-width:160px;">
-                <label class="form-label">📋 퀴즈 유형</label>
+                <label class="form-label">퀴즈 유형</label>
                 <select id="quizTypeSelect" class="form-input" style="margin-top:6px;" onchange="setQuizType(this.value)">
-                  <option value="multiple">📝 객관식 (4지선다)</option>
-                  <option value="ox">⭕ OX 퀴즈</option>
-                  <option value="truefalse">✅ True / False</option>
-                  <option value="short">🔤 단답형 (텍스트)</option>
+                  <option value="multiple">객관식 (4지선다)</option>
+                  <option value="ox">OX 퀴즈</option>
+                  <option value="truefalse">True / False</option>
+                  <option value="short">단답형 (텍스트)</option>
                   <option disabled style="color:var(--muted);font-size:11px;">── 의견 수집 (정답 없음) ──</option>
-                  <option value="opinion">💬 의견수집 — 선택형</option>
-                  <option value="opinion_short">📝 의견수집 — 자유입력</option>
+                  <option value="opinion">의견수집 — 선택형</option>
+                  <option value="opinion_short">의견수집 — 자유입력</option>
                 </select>
               </div>
             </div>
@@ -1489,13 +1485,13 @@ body.ui-dark #screen-participant { background: var(--off); }
             <button class="btn-add-opt" onclick="addQuizQuestion()" style="margin-top:8px;">+ 문제 추가</button>
             <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-launch" onclick="launchQuizToParticipants()">▶ 퀴즈 시작 (참여자 전송)</button>
-              <button class="btn-outline" onclick="loadDefaultQuiz()">🔄 기본 문제 불러오기</button>
+              <button class="btn-outline" onclick="loadDefaultQuiz()">기본 문제 불러오기</button>
             </div>
           </div>
         </div>
         <div class="card" id="quiz-live-card" style="display:none">
           <div class="card-header">
-            <div class="card-header-icon">🎯</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">퀴즈 진행 중</div>
             <div class="live-badge"><div class="live-dot-red"></div> LIVE</div>
           </div>
@@ -1503,12 +1499,12 @@ body.ui-dark #screen-participant { background: var(--off); }
         </div>
         <div class="card" id="quiz-result-card" style="display:none">
           <div class="card-header">
-            <div class="card-header-icon">🏆</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">퀴즈 결과</div>
           </div>
           <div class="card-body" id="quizResultBody"></div>
           <div style="padding:0 18px 14px;">
-            <button class="btn-launch" onclick="shareActivityResult('quiz')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">📺 결과 공유</button>
+            <button class="btn-launch" onclick="shareActivityResult('quiz')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">결과 공유</button>
           </div>
         </div>
       </div>
@@ -1517,7 +1513,7 @@ body.ui-dark #screen-participant { background: var(--off); }
       <div class="activity-panel" id="ap-postit">
         <div class="card">
           <div class="card-header">
-            <div class="card-header-icon">📝</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">포스트잇</div>
           </div>
           <div class="card-body">
@@ -1526,9 +1522,9 @@ body.ui-dark #screen-participant { background: var(--off); }
               <input type="text" class="form-input" id="postitQ" value="이번 세션에서 느낀 점이나 아이디어를 자유롭게 적어주세요!">
             </div>
             <div class="action-row">
-              <button class="btn-launch" onclick="broadcastPostitQ()">📢 질문 전송</button>
-              <button class="btn-outline" onclick="clearPostits()">🗑 전체 삭제</button>
-              <button class="btn-launch" onclick="shareActivityResult('postit')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">📺 결과 공유</button>
+              <button class="btn-launch" onclick="broadcastPostitQ()">질문 전송</button>
+              <button class="btn-outline" onclick="clearPostits()">전체 삭제</button>
+              <button class="btn-launch" onclick="shareActivityResult('postit')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">결과 공유</button>
             </div>
             <div id="postitBoard" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;min-height:80px;"></div>
           </div>
@@ -1539,7 +1535,7 @@ body.ui-dark #screen-participant { background: var(--off); }
       <div class="activity-panel" id="ap-bgm">
         <div class="card">
           <div class="card-header">
-            <div class="card-header-icon">🎵</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">배경음악 (YouTube)</div>
           </div>
           <div class="card-body">
@@ -1559,10 +1555,10 @@ body.ui-dark #screen-participant { background: var(--off); }
             <!-- 컨트롤 -->
             <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center;">
               <button class="btn-outline" onclick="ytBGMPlay()">▶ 재생</button>
-              <button class="btn-outline" onclick="ytBGMPause()">⏸ 일시정지</button>
-              <button class="btn-outline" onclick="ytBGMStop()">⏹ 정지</button>
+              <button class="btn-outline" onclick="ytBGMPause()">일시정지</button>
+              <button class="btn-outline" onclick="ytBGMStop()">정지</button>
               <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--text);margin-left:4px;">
-                🔊 <input type="range" id="bgmVolume" min="0" max="100" step="5" value="50"
+                <input type="range" id="bgmVolume" min="0" max="100" step="5" value="50"
                   oninput="ytBGMVolume(this.value)"
                   style="width:90px;accent-color:var(--theme-a);">
               </label>
@@ -1580,7 +1576,7 @@ body.ui-dark #screen-participant { background: var(--off); }
             <!-- 즐겨찾기 -->
             <div style="margin-top:20px;">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <div style="font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px;">🔖 저장된 트랙</div>
+                <div style="font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px;">저장된 트랙</div>
                 <button onclick="saveBGMTrack()" class="btn-outline" style="font-size:11px;padding:5px 10px;">+ 현재 트랙 저장</button>
               </div>
               <div id="bgmSavedList" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -1595,7 +1591,7 @@ body.ui-dark #screen-participant { background: var(--off); }
       <div class="activity-panel" id="ap-rating">
         <div class="card">
           <div class="card-header">
-            <div class="card-header-icon">💛</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">만족도 체크</div>
           </div>
           <div class="card-body">
@@ -1605,7 +1601,7 @@ body.ui-dark #screen-participant { background: var(--off); }
               <div id="ratingEditList"></div>
               <button class="btn-add-opt" onclick="addRatingItem()" style="margin-top:8px;">+ 문항 추가</button>
               <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">
-                💡 문항을 "전송"하면 참여자 화면에 바로 떠요. (퀴즈처럼 여러 번 진행 가능)
+                문항을 "전송"하면 참여자 화면에 바로 떠요. (퀴즈처럼 여러 번 진행 가능)
               </div>
             </div>
 
@@ -1629,11 +1625,11 @@ body.ui-dark #screen-participant { background: var(--off); }
                 </div>
 
                 <div class="action-row" style="margin-top:10px;">
-                  <button class="btn-outline" onclick="resetActiveRating()">🔄 현재 문항 초기화</button>
-                  <button class="btn-outline" onclick="resetAllRatings()">🧹 전체 문항 초기화</button>
-                  <button class="btn-launch" onclick="addRandomRatings()">🎲 테스트 응답</button>
-                  <button class="btn-launch" onclick="showRatingSummary()" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">📊 종합 브리프</button>
-                  <button class="btn-launch" onclick="shareActivityResult('rating')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">📺 결과 공유</button>
+                  <button class="btn-outline" onclick="resetActiveRating()">현재 문항 초기화</button>
+                  <button class="btn-outline" onclick="resetAllRatings()">전체 문항 초기화</button>
+                  <button class="btn-launch" onclick="addRandomRatings()">테스트 응답</button>
+                  <button class="btn-launch" onclick="showRatingSummary()" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">종합 브리프</button>
+                  <button class="btn-launch" onclick="shareActivityResult('rating')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">결과 공유</button>
                 </div>
               </div>
             </div>
@@ -1646,7 +1642,7 @@ body.ui-dark #screen-participant { background: var(--off); }
       <div class="activity-panel" id="ap-slider">
         <div class="card">
           <div class="card-header">
-            <div class="card-header-icon">🎚️</div>
+            <div class="card-header-icon"></div>
             <div class="card-title">슬라이더 투표</div>
           </div>
           <div class="card-body">
@@ -1655,7 +1651,7 @@ body.ui-dark #screen-participant { background: var(--off); }
               <div id="sliderEditList"></div>
               <button class="btn-add-opt" onclick="addSliderItem()" style="margin-top:8px;">+ 문항 추가</button>
               <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">
-                💡 문항을 "전송"하면 참여자 화면에 바로 떠요. 각 문항마다 독립적으로 응답받을 수 있어요.
+                문항을 "전송"하면 참여자 화면에 바로 떠요. 각 문항마다 독립적으로 응답받을 수 있어요.
               </div>
             </div>
             <div class="card" style="border-radius:16px;border:1px dashed var(--border2);background:var(--off);">
@@ -1663,11 +1659,11 @@ body.ui-dark #screen-participant { background: var(--off); }
                 <div style="font-size:11px;font-weight:900;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">현재 활성 문항 결과</div>
                 <div id="sliderActivePreview" style="color:var(--muted);font-size:13px;padding:8px 0;">문항을 전송하면 결과가 여기에 표시됩니다.</div>
                 <div class="action-row" style="margin-top:10px;">
-                  <button class="btn-outline" onclick="resetActiveSlider()">🔄 현재 초기화</button>
-                  <button class="btn-outline" onclick="resetAllSliders()">🧹 전체 초기화</button>
-                  <button class="btn-launch" onclick="addRandomSliders()">🎲 테스트 데이터</button>
-                  <button class="btn-launch" onclick="showSliderSummary()" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">📊 종합 브리프</button>
-                  <button class="btn-launch" onclick="shareActivityResult('slider')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">📺 결과 공유</button>
+                  <button class="btn-outline" onclick="resetActiveSlider()">현재 초기화</button>
+                  <button class="btn-outline" onclick="resetAllSliders()">전체 초기화</button>
+                  <button class="btn-launch" onclick="addRandomSliders()">테스트 데이터</button>
+                  <button class="btn-launch" onclick="showSliderSummary()" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">종합 브리프</button>
+                  <button class="btn-launch" onclick="shareActivityResult('slider')" style="background:linear-gradient(135deg,#6d28d9,#4f46e5);">결과 공유</button>
                 </div>
               </div>
             </div>
@@ -1729,19 +1725,19 @@ body.ui-dark #screen-participant { background: var(--off); }
           <div style="background:var(--off);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;">
             <canvas id="qrCanvas" width="150" height="150" style="border-radius:6px;cursor:pointer;" onclick="openQRModal()" title="클릭하면 크게 볼 수 있어요"></canvas>
             <div style="font-size:11px;color:var(--muted);text-align:center;line-height:1.4;">카메라로 스캔하면 바로 입장</div>
-            <button onclick="openQRModal()" style="width:100%;padding:7px 0;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-card);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">🔍 QR 크게 보기</button>
+            <button onclick="openQRModal()" style="width:100%;padding:7px 0;border-radius:8px;border:1.5px solid var(--border);background:var(--surface-card);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">QR 크게 보기</button>
           </div>
           <!-- 링크 복사 -->
           <div style="background:var(--off);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
             <div id="joinLinkDisplay" style="background:var(--surface-card);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:11px;font-weight:600;color:var(--theme-a);word-break:break-all;line-height:1.5;">세션 시작 후 링크가 표시됩니다</div>
-            <button onclick="copyJoinLink()" id="copyLinkBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:var(--theme-g);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);">🔗 링크 복사</button>
+            <button onclick="copyJoinLink()" id="copyLinkBtn" style="width:100%;padding:9px;border-radius:8px;border:none;background:var(--theme-g);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);">링크 복사</button>
             
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
-              <button onclick="saveCurrentAs('archives')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">💾 세션 저장</button>
-              <button onclick="openSavedOverlay('archives')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--off);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">📚 세션 불러오기</button>
-              <button onclick="saveCurrentAs('templatesSaved')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">📦 템플릿 저장</button>
-              <button onclick="openSavedOverlay('templatesSaved')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--off);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">🧩 템플릿 불러오기</button>
+              <button onclick="saveCurrentAs('archives')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">세션 저장</button>
+              <button onclick="openSavedOverlay('archives')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--off);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">세션 불러오기</button>
+              <button onclick="saveCurrentAs('templatesSaved')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">템플릿 저장</button>
+              <button onclick="openSavedOverlay('templatesSaved')" style="padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--off);font-size:12px;font-weight:900;cursor:pointer;font-family:var(--font);">템플릿 불러오기</button>
             </div>
 <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:var(--surface-card);border:1px solid var(--border);border-radius:8px;">
               <span style="font-size:11px;color:var(--muted);">참여 코드</span>
@@ -1760,21 +1756,21 @@ body.ui-dark #screen-participant { background: var(--off); }
 
   <!-- ── 모바일 하단 탭바 ── -->
   <nav id="mobileHostBar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surface-nav);border-top:1px solid var(--border);padding:4px 0 env(safe-area-inset-bottom,0);overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;box-shadow:0 -4px 20px rgba(0,0,0,0.08);">
-    <button class="mob-tab-btn" id="mobt-poll"       onclick="switchActivity('poll',this);setMobActive('poll')">       <span>📊</span>투표</button>
-    <button class="mob-tab-btn" id="mobt-wordcloud"  onclick="switchActivity('wordcloud',this);setMobActive('wordcloud')"><span>☁️</span>워드</button>
-    <button class="mob-tab-btn" id="mobt-qa"         onclick="openQAFloat()">                                          <span>💬</span>Q&A</button>
-    <button class="mob-tab-btn" id="mobt-quiz"       onclick="switchActivity('quiz',this);setMobActive('quiz')">       <span>🎯</span>퀴즈</button>
-    <button class="mob-tab-btn" id="mobt-rating"     onclick="switchActivity('rating',this);setMobActive('rating')">   <span>⭐</span>만족도</button>
-    <button class="mob-tab-btn" id="mobt-slider"     onclick="switchActivity('slider',this);setMobActive('slider')">   <span>🎚️</span>슬라이더</button>
-    <button class="mob-tab-btn" id="mobt-postit"     onclick="switchActivity('postit',this);setMobActive('postit')">   <span>📝</span>포스트잇</button>
-    <button class="mob-tab-btn" id="mobt-bgm"        onclick="switchActivity('bgm',this);setMobActive('bgm')">         <span>🎵</span>BGM</button>
-    <button class="mob-tab-btn" id="mobt-qr"         onclick="openQRModal()">                                           <span>📱</span>QR</button>
+    <button class="mob-tab-btn" id="mobt-poll"       onclick="switchActivity('poll',this);setMobActive('poll')">투표</button>
+    <button class="mob-tab-btn" id="mobt-wordcloud"  onclick="switchActivity('wordcloud',this);setMobActive('wordcloud')">워드</button>
+    <button class="mob-tab-btn" id="mobt-qa"         onclick="openQAFloat()">Q&A</button>
+    <button class="mob-tab-btn" id="mobt-quiz"       onclick="switchActivity('quiz',this);setMobActive('quiz')">퀴즈</button>
+    <button class="mob-tab-btn" id="mobt-rating"     onclick="switchActivity('rating',this);setMobActive('rating')">만족도</button>
+    <button class="mob-tab-btn" id="mobt-slider"     onclick="switchActivity('slider',this);setMobActive('slider')">슬라이더</button>
+    <button class="mob-tab-btn" id="mobt-postit"     onclick="switchActivity('postit',this);setMobActive('postit')">포스트잇</button>
+    <button class="mob-tab-btn" id="mobt-bgm"        onclick="switchActivity('bgm',this);setMobActive('bgm')">BGM</button>
+    <button class="mob-tab-btn" id="mobt-qr"         onclick="openQRModal()">QR</button>
   </nav>
 
   <!-- ── Q&A 상시 노출 플로팅 패널 (다른 활동 진행 중에도 항상 확인 가능) ── -->
   <div id="qaFloatPanel" class="qa-float-panel">
     <div class="qa-float-header" onclick="toggleQAFloat()">
-      <span class="card-header-icon">💬</span>
+      <span class="card-header-icon"></span>
       <span class="qa-float-title">Q&A</span>
       <span class="act-count" id="cnt-qa">0</span>
       <span class="qa-float-toggle" id="qaFloatToggleIcon">▾</span>
@@ -1784,7 +1780,7 @@ body.ui-dark #screen-participant { background: var(--off); }
         참여자는 언제든 질문을 보낼 수 있어요. 필요한 질문만 선택해서 화면에 띄워보세요.
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="btn-primary" id="qaShowBtn" onclick="showSelectedQA()" disabled>👀 선택 질문 보여주기</button>
+        <button class="btn-primary" id="qaShowBtn" onclick="showSelectedQA()" disabled>선택 질문 보여주기</button>
         <button class="btn-outline" onclick="clearQASelection()">선택 해제</button>
         <span id="qaSelectedCount" style="font-size:12px;color:var(--muted);font-weight:900;">선택 0개</span>
       </div>
@@ -1822,7 +1818,7 @@ body.ui-dark #screen-participant { background: var(--off); }
     <!-- URL -->
     <div id="qrModalUrl" style="font-size:11px;color:var(--muted);word-break:break-all;margin-bottom:14px;padding:8px 10px;background:var(--off);border-radius:8px;"></div>
 
-    <button id="qrModalCopyBtn" onclick="copyJoinLink();this.textContent='✅ 복사됨!';setTimeout(()=>this.textContent='🔗 링크 복사',1800)" style="width:100%;padding:14px;border:none;border-radius:14px;background:var(--theme-g);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);">🔗 링크 복사</button>
+    <button id="qrModalCopyBtn" onclick="copyJoinLink();this.textContent='복사됨!';setTimeout(()=>this.textContent='링크 복사',1800)" style="width:100%;padding:14px;border:none;border-radius:14px;background:var(--theme-g);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);">링크 복사</button>
   </div>
 </div>
 
@@ -1834,7 +1830,7 @@ body.ui-dark #screen-participant { background: var(--off); }
   <!-- ── 닉네임 입력 오버레이 ── -->
   <div id="nicknameOverlay" style="position:fixed;inset:0;background:var(--off);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;">
     <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:24px;padding:40px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.1);">
-      <div style="font-size:42px;margin-bottom:14px;">👋</div>
+      
       <div style="font-size:22px;font-weight:800;margin-bottom:8px;color:var(--text);">반가워요!</div>
       <div style="font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.7;">세션에 참여하기 전에<br>닉네임을 입력해 주세요</div>
       <input type="text" id="nicknameInput" class="form-input"
@@ -1862,7 +1858,7 @@ body.ui-dark #screen-participant { background: var(--off); }
     <div id="pSessionTitleBannerText" style="font-size:22px;font-weight:900;color:var(--theme-h);letter-spacing:-0.5px;"></div>
   </div>
   <div class="participant-body">
-    <div class="p-context-label" id="pContextLabel">🎓 강의/교육</div>
+    <div class="p-context-label" id="pContextLabel">강의/교육</div>
     <div class="p-card">
       <div class="p-title" id="pTitle">진행 중인 활동</div>
       <div id="pContent"></div>
@@ -1881,11 +1877,11 @@ body.ui-dark #screen-participant { background: var(--off); }
         <span style="font-size:11px;font-weight:900;color:#666;margin-right:2px;">보내기 방식</span>
         <button id="qaToggleNick" onclick="setQAMode('nick')"
           style="padding:5px 13px;border-radius:100px;font-size:12px;font-weight:800;border:1.5px solid var(--theme-a);background:var(--theme-a);color:#fff;cursor:pointer;transition:all 0.15s;">
-          👤 닉네임
+          닉네임
         </button>
         <button id="qaToggleAnon" onclick="setQAMode('anon')"
           style="padding:5px 13px;border-radius:100px;font-size:12px;font-weight:800;border:1.5px solid #ccc;background:#f5f5f5;color:#888;cursor:pointer;transition:all 0.15s;">
-          🕵️ 익명
+          익명
         </button>
         <input type="hidden" id="qaAnonToggle" value="nick">
       </div>
@@ -1911,35 +1907,35 @@ let fbListeners = [];
 const db = { ref: dbRefShim };
 
 const ctxConfig = {
-  edu: { label: '🎓 강의/교육' },
-  biz: { label: '💼 회사 발표' },
-  evt: { label: '🎉 이벤트' },
+  edu: { label: '강의/교육' },
+  biz: { label: '회사 발표' },
+  evt: { label: '이벤트' },
 };
 
 const templates = {
   edu: [
-    { icon:'🧠', name:'이해도 체크', desc:'선다형 이해 확인', type:'poll', q:'이 개념을 얼마나 이해했나요?', opts:['완전히 이해','대부분 이해','조금 헷갈려','전혀 모르겠어'] },
-    { icon:'💡', name:'핵심 학습', desc:'오늘의 핵심 키워드', type:'wordcloud', q:'오늘 배운 핵심 단어는?' },
-    { icon:'❓', name:'수업 Q&A', desc:'학생 익명 질문', type:'qa', q:'질문을 익명으로 올려주세요' },
-    { icon:'📝', name:'퀴즈 테스트', desc:'개념 확인 퀴즈', type:'quiz' },
-    { icon:'⭐', name:'수업 만족도', desc:'강의 평가', type:'rating', q:'오늘 강의의 만족도는?' },
-    { icon:'📈', name:'이해도 슬라이더', desc:'이해 정도 측정', type:'slider', q:'이 주제를 얼마나 이해했나요?' },
+    { icon:'', name:'이해도 체크', desc:'선다형 이해 확인', type:'poll', q:'이 개념을 얼마나 이해했나요?', opts:['완전히 이해','대부분 이해','조금 헷갈려','전혀 모르겠어'] },
+    { icon:'', name:'핵심 학습', desc:'오늘의 핵심 키워드', type:'wordcloud', q:'오늘 배운 핵심 단어는?' },
+    { icon:'', name:'수업 Q&A', desc:'학생 익명 질문', type:'qa', q:'질문을 익명으로 올려주세요' },
+    { icon:'', name:'퀴즈 테스트', desc:'개념 확인 퀴즈', type:'quiz' },
+    { icon:'', name:'수업 만족도', desc:'강의 평가', type:'rating', q:'오늘 강의의 만족도는?' },
+    { icon:'', name:'이해도 슬라이더', desc:'이해 정도 측정', type:'slider', q:'이 주제를 얼마나 이해했나요?' },
   ],
   biz: [
-    { icon:'🗳️', name:'의사결정 투표', desc:'빠른 의견 수렴', type:'poll', q:'어떤 방향으로 진행할까요?', opts:['방안 A — 빠른 출시','방안 B — 품질 우선','방안 C — 추가 검토'] },
-    { icon:'💡', name:'브레인스톰', desc:'팀 아이디어 수집', type:'wordcloud', q:'이번 프로젝트의 핵심 가치는?' },
-    { icon:'❓', name:'팀 Q&A', desc:'익명 의견 수렴', type:'qa', q:'이 계획에 대한 의견을 남겨주세요' },
-    { icon:'🎯', name:'전략 퀴즈', desc:'전략 이해도 확인', type:'quiz' },
-    { icon:'⭐', name:'발표 피드백', desc:'발표 평가', type:'rating', q:'이번 발표의 전반적인 완성도는?' },
-    { icon:'📊', name:'우선순위 투표', desc:'중요도 측정', type:'slider', q:'이 기능의 우선순위는 어느 정도인가요?' },
+    { icon:'', name:'의사결정 투표', desc:'빠른 의견 수렴', type:'poll', q:'어떤 방향으로 진행할까요?', opts:['방안 A — 빠른 출시','방안 B — 품질 우선','방안 C — 추가 검토'] },
+    { icon:'', name:'브레인스톰', desc:'팀 아이디어 수집', type:'wordcloud', q:'이번 프로젝트의 핵심 가치는?' },
+    { icon:'', name:'팀 Q&A', desc:'익명 의견 수렴', type:'qa', q:'이 계획에 대한 의견을 남겨주세요' },
+    { icon:'', name:'전략 퀴즈', desc:'전략 이해도 확인', type:'quiz' },
+    { icon:'', name:'발표 피드백', desc:'발표 평가', type:'rating', q:'이번 발표의 전반적인 완성도는?' },
+    { icon:'', name:'우선순위 투표', desc:'중요도 측정', type:'slider', q:'이 기능의 우선순위는 어느 정도인가요?' },
   ],
   evt: [
-    { icon:'🎉', name:'관객 투표', desc:'라이브 투표', type:'poll', q:'오늘 이벤트에 기대하는 것은?', opts:['네트워킹','새로운 정보','엔터테인먼트','영감'] },
-    { icon:'🌟', name:'아이스브레이커', desc:'참여자 소개', type:'wordcloud', q:'오늘 여러분을 한 단어로 표현하면?' },
-    { icon:'❓', name:'청중 Q&A', desc:'청중 질문 수집', type:'qa', q:'연사에게 질문을 올려주세요' },
-    { icon:'🏆', name:'라이브 퀴즈', desc:'관객 퀴즈 게임', type:'quiz' },
-    { icon:'⭐', name:'이벤트 평가', desc:'행사 만족도', type:'rating', q:'이번 이벤트 만족도는?' },
-    { icon:'😊', name:'분위기 체크', desc:'현재 기분 측정', type:'slider', q:'현재 이벤트의 분위기는 어떤가요?' },
+    { icon:'', name:'관객 투표', desc:'라이브 투표', type:'poll', q:'오늘 이벤트에 기대하는 것은?', opts:['네트워킹','새로운 정보','엔터테인먼트','영감'] },
+    { icon:'', name:'아이스브레이커', desc:'참여자 소개', type:'wordcloud', q:'오늘 여러분을 한 단어로 표현하면?' },
+    { icon:'', name:'청중 Q&A', desc:'청중 질문 수집', type:'qa', q:'연사에게 질문을 올려주세요' },
+    { icon:'', name:'라이브 퀴즈', desc:'관객 퀴즈 게임', type:'quiz' },
+    { icon:'', name:'이벤트 평가', desc:'행사 만족도', type:'rating', q:'이번 이벤트 만족도는?' },
+    { icon:'', name:'분위기 체크', desc:'현재 기분 측정', type:'slider', q:'현재 이벤트의 분위기는 어떤가요?' },
   ]
 };
 
@@ -1958,24 +1954,24 @@ let qaFilter = 'all';
 
 const quizzes = {
   edu: [
-    {type:'multiple', q:'오늘 점심 메뉴로 가장 먹고 싶은 건?', opts:['🍜 라면','🍱 도시락','🍔 버거','🥗 샐러드'], correct:0},
-    {type:'ox', q:'오늘 강의 내용이 이해됐다!', opts:['⭕ 그렇다','❌ 아니다'], correct:0},
+    {type:'multiple', q:'오늘 점심 메뉴로 가장 먹고 싶은 건?', opts:['라면','도시락','버거','샐러드'], correct:0},
+    {type:'ox', q:'오늘 강의 내용이 이해됐다!', opts:['그렇다','아니다'], correct:0},
     {type:'multiple', q:'이번 세션에서 가장 유익했던 부분은?', opts:['개념 설명','실습 예제','Q&A 시간','전체 다 좋았어요'], correct:3},
-    {type:'truefalse', q:'복습은 학습 효과를 높이는 데 도움이 된다.', opts:['True ✅','False ❌'], correct:0},
+    {type:'truefalse', q:'복습은 학습 효과를 높이는 데 도움이 된다.', opts:['True ','False '], correct:0},
     {type:'multiple', q:'다음 세션에서 더 다루면 좋겠는 주제는?', opts:['심화 이론','실전 예제','팀 프로젝트','자유 Q&A'], correct:1},
   ],
   biz: [
-    {type:'multiple', q:'다음 팀 회식 장소로 가장 좋은 곳은?', opts:['🍖 고기집','🍣 일식','🍕 양식','🌮 멕시칸'], correct:0},
-    {type:'ox', q:'이번 프로젝트 방향에 동의하시나요?', opts:['⭕ 동의','❌ 반대'], correct:0},
+    {type:'multiple', q:'다음 팀 회식 장소로 가장 좋은 곳은?', opts:['고기집','일식','양식','멕시칸'], correct:0},
+    {type:'ox', q:'이번 프로젝트 방향에 동의하시나요?', opts:['동의','반대'], correct:0},
     {type:'multiple', q:'가장 시급하게 개선이 필요한 업무 영역은?', opts:['커뮤니케이션','프로세스','도구/툴','팀 문화'], correct:0},
-    {type:'truefalse', q:'현재 업무 속도가 적절하다고 생각한다.', opts:['True ✅','False ❌'], correct:0},
+    {type:'truefalse', q:'현재 업무 속도가 적절하다고 생각한다.', opts:['True ','False '], correct:0},
     {type:'multiple', q:'업무 집중도가 가장 높은 시간대는?', opts:['오전 9~11시','오후 1~3시','오후 3~5시','저녁 이후'], correct:0},
   ],
   evt: [
     {type:'multiple', q:'오늘 이벤트에서 기대하는 것은?', opts:['새로운 인맥','유용한 정보','즐거운 경험','뭐든 다 좋아'], correct:3},
-    {type:'ox', q:'이런 이벤트에 또 참여하고 싶다!', opts:['⭕ 물론이죠','❌ 글쎄요'], correct:0},
+    {type:'ox', q:'이런 이벤트에 또 참여하고 싶다!', opts:['물론이죠','글쎄요'], correct:0},
     {type:'multiple', q:'오늘 이 자리에 오게 된 계기는?', opts:['지인 추천','SNS 광고','검색','직접 발견'], correct:0},
-    {type:'truefalse', q:'오늘 새로운 것을 배웠다.', opts:['True ✅','False ❌'], correct:0},
+    {type:'truefalse', q:'오늘 새로운 것을 배웠다.', opts:['True ','False '], correct:0},
     {type:'multiple', q:'가장 인상 깊었던 순간은?', opts:['오프닝','발표 세션','네트워킹','전체 다'], correct:3},
   ]
 };
@@ -2523,7 +2519,7 @@ async function initHostSession(c, initialAct, resume) {
 
     db.ref('.info/connected').on('value', s=>setFbStatus(s.val()?'connected':'offline'));
     setFbStatus('connected');
-    addFeed('🔥 실시간 연결됨', '#22c55e');
+    addFeed('실시간 연결됨', '#22c55e');
   } else {
     setFbStatus('demo');
     setTimeout(()=>{ totalParticipants=Math.floor(Math.random()*20)+5; updateStats(); addFeed(`세션 시작 (데모): ${roomCode}`,'var(--theme-a)'); addFeed(`${totalParticipants}명 입장`,'#22a05a'); },600);
@@ -2577,10 +2573,10 @@ async function joinSessionFirebase(code) {
         db.ref(`sessions/${code}/postitQ`).once('value').then(ps=>{
           const q=ps.val()||'자유롭게 의견을 적어주세요!';
           if(!pTitle||!pContent) return;
-          pTitle.textContent='📝 포스트잇';
+          pTitle.textContent='포스트잇';
           pContent.innerHTML='<div style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text);">'+escapeHtml(q)+'</div>'+
             '<textarea id="pPostitInput" style="width:100%;min-height:100px;padding:12px;border-radius:12px;border:1.5px solid var(--border);font-family:inherit;font-size:14px;resize:vertical;" placeholder="내용을 자유롭게 입력하세요..."></textarea>'+
-            '<button onclick="submitParticipantPostit(\''+code+'\')" style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:none;background:var(--theme-g);color:#fff;font-size:15px;font-weight:700;cursor:pointer;">📌 붙이기</button>';
+            '<button onclick="submitParticipantPostit(\''+code+'\')" style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:none;background:var(--theme-g);color:#fff;font-size:15px;font-weight:700;cursor:pointer;">붙이기</button>';
         });
       } else if(act==='qa'){
         // QnA는 발표자가 "함께 보기" 버튼 눌렀을 때만 참여자에게 표시
@@ -2642,7 +2638,7 @@ async function joinSessionFirebase(code) {
               '<div style="height:10px;background:var(--off2);border-radius:100px;overflow:hidden;">'+
               '<div style="width:'+pct+'%;height:100%;background:var(--theme-g);border-radius:100px;transition:width 0.6s ease;"></div></div>'+
               '<div style="font-size:11px;color:var(--muted);margin-top:2px;">'+v+'표</div></div>';
-          }).join('')+'<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;padding:10px;background:var(--off);border-radius:10px;">✅ 투표 완료 · 총 '+total+'표</div>';
+          }).join('')+'<div style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px;padding:10px;background:var(--off);border-radius:10px;">투표 완료 · 총 '+total+'표</div>';
         } else {
           pTitle.textContent=d.q||'투표';
           pContent.innerHTML=(d.opts||[]).map((o,i)=>
@@ -2685,7 +2681,7 @@ async function joinSessionFirebase(code) {
     db.ref(`sessions/${code}/postitQ`).on('value', s=>{
       const q=s.val();
       const pTitle=document.getElementById('pTitle');
-      if(q&&pTitle&&pTitle.textContent==='📝 포스트잇'){
+      if(q&&pTitle&&pTitle.textContent==='포스트잇'){
         const firstDiv=document.querySelector('#pContent div');
         if(firstDiv) firstDiv.textContent=q;
       }
@@ -2717,7 +2713,7 @@ async function submitParticipantPostit(code) {
   pMyResponses.push({type:'포스트잇',content:text.slice(0,40)+(text.length>40?'…':''),time:new Date().toLocaleTimeString()});
   renderMyResponses();
   input.value='';
-  showSubmitSuccess('포스트잇이 붙었어요! 📌');
+  showSubmitSuccess('포스트잇이 붙었어요! ');
 }
 
 // ── 내 응답 요약 ──
@@ -2725,7 +2721,7 @@ function renderMyResponses() {
   const el=document.getElementById('myResponsesPanel'); if(!el) return;
   if(!pMyResponses.length){ el.style.display='none'; return; }
   el.style.display='block';
-  el.innerHTML='<div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">📋 내 응답 기록</div>'+
+  el.innerHTML='<div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">내 응답 기록</div>'+
     pMyResponses.map(r=>'<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;">'+
       '<span style="background:var(--theme-l);color:var(--theme-a);border-radius:6px;padding:2px 7px;font-weight:700;flex-shrink:0;">'+r.type+'</span>'+
       '<span style="flex:1;color:var(--text);font-weight:600;">'+escapeHtml(r.content)+'</span>'+
@@ -2759,7 +2755,7 @@ function renderParticipantRating(code){
 
       pTitle.textContent=item.title||'만족도 체크';
       const g=iconGlyph(item.icon||'star');
-      if(_doneGet('rt', id)){ pContent.innerHTML='<div style="text-align:center;padding:28px;color:var(--theme-a);font-weight:800;">✅ 이미 응답했어요. 감사합니다!</div>'; return; }
+      if(_doneGet('rt', id)){ pContent.innerHTML='<div style="text-align:center;padding:28px;color:var(--theme-a);font-weight:800;">이미 응답했어요. 감사합니다!</div>'; return; }
 
       pSelectedRating = 0; // 초기화
 
@@ -2801,7 +2797,7 @@ function renderParticipantQuiz(code, questions, qIdx) {
     pTitle.textContent='퀴즈 완료!';
     pContent.innerHTML=
       '<div style="text-align:center;padding:24px 0;">'+
-      '<div style="font-size:56px;margin-bottom:10px;">'+(pct>=80?'🏆':pct>=60?'👍':'💪')+'</div>'+
+      
       '<div style="font-size:24px;font-weight:900;color:var(--theme-a);margin-bottom:6px;">'+pQuizScore+' / '+questions.length+' 정답</div>'+
       '<div style="font-size:15px;color:var(--muted);">정답률 '+pct+'%</div></div>';
     pMyResponses.push({type:'퀴즈',content:pQuizScore+'/'+questions.length+' 정답',time:new Date().toLocaleTimeString()});
@@ -2815,7 +2811,7 @@ function renderParticipantQuiz(code, questions, qIdx) {
   pQuizAnswered=false;
   pCurrentQuizQIdx=qIdx;
   clearTimeout(window._pQuizTimer);
-  pTitle.textContent = isOpinion ? '💬 의견 수집' : 'Q'+(qIdx+1)+' / '+questions.length;
+  pTitle.textContent = isOpinion ? '의견 수집' : 'Q'+(qIdx+1)+' / '+questions.length;
 
   // 타이머 바
   const timerHtml = pQuizTimerSec>0 ?
@@ -2827,9 +2823,9 @@ function renderParticipantQuiz(code, questions, qIdx) {
   const progressHtml =
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'+
     '<div style="font-size:11px;color:var(--muted);font-weight:800;">'+
-      (isOpinion ? '💬 의견 수집' : (qIdx+1)+' / '+questions.length+' 문제')+
+      (isOpinion ? '의견 수집' : (qIdx+1)+' / '+questions.length+' 문제')+
     '</div>'+
-    (isLast ? '<div id="pQuizSubmitBadge" style="display:none;background:var(--theme-a);color:#fff;border-radius:100px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;" onclick="submitParticipantQuizFinal()">✅ 제출하기</div>' : '')+
+    (isLast ? '<div id="pQuizSubmitBadge" style="display:none;background:var(--theme-a);color:#fff;border-radius:100px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;" onclick="submitParticipantQuizFinal()">제출하기</div>' : '')+
     '</div>';
 
   let optsHtml = '';
@@ -2925,12 +2921,12 @@ async function answerParticipantQuiz(chosen, correct, code, qIdx) {
       if (badge) { badge.style.display = 'block'; }
       const submitDiv = document.createElement('div');
       submitDiv.style.cssText = 'margin-top:18px;';
-      submitDiv.innerHTML = '<button onclick="submitParticipantQuizFinal()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--theme-g);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);">✅ 제출하기</button>';
+      submitDiv.innerHTML = '<button onclick="submitParticipantQuizFinal()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--theme-g);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.15);">제출하기</button>';
       content.appendChild(submitDiv);
     } else {
       const waitEl = document.createElement('div');
       waitEl.style.cssText = 'margin-top:14px;padding:10px 14px;background:var(--theme-l);border-radius:12px;text-align:center;font-size:13px;font-weight:800;color:var(--theme-a);';
-      waitEl.textContent = isOpinion ? '💬 의견이 전달됐어요! 발표자가 다음으로 넘어갈 때까지 기다려 주세요.' : '✅ 답변 완료! 발표자가 다음 문제로 넘어갈 때까지 기다려 주세요.';
+      waitEl.textContent = isOpinion ? '의견이 전달됐어요! 발표자가 다음으로 넘어갈 때까지 기다려 주세요.' : '답변 완료! 발표자가 다음 문제로 넘어갈 때까지 기다려 주세요.';
       content.appendChild(waitEl);
     }
   }, 350);
@@ -2965,11 +2961,11 @@ async function answerParticipantQuizShort(modelAnswer, code, qIdx) {
   resultDiv.style.cssText = 'margin-top:10px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;';
   if (isOpinion) {
     resultDiv.style.background = 'var(--theme-l)'; resultDiv.style.color = 'var(--theme-a)';
-    resultDiv.textContent = '💬 의견이 전달됐어요!';
+    resultDiv.textContent = '의견이 전달됐어요!';
   } else if (modelAnswer) {
     resultDiv.style.background = isCorrect ? '#e6f7ee' : '#fdeaea';
     resultDiv.style.color = isCorrect ? '#1a6b3a' : '#b03030';
-    resultDiv.textContent = isCorrect ? '✅ 정답이에요!' : `❌ 모범 답안: ${modelAnswer}`;
+    resultDiv.textContent = isCorrect ? '정답이에요!' : `모범 답안: ${modelAnswer}`;
   }
   content.appendChild(resultDiv);
 
@@ -2979,12 +2975,12 @@ async function answerParticipantQuizShort(modelAnswer, code, qIdx) {
       if (badge) badge.style.display = 'block';
       const submitDiv = document.createElement('div');
       submitDiv.style.cssText = 'margin-top:14px;';
-      submitDiv.innerHTML = '<button onclick="submitParticipantQuizFinal()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--theme-g);color:#fff;font-size:16px;font-weight:900;cursor:pointer;">✅ 제출하기</button>';
+      submitDiv.innerHTML = '<button onclick="submitParticipantQuizFinal()" style="width:100%;padding:16px;border-radius:14px;border:none;background:var(--theme-g);color:#fff;font-size:16px;font-weight:900;cursor:pointer;">제출하기</button>';
       content.appendChild(submitDiv);
     } else {
       const waitEl = document.createElement('div');
       waitEl.style.cssText = 'margin-top:10px;padding:10px 14px;background:var(--theme-l);border-radius:12px;text-align:center;font-size:13px;font-weight:800;color:var(--theme-a);';
-      waitEl.textContent = isOpinion ? '💬 의견이 전달됐어요! 발표자가 다음으로 넘어갈 때까지 기다려 주세요.' : '✅ 답변 완료! 발표자가 다음 문제로 넘어갈 때까지 기다려 주세요.';
+      waitEl.textContent = isOpinion ? '의견이 전달됐어요! 발표자가 다음으로 넘어갈 때까지 기다려 주세요.' : '답변 완료! 발표자가 다음 문제로 넘어갈 때까지 기다려 주세요.';
       content.appendChild(waitEl);
     }
   }, 350);
@@ -2998,10 +2994,10 @@ function submitParticipantQuizFinal() {
   if(pTitle) pTitle.textContent='퀴즈 완료!';
   if(pContent) pContent.innerHTML=
     '<div style="text-align:center;padding:28px 0;">'+
-    '<div style="font-size:56px;margin-bottom:10px;">'+(pct>=80?'🏆':pct>=60?'👍':'💪')+'</div>'+
+    
     '<div style="font-size:24px;font-weight:900;color:var(--theme-a);margin-bottom:6px;">'+pQuizScore+' / '+questions.length+' 정답</div>'+
     '<div style="font-size:15px;color:var(--muted);margin-bottom:10px;">정답률 '+pct+'%</div>'+
-    '<div style="font-size:13px;color:var(--muted);padding:10px 16px;background:var(--theme-l);border-radius:12px;font-weight:800;">제출됐어요! 수고하셨습니다 🎉</div>'+
+    '<div style="font-size:13px;color:var(--muted);padding:10px 16px;background:var(--theme-l);border-radius:12px;font-weight:800;">제출됐어요! 수고하셨습니다 </div>'+
     '</div>';
   pMyResponses.push({type:'퀴즈',content:pQuizScore+'/'+questions.length+' 정답',time:new Date().toLocaleTimeString()});
   renderMyResponses();
@@ -3011,10 +3007,7 @@ function submitParticipantQuizFinal() {
 //   UTILITIES
 // ============================================================
 function genCode() {
-  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let c=''; for(let i=0;i<3;i++) c+=chars[Math.floor(Math.random()*chars.length)];
-  c+='-'; for(let i=0;i<3;i++) c+=chars[Math.floor(Math.random()*chars.length)];
-  return c;
+  return String(Math.floor(100000+Math.random()*900000));
 }
 
 function setTheme(c) {
@@ -3069,6 +3062,7 @@ let sessionTitle = '';
 
 async function startAsHost(c, initialAct, title, resumeCode) {
   ctx=c; setTheme(c); roomCode=resumeCode||genCode();
+  if(!resumeCode && typeof _readSession==='function'){ for(let i=0;i<5;i++){ let ex=null; try{ ex=await _readSession(roomCode); }catch(e){} if(!ex) break; roomCode=genCode(); } }
   sessionTitle = (title||'').toString().trim();
   setTopTitle(sessionTitle);
   const initAct = initialAct || 'poll';
@@ -3102,15 +3096,15 @@ async function startAsHost(c, initialAct, title, resumeCode) {
   }
 }
 
-async function joinSession() {
-  const input=document.getElementById('joinCodeInput');
+async function joinSession(input) {
+  input=input||document.querySelector('.join-code-in');
   const code=input.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
   if(!code) return;
   if(FIREBASE_READY) {
-    const btn=document.querySelector('.btn-join'); btn.textContent='연결 중...';
+    const btn=input.parentElement.querySelector('.btn-join')||document.querySelector('.btn-join'); btn.textContent='연결 중...';
     const ok=await joinSessionFirebase(code); btn.textContent='참여 →';
-    if(ok) { setTheme(ctx); document.getElementById('pContextLabel').textContent=ctxConfig[ctx]?.label||'세션'; showScreen('participant'); }
-    else { input.style.borderColor='#e05050'; input.placeholder='코드를 찾을 수 없어요'; setTimeout(()=>{input.style.borderColor='';input.placeholder='ABC-123';},2000); }
+    if(ok) { closeAdminPinOverlay&&closeAdminPinOverlay(); setTheme(ctx); document.getElementById('pContextLabel').textContent=ctxConfig[ctx]?.label||'세션'; showScreen('participant'); }
+    else { input.style.borderColor='#e05050'; input.placeholder='코드를 찾을 수 없어요'; setTimeout(()=>{input.style.borderColor='';input.placeholder='참여 코드 6자리';},2000); }
   } else {
     alert(`코드 "${code}" — 서버 연결이 설정되지 않았습니다.`);
   }
@@ -3135,7 +3129,7 @@ function loadContextDefaults() {
 
 function loadTemplates() {
   const list=document.getElementById('templateList'); list.innerHTML='';
-  (templates[ctx]||[]).forEach(t=>{ const item=document.createElement('div'); item.className='template-item'; item.innerHTML=`<div class="t-icon">${t.icon}</div><div><div class="t-name">${t.name}</div><div class="t-desc">${t.desc}</div></div>`; item.onclick=()=>applyTemplate(t); list.appendChild(item); });
+  (templates[ctx]||[]).forEach(t=>{ const item=document.createElement('div'); item.className='template-item'; item.innerHTML=`<div><div class="t-name">${t.name}</div><div class="t-desc">${t.desc}</div></div>`; item.onclick=()=>applyTemplate(t); list.appendChild(item); });
 }
 
 function applyTemplate(t) {
@@ -3194,7 +3188,7 @@ async function launchPoll() {
   pollData={q,opts,votes:opts.map(()=>0)}; pollLive=true;
   await fbSet('poll',{live:true,q,opts,votes:opts.reduce((acc,_,i)=>({...acc,[i]:0}),{})});
   if(db&&roomCode) await db.ref(fbPath('activeActivity')).set('poll');
-  addFeed(`🔥 투표 시작! 참여자에게 전송됨: "${q}"`,'var(--theme-a)');
+  addFeed(`투표 시작! 참여자에게 전송됨: "${q}"`,'var(--theme-a)');
   document.getElementById('poll-edit-card').style.display='none';
   document.getElementById('poll-result-card').style.display='';
   document.getElementById('pr-question').textContent=q;
@@ -3353,7 +3347,7 @@ async function showSelectedQA(){
   }));
   if(!items.length){ alert('선택된 질문이 없어요.'); return; }
   await db.ref(`sessions/${roomCode}/qaShow`).set({ items, ts: Date.now() });
-  addFeed(`👀 질문 ${items.length}개를 화면에 표시`, '#6d28d9');
+  addFeed(`질문 ${items.length}개를 화면에 표시`, '#6d28d9');
   clearQASelection();
 }
 
@@ -3363,7 +3357,7 @@ function hideQAShow(){
 }
 
 // ============================================================
-//  📺 활동 결과 공유 (호스트 → 참여자 전체 오버레이)
+//  활동 결과 공유 (호스트 → 참여자 전체 오버레이)
 // ============================================================
 async function shareActivityResult(type) {
   let payload = { type, ts: Date.now() };
@@ -3397,7 +3391,7 @@ async function shareActivityResult(type) {
 
   if (db && roomCode) {
     await db.ref(fbPath('activityShare')).set(payload);
-    addFeed(`📺 ${type} 결과를 참여자에게 공유했어요`, 'var(--theme-a)');
+    addFeed(`${type} 결과를 참여자에게 공유했어요`, 'var(--theme-a)');
   }
   // 호스트도 즉시 표시
   renderActivityShareOverlay(payload, true);
@@ -3420,7 +3414,7 @@ function renderActivityShareOverlay(payload, isHostView) {
   if (payload.type === 'poll' && payload.poll) {
     const { q, opts, votes } = payload.poll;
     const total = (votes || []).reduce((a, b) => a + b, 0) || 1;
-    titleEl.textContent = '📊 투표 결과';
+    titleEl.textContent = '투표 결과';
     html = `<div style="font-size:18px;font-weight:900;margin-bottom:16px;color:var(--text);">${escapeHtml(q)}</div>`;
     (opts || []).forEach((o, i) => {
       const v = (votes || [])[i] || 0;
@@ -3437,7 +3431,7 @@ function renderActivityShareOverlay(payload, isHostView) {
     });
     html += `<div style="margin-top:12px;padding:10px 14px;background:var(--off);border-radius:10px;font-size:12px;color:var(--muted);font-weight:800;">총 ${total}표 집계</div>`;
   } else if (payload.type === 'wordcloud' && payload.wc) {
-    titleEl.textContent = '☁️ 워드클라우드 결과';
+    titleEl.textContent = '워드클라우드 결과';
     const sorted = Object.entries(payload.wc).sort((a, b) => b[1] - a[1]);
     const max = sorted[0]?.[1] || 1;
     html = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:8px 0;">`;
@@ -3450,7 +3444,7 @@ function renderActivityShareOverlay(payload, isHostView) {
     html += `</div>`;
     if (!sorted.length) html = '<div style="text-align:center;color:var(--muted);padding:24px;">아직 단어가 없어요.</div>';
   } else if (payload.type === 'rating' && payload.items) {
-    titleEl.textContent = '⭐ 만족도 결과';
+    titleEl.textContent = '만족도 결과';
     const items = payload.items;
     const allVotes = items.flatMap(it => Array.isArray(it.votes) ? it.votes : []);
     const overallAvg = allVotes.length ? (allVotes.reduce((a,b)=>a+b,0)/allVotes.length).toFixed(1) : '—';
@@ -3498,11 +3492,11 @@ function renderActivityShareOverlay(payload, isHostView) {
       </div>`;
     });
   } else if (payload.type === 'postit') {
-    titleEl.textContent = '📝 포스트잇 결과';
+    titleEl.textContent = '포스트잇 결과';
     const items = payload.postits || [];
     if (!items.length) { html = '<div style="text-align:center;color:var(--muted);padding:24px;">아직 포스트잇이 없어요.</div>'; }
     else {
-      if (payload.q) html = `<div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:16px;padding:10px 14px;background:var(--theme-l);border-radius:10px;">💬 ${escapeHtml(payload.q)}</div>`;
+      if (payload.q) html = `<div style="font-size:14px;font-weight:800;color:var(--text);margin-bottom:16px;padding:10px 14px;background:var(--theme-l);border-radius:10px;">${escapeHtml(payload.q)}</div>`;
       html += `<div style="display:flex;flex-wrap:wrap;gap:12px;">`;
       items.forEach((p, i) => {
         const colors = [
@@ -3520,7 +3514,7 @@ function renderActivityShareOverlay(payload, isHostView) {
       html += `</div><div style="margin-top:14px;padding:10px 14px;background:var(--off);border-radius:10px;font-size:12px;color:var(--muted);font-weight:800;">총 ${items.length}개 포스트잇</div>`;
     }
   } else if (payload.type === 'slider' && payload.items) {
-    titleEl.textContent = '🎚️ 슬라이더 결과';
+    titleEl.textContent = '슬라이더 결과';
     const items = payload.items;
     const allVotes = items.flatMap(it=>it.votes||[]);
     const overallAvg = allVotes.length ? Math.round(allVotes.reduce((a,b)=>a+b,0)/allVotes.length) : null;
@@ -3551,7 +3545,7 @@ function renderActivityShareOverlay(payload, isHostView) {
       </div>`;
     });
   } else if (payload.type === 'quiz') {
-    titleEl.textContent = '🏆 퀴즈 결과';
+    titleEl.textContent = '퀴즈 결과';
     const qs = payload.questions || [];
     const ac = payload.quizAnswerCounts || {};
     html = '';
@@ -3563,7 +3557,7 @@ function renderActivityShareOverlay(payload, isHostView) {
         ${(q.opts||[]).map((o,i)=>{const v=counts[i]||0;const pct=Math.round(v/total*100);const isCorrect=i===q.correct;
           return `<div style="margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;">
-              <span style="color:${isCorrect?'var(--theme-a)':'var(--text)'};">${isCorrect?'✅ ':''}${escapeHtml(o)}</span>
+              <span style="color:${isCorrect?'var(--theme-a)':'var(--text)'};">${isCorrect?'':''}${escapeHtml(o)}</span>
               <span>${pct}%</span>
             </div>
             <div style="height:8px;background:var(--off2);border-radius:100px;overflow:hidden;">
@@ -3581,7 +3575,7 @@ function renderActivityShareOverlay(payload, isHostView) {
       <button onclick="hideActivityShare()" style="padding:10px 24px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-weight:800;cursor:pointer;font-family:var(--font);color:var(--text);">공유 종료</button>
     </div>`;
   } else {
-    html += `<div style="margin-top:14px;padding:10px 14px;background:var(--theme-l);border-radius:10px;font-size:12px;color:var(--theme-a);font-weight:800;text-align:center;">📺 발표자가 결과를 공유 중이에요</div>`;
+    html += `<div style="margin-top:14px;padding:10px 14px;background:var(--theme-l);border-radius:10px;font-size:12px;color:var(--theme-a);font-weight:800;text-align:center;">발표자가 결과를 공유 중이에요</div>`;
   }
 
   box.innerHTML = html;
@@ -3589,7 +3583,7 @@ function renderActivityShareOverlay(payload, isHostView) {
 }
 
 // ============================================================
-//  📊 만족도 종합 브리프 (호스트 전용)
+//  만족도 종합 브리프 (호스트 전용)
 // ============================================================
 function showRatingSummary() {
   const box = document.getElementById('ratingSummaryContent');
@@ -3605,7 +3599,7 @@ function showRatingSummary() {
 
   // 전체 요약 카드
   let html = `<div style="background:var(--theme-l);border-radius:18px;padding:18px 22px;margin-bottom:22px;">
-    <div style="font-size:12px;font-weight:900;color:var(--theme-a);letter-spacing:1px;margin-bottom:10px;">📌 전체 요약</div>
+    <div style="font-size:12px;font-weight:900;color:var(--theme-a);letter-spacing:1px;margin-bottom:10px;">전체 요약</div>
     <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
       <div style="text-align:center;">
         <div style="font-size:48px;font-weight:900;color:var(--theme-a);line-height:1;">${overallAvg}</div>
@@ -3615,7 +3609,7 @@ function showRatingSummary() {
         <div style="display:flex;gap:16px;margin-bottom:8px;">
           <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:var(--text);">${ids.length}</div><div style="font-size:11px;color:var(--muted);">문항 수</div></div>
           <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:var(--text);">${totalRespondents}</div><div style="font-size:11px;color:var(--muted);">총 응답</div></div>
-          <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:${parseFloat(overallAvg)>=4?'#22a05a':parseFloat(overallAvg)>=3?'#f59e0b':'#e05050'};">${parseFloat(overallAvg)>=4?'😊':parseFloat(overallAvg)>=3?'😐':'😕'}</div><div style="font-size:11px;color:var(--muted);">종합 평가</div></div>
+          <div style="text-align:center;"><div style="font-size:22px;font-weight:900;color:${parseFloat(overallAvg)>=4?'#22a05a':parseFloat(overallAvg)>=3?'#f59e0b':'#e05050'};">${parseFloat(overallAvg)>=4?'':parseFloat(overallAvg)>=3?'':''}</div><div style="font-size:11px;color:var(--muted);">종합 평가</div></div>
         </div>
         ${[5,4,3,2,1].map(s=>{const cnt=allVotes.filter(v=>v===s).length;const pct=allVotes.length?Math.round(cnt/allVotes.length*100):0;
           return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
@@ -3630,7 +3624,7 @@ function showRatingSummary() {
   </div>`;
 
   // 문항별 결과
-  html += `<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;margin-bottom:12px;">📋 문항별 결과</div>`;
+  html += `<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;margin-bottom:12px;">문항별 결과</div>`;
   ids.forEach((id, idx) => {
     const it = ratingItemsById[id] || {};
     const votes = Array.isArray(ratingVotesById[id]) ? ratingVotesById[id] : [];
@@ -3667,13 +3661,13 @@ function showRatingSummary() {
 
   // 결론
   const conclusion = allVotes.length === 0 ? '아직 응답 데이터가 없어요.' :
-    parseFloat(overallAvg) >= 4.5 ? `전체적으로 매우 높은 만족도(${overallAvg}점)를 보여요. 훌륭한 세션이었어요! 🎉` :
+    parseFloat(overallAvg) >= 4.5 ? `전체적으로 매우 높은 만족도(${overallAvg}점)를 보여요. 훌륭한 세션이었어요! ` :
     parseFloat(overallAvg) >= 3.5 ? `전반적으로 긍정적인 평가(${overallAvg}점)를 받았어요. 몇 가지 개선 포인트를 참고해보세요.` :
     parseFloat(overallAvg) >= 2.5 ? `평균(${overallAvg}점)으로 평가됐어요. 다음 세션에서 개선할 부분을 검토해보세요.` :
     `기대에 미치지 못한 세션(${overallAvg}점)이었어요. 참여자 피드백을 꼭 확인해보세요.`;
 
   html += `<div style="background:var(--off2);border-radius:14px;padding:14px 16px;margin-top:4px;">
-    <div style="font-size:12px;font-weight:900;color:var(--muted);margin-bottom:6px;">💡 종합 결론</div>
+    <div style="font-size:12px;font-weight:900;color:var(--muted);margin-bottom:6px;">종합 결론</div>
     <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.6;">${conclusion}</div>
   </div>`;
 
@@ -3731,7 +3725,7 @@ function renderQuizEditList() {
   }
   el.innerHTML = hostQuizQuestions.map((q, qi) => {
     const type = q.type || 'multiple';
-    const typeLabel = {multiple:'📝 객관식', ox:'⭕ OX', truefalse:'✅ T/F', short:'🔤 단답형', opinion:'💬 의견수집', opinion_short:'📝 의견(자유)'}[type] || '📝 객관식';
+    const typeLabel = {multiple:'객관식', ox:'OX', truefalse:'T/F', short:'단답형', opinion:'의견수집', opinion_short:'의견(자유)'}[type] || '객관식';
     const isOpinion = type === 'opinion' || type === 'opinion_short';
 
     let optsHtml = '';
@@ -3747,7 +3741,7 @@ function renderQuizEditList() {
       optsHtml = `<div style="margin-top:8px;">
         <label class="form-label" style="margin-bottom:4px;">모범 답안 (채점용)</label>
         <input type="text" class="form-input" value="${(q.answer||'').replace(/"/g,'&quot;')}" placeholder="정답 키워드 입력" style="font-size:13px;" onchange="hostQuizQuestions[${qi}].answer=this.value">
-        <div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 단답형은 참여자가 직접 입력해요. 정확한 자동 채점은 어렵지만 모범 답안을 보여줄 수 있어요.</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">단답형은 참여자가 직접 입력해요. 정확한 자동 채점은 어렵지만 모범 답안을 보여줄 수 있어요.</div>
       </div>`;
     } else if (type === 'opinion') {
       optsHtml = `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
@@ -3757,10 +3751,10 @@ function renderQuizEditList() {
             <input type="text" class="form-input" value="${o.replace(/"/g,'&quot;')}" style="flex:1;font-size:13px;" onchange="hostQuizQuestions[${qi}].opts[${oi}]=this.value">
           </div>`).join('')}
       </div>
-      <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 10px;margin-top:8px;">💬 의견 수집 — 정답이 없어요. 참여자가 선택한 내용이 실시간으로 집계됩니다.</div>`;
+      <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 10px;margin-top:8px;">의견 수집 — 정답이 없어요. 참여자가 선택한 내용이 실시간으로 집계됩니다.</div>`;
     } else if (type === 'opinion_short') {
       optsHtml = `<div style="margin-top:8px;">
-        <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 10px;">📝 자유 의견 수집 — 참여자가 텍스트로 직접 입력해요. 정답이 없습니다.</div>
+        <div style="font-size:11px;color:#92400e;background:#fef3c7;border-radius:8px;padding:6px 10px;">자유 의견 수집 — 참여자가 텍스트로 직접 입력해요. 정답이 없습니다.</div>
       </div>`;
     } else {
       optsHtml = `<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
@@ -3790,9 +3784,9 @@ function addQuizQuestion() {
   const type = document.getElementById('quizTypeSelect')?.value || 'multiple';
   let newQ;
   if (type === 'ox') {
-    newQ = { type:'ox', q:'새 OX 문제를 입력하세요', opts:['⭕ 그렇다','❌ 아니다'], correct:0 };
+    newQ = { type:'ox', q:'새 OX 문제를 입력하세요', opts:['그렇다','아니다'], correct:0 };
   } else if (type === 'truefalse') {
-    newQ = { type:'truefalse', q:'새 True/False 문제를 입력하세요', opts:['True ✅','False ❌'], correct:0 };
+    newQ = { type:'truefalse', q:'새 True/False 문제를 입력하세요', opts:['True ','False '], correct:0 };
   } else if (type === 'short') {
     newQ = { type:'short', q:'새 단답형 문제를 입력하세요', opts:[], correct:-1, answer:'' };
   } else if (type === 'opinion') {
@@ -3877,8 +3871,8 @@ function renderQuizMonitor(qIdx) {
   const opinionMap = (window._quizOpinionCounts||{})[qIdx] || {};
   const isOpinion = (type === 'opinion' || type === 'opinion_short');
   const typeLabels = {
-    multiple:'📝 객관식', ox:'⭕ OX', truefalse:'✅ T/F',
-    short:'🔤 단답형', opinion:'💬 의견수집', opinion_short:'📝 의견(자유입력)'
+    multiple:'객관식', ox:'OX', truefalse:'T/F',
+    short:'단답형', opinion:'의견수집', opinion_short:'의견(자유입력)'
   };
 
   // ── 상단 내비게이션 바 ──
@@ -3892,7 +3886,7 @@ function renderQuizMonitor(qIdx) {
       color:${isActive?'#fff':cnt>0?'var(--theme-a)':'var(--muted)'};
       font-size:11px;font-weight:800;cursor:pointer;padding:0 6px;
       position:relative;" title="Q${i+1} — ${qs[i].q.slice(0,20)}">
-      ${i+1}${isOpQ?'<span style="position:absolute;top:-4px;right:-4px;font-size:8px;">💬</span>':''}
+      ${i+1}${isOpQ?'<span style="position:absolute;top:-4px;right:-4px;font-size:8px;"></span>':''}
     </button>`;
   }).join('');
 
@@ -3920,7 +3914,7 @@ function renderQuizMonitor(qIdx) {
     const shortAnswers = opinionMap['__short__'] || [];
     optsHtml = `<div style="margin-bottom:16px;">`;
     if (!isOpinion) optsHtml += `<div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">모범 답안: <span style="color:var(--theme-a);">${escapeHtml(q.answer||'없음')}</span></div>`;
-    optsHtml += `<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">📝 참여자 응답 (${shortAnswers.length}개)</div>`;
+    optsHtml += `<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">참여자 응답 (${shortAnswers.length}개)</div>`;
     if (shortAnswers.length) {
       optsHtml += `<div style="display:flex;flex-wrap:wrap;gap:6px;">` +
         shortAnswers.map(a=>`<span style="padding:4px 12px;border-radius:100px;background:var(--theme-l);color:var(--theme-a);font-size:12px;font-weight:700;">${escapeHtml(a)}</span>`).join('') +
@@ -3950,8 +3944,8 @@ function renderQuizMonitor(qIdx) {
       ${qIdx > 0 ? `<button class="btn-outline" onclick="hostGoToQuestion(${qIdx-1})">← 이전 문제</button>` : `<button class="btn-outline" style="opacity:0.35;cursor:default;" disabled>← 이전 문제</button>`}
       ${qIdx < qs.length-1
         ? `<button class="btn-launch" onclick="hostGoToQuestion(${qIdx+1})">다음 문제 →</button>`
-        : `<button class="btn-launch" onclick="showQuizResults()">🏆 결과 보기</button>`}
-      <button class="btn-outline" onclick="stopQuiz()">✏️ 종료</button>
+        : `<button class="btn-launch" onclick="showQuizResults()">결과 보기</button>`}
+      <button class="btn-outline" onclick="stopQuiz()">종료</button>
     </div>`;
 
   body.innerHTML =
@@ -3963,7 +3957,7 @@ function renderQuizMonitor(qIdx) {
     // 현재 문제 헤더
     `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
       <span style="font-size:11px;font-weight:800;color:var(--muted);">Q${qIdx+1} / ${qs.length}</span>
-      <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px;background:${isOpinion?'#fef3c7':'var(--theme-l)'};color:${isOpinion?'#92400e':'var(--theme-a)'};">${typeLabels[type]||'📝 객관식'}</span>
+      <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px;background:${isOpinion?'#fef3c7':'var(--theme-l)'};color:${isOpinion?'#92400e':'var(--theme-a)'};">${typeLabels[type]||'객관식'}</span>
     </div>` +
     `<div style="font-size:16px;font-weight:800;color:var(--text);line-height:1.4;margin-bottom:14px;">${escapeHtml(q.q)}</div>` +
     timerHtml +
@@ -4018,7 +4012,7 @@ async function showQuizResults() {
     }
   });
   const ranked = Object.entries(scores).sort((a,b) => b[1].score - a[1].score);
-  const medals = ['🥇','🥈','🥉'];
+  const medals = ['1위','2위','3위'];
 
   // 문제별 요약
   const qSummary = hostQuizQuestions.map((q, i) => {
@@ -4037,10 +4031,10 @@ async function showQuizResults() {
   body.innerHTML =
     // 문제별 요약
     '<div style="margin-bottom:18px;">' +
-    '<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">📊 문제별 정답률</div>' +
+    '<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">문제별 정답률</div>' +
     '<div style="display:flex;flex-direction:column;gap:6px;">' + qSummary + '</div></div>' +
     // 참여자 순위
-    '<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">🏆 최종 순위 · 총 ' + total + '문제 · ' + ranked.length + '명 참여</div>' +
+    '<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">최종 순위 · 총 ' + total + '문제 · ' + ranked.length + '명 참여</div>' +
     (ranked.length === 0 ? '<div style="text-align:center;color:var(--muted);padding:20px;">아직 답변이 없어요</div>' :
     '<div style="display:flex;flex-direction:column;gap:8px;">' +
     ranked.map(([nick,s],i) =>
@@ -4054,7 +4048,7 @@ async function showQuizResults() {
       '<div style="font-size:11px;color:var(--muted);">정답률 ' + Math.round(s.score/total*100) + '%</div></div></div>'
     ).join('') + '</div>') +
     '<div style="margin-top:16px;display:flex;gap:8px;justify-content:center;">' +
-    '<button class="btn-outline" onclick="stopQuiz()">✏️ 다시 편집</button></div>';
+    '<button class="btn-outline" onclick="stopQuiz()">다시 편집</button></div>';
 }
 
 function stopQuiz() {
@@ -4078,12 +4072,12 @@ let activeRatingId = null;
 let currentRating = 0;
 
 const ratingIconSets = {
-  star:  { label:'별(⭐)',    glyph:'★', activeGlyph:'★' },
-  heart: { label:'하트(❤️)', glyph:'♥', activeGlyph:'♥' },
-  smile: { label:'스마일(😊)', glyph:'😊', activeGlyph:'😊' },
+  star:  { label:'별',    glyph:'★', activeGlyph:'★' },
+  heart: { label:'하트', glyph:'♥', activeGlyph:'♥' },
+  smile: { label:'스마일', glyph:'😊', activeGlyph:'😊' },
 };
 
-const ratingLabels = ['', '형편없어요 😞', '아쉬워요 😕', '보통이에요 😐', '좋아요 😊', '매우 좋아요 🌟'];
+const ratingLabels = ['', '형편없어요', '아쉬워요', '보통이에요', '좋아요', '매우 좋아요'];
 
 function totalRatingVotes() {
   return Object.values(ratingVotesById || {}).reduce((sum, arr) => sum + ((arr || []).length), 0);
@@ -4198,9 +4192,9 @@ function renderRatingEditList() {
             </select>
 
             <button class="btn-sm ${isActive ? 'btn-primary-theme' : 'btn-ghost'}" onclick="launchRating('${id}')">
-              ${isActive ? '✅ 전송됨' : '📢 전송'}
+              ${isActive ? '전송됨' : '전송'}
             </button>
-            <button class="btn-sm btn-ghost" onclick="saveRatingItem('${id}')">💾 저장</button>
+            <button class="btn-sm btn-ghost" onclick="saveRatingItem('${id}')">저장</button>
             <button class="btn-sm btn-ghost" onclick="duplicateRatingItem('${id}')">⎘ 복제</button>
             <button class="btn-sm btn-ghost" onclick="removeRatingItem('${id}')" style="border-color:#ffb3b3;color:#b10000;background:#fff;">삭제</button>
           </div>
@@ -4539,9 +4533,9 @@ function renderSliderEditList() {
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
             <input class="form-input" id="slider-title-${id}" value="${title}" placeholder="슬라이더 질문을 입력하세요" style="flex:1;min-width:200px;">
             <button class="btn-sm ${isActive?'btn-primary-theme':'btn-ghost'}" onclick="launchSlider('${id}')">
-              ${isActive ? '✅ 전송됨' : '📢 전송'}
+              ${isActive ? '전송됨' : '전송'}
             </button>
-            <button class="btn-sm btn-ghost" onclick="saveSliderItem('${id}')">💾 저장</button>
+            <button class="btn-sm btn-ghost" onclick="saveSliderItem('${id}')">저장</button>
             <button class="btn-sm btn-ghost" onclick="removeSliderItem('${id}')" style="border-color:#ffb3b3;color:#b10000;">삭제</button>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -4694,10 +4688,10 @@ function showSliderSummary() {
   const overallAvg = allVotes.length ? Math.round(allVotes.reduce((a,b)=>a+b,0)/allVotes.length) : null;
 
   const headerEl = document.getElementById('ratingSummaryOverlay').querySelector('div[style*="font-weight:950"]');
-  if (headerEl) headerEl.textContent = '📊 슬라이더 종합 브리프';
+  if (headerEl) headerEl.textContent = '슬라이더 종합 브리프';
 
   let html = `<div style="background:var(--theme-l);border-radius:18px;padding:18px 22px;margin-bottom:22px;">
-    <div style="font-size:12px;font-weight:900;color:var(--theme-a);letter-spacing:1px;margin-bottom:10px;">📌 전체 요약</div>
+    <div style="font-size:12px;font-weight:900;color:var(--theme-a);letter-spacing:1px;margin-bottom:10px;">전체 요약</div>
     <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
       <div style="text-align:center;">
         <div style="font-size:48px;font-weight:900;color:var(--theme-a);line-height:1;">${overallAvg??'—'}</div>
@@ -4713,7 +4707,7 @@ function showSliderSummary() {
     </div>
   </div>`;
 
-  html += `<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;margin-bottom:12px;">📋 문항별 결과</div>`;
+  html += `<div style="font-size:12px;font-weight:900;color:var(--muted);letter-spacing:1px;margin-bottom:12px;">문항별 결과</div>`;
   ids.forEach((id, idx) => {
     const it = sliderItemsById[id]||{};
     const votes = sliderVotesById[id]||[];
@@ -4742,12 +4736,12 @@ function showSliderSummary() {
   });
 
   const conclusion = allVotes.length===0 ? '아직 응답 데이터가 없어요.' :
-    (overallAvg>=75) ? `전반적으로 높은 점수(${overallAvg}/100)를 기록했어요. 참여자들의 반응이 매우 긍정적이에요! 🎉` :
+    (overallAvg>=75) ? `전반적으로 높은 점수(${overallAvg}/100)를 기록했어요. 참여자들의 반응이 매우 긍정적이에요! ` :
     (overallAvg>=50) ? `평균 이상(${overallAvg}/100)의 결과를 보여요. 전반적으로 양호합니다.` :
     `다소 낮은 점수(${overallAvg}/100)가 기록됐어요. 개선이 필요한 부분을 확인해보세요.`;
 
   html += `<div style="background:var(--off2);border-radius:14px;padding:14px 16px;margin-top:4px;">
-    <div style="font-size:12px;font-weight:900;color:var(--muted);margin-bottom:6px;">💡 종합 결론</div>
+    <div style="font-size:12px;font-weight:900;color:var(--muted);margin-bottom:6px;">종합 결론</div>
     <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.6;">${conclusion}</div>
   </div>`;
 
@@ -4883,7 +4877,7 @@ async function confirmNickname() {
   participantNickname = input ? input.value.trim() : '';
   if (!participantNickname) participantNickname = '익명' + Math.floor(Math.random()*900+100);
   const badge = document.getElementById('pNicknameBadge');
-  if (badge) { badge.textContent = '👤 ' + participantNickname; badge.style.display = 'block'; }
+  if (badge) { badge.textContent = '' + participantNickname; badge.style.display = 'block'; }
   const overlay = document.getElementById('nicknameOverlay');
   if (overlay) overlay.style.display = 'none';
   addFeed(participantNickname + ' 님이 입장했습니다', '#22a05a');
@@ -4905,7 +4899,7 @@ function submitBtn(label, onclick) {
 function showSubmitSuccess(msg) {
   document.getElementById('pContent').innerHTML = `
     <div style="text-align:center;padding:32px 20px;">
-      <div style="font-size:48px;margin-bottom:12px;">✅</div>
+      
       <div style="font-size:18px;font-weight:700;color:var(--theme-a);margin-bottom:6px;">${msg}</div>
       <div style="font-size:13px;color:var(--muted);">응답이 성공적으로 제출됐어요</div>
     </div>`;
@@ -4925,7 +4919,7 @@ let postitData = {};
 function broadcastPostitQ() {
   const q=document.getElementById('postitQ')?.value.trim(); if(!q) return;
   if(db&&roomCode){ db.ref(fbPath('postitQ')).set(q); db.ref(fbPath('activeActivity')).set('postit'); }
-  addFeed('📝 포스트잇 질문 전송됨','var(--theme-a)');
+  addFeed('포스트잇 질문 전송됨','var(--theme-a)');
 }
 async function clearPostits() {
   if(!confirm('모든 포스트잇을 삭제할까요?')) return;
@@ -4979,13 +4973,13 @@ window.onYouTubeIframeAPIReady = function() {
         }
       },
       onStateChange: (e) => {
-        const states = { [-1]:'⏹ 정지', [0]:'⏹ 재생 완료', [1]:'▶ 재생 중', [2]:'⏸ 일시정지', [3]:'⏳ 버퍼링...', [5]:'⏸ 대기 중' };
+        const states = { [-1]:'정지', [0]:'재생 완료', [1]:'▶ 재생 중', [2]:'일시정지', [3]:'버퍼링...', [5]:'대기 중' };
         const s = document.getElementById('bgmStatus');
         if (s) s.textContent = states[e.data] || '';
       },
       onError: () => {
         const s = document.getElementById('bgmStatus');
-        if (s) s.textContent = '❌ 재생 불가 — 저작권 제한 영상이거나 링크를 확인해 주세요';
+        if (s) s.textContent = '재생 불가 — 저작권 제한 영상이거나 링크를 확인해 주세요';
       }
     }
   });
@@ -5013,7 +5007,7 @@ function loadYouTubeBGM() {
   const status = document.getElementById('bgmStatus');
 
   if (!videoId) {
-    if (status) status.textContent = '⚠️ 올바른 유튜브 링크를 입력해 주세요';
+    if (status) status.textContent = '올바른 유튜브 링크를 입력해 주세요';
     return;
   }
 
@@ -5023,7 +5017,7 @@ function loadYouTubeBGM() {
   if (!ytPlayer) {
     loadYouTubeAPI();
     ytPendingVideoId = videoId;
-    if (status) status.textContent = '⏳ 플레이어 로딩 중...';
+    if (status) status.textContent = '플레이어 로딩 중...';
     return;
   }
 
@@ -5032,13 +5026,13 @@ function loadYouTubeBGM() {
     if (status) status.textContent = '▶ 재생 중';
   } else {
     ytPendingVideoId = videoId;
-    if (status) status.textContent = '⏳ 플레이어 준비 중...';
+    if (status) status.textContent = '플레이어 준비 중...';
   }
 }
 
 function ytBGMPlay()  { if (ytPlayer && ytPlayerReady) ytPlayer.playVideo(); }
-function ytBGMPause() { if (ytPlayer && ytPlayerReady) { ytPlayer.pauseVideo(); document.getElementById('bgmStatus').textContent='⏸ 일시정지'; } }
-function ytBGMStop()  { if (ytPlayer && ytPlayerReady) { ytPlayer.stopVideo(); document.getElementById('bgmStatus').textContent='⏹ 정지됨'; } }
+function ytBGMPause() { if (ytPlayer && ytPlayerReady) { ytPlayer.pauseVideo(); document.getElementById('bgmStatus').textContent='일시정지'; } }
+function ytBGMStop()  { if (ytPlayer && ytPlayerReady) { ytPlayer.stopVideo(); document.getElementById('bgmStatus').textContent='정지됨'; } }
 function ytBGMVolume(v) {
   if (ytPlayer && ytPlayerReady) ytPlayer.setVolume(parseInt(v));
   const lbl = document.getElementById('bgmVolLabel');
@@ -5055,7 +5049,7 @@ function saveBGMTracks() {
 function saveBGMTrack() {
   const url = document.getElementById('bgmUrl')?.value.trim();
   if (!url || !extractYouTubeId(url)) {
-    document.getElementById('bgmStatus').textContent = '⚠️ 재생 중인 유튜브 링크가 없어요';
+    document.getElementById('bgmStatus').textContent = '재생 중인 유튜브 링크가 없어요';
     return;
   }
   const name = prompt('트랙 이름을 입력하세요', '트랙 ' + (bgmSavedTracks.length + 1));
@@ -5135,11 +5129,11 @@ function updateParticipantView(act) {
         <span style="font-size:11px;font-weight:900;color:var(--muted);">보내기 방식</span>
         <button id="pQaToggleNick" onclick="setPQAMode('nick')"
           style="padding:5px 14px;border-radius:100px;font-size:12px;font-weight:800;border:1.5px solid var(--theme-a);background:var(--theme-a);color:#fff;cursor:pointer;transition:all 0.15s;">
-          👤 닉네임
+          닉네임
         </button>
         <button id="pQaToggleAnon" onclick="setPQAMode('anon')"
           style="padding:5px 14px;border-radius:100px;font-size:12px;font-weight:800;border:1.5px solid var(--border2);background:var(--off);color:var(--muted);cursor:pointer;transition:all 0.15s;">
-          🕵️ 익명
+          익명
         </button>
         <input type="hidden" id="pQaAnonMode" value="nick">
       </div>
@@ -5167,7 +5161,7 @@ function updateParticipantView(act) {
         }
         db.ref(`sessions/${roomCode}/sliderItems/${aid}`).once('value').then(snap => {
           const it = snap.val() || {};
-          if (_doneGet('sl', aid)) { pTitle.textContent = it.title || '슬라이더 응답'; showSubmitSuccess('이미 응답했어요 🎚️'); return; }
+          if (_doneGet('sl', aid)) { pTitle.textContent = it.title || '슬라이더 응답'; showSubmitSuccess('이미 응답했어요 '); return; }
           pTitle.textContent = it.title || '슬라이더 응답';
           pContent.innerHTML = `
             <div style="margin-bottom:16px;font-size:13px;color:var(--muted);text-align:center;">슬라이더를 움직여 의견을 표현한 뒤 제출해 주세요</div>
@@ -5196,17 +5190,17 @@ function updateParticipantView(act) {
 
 // 별점 선택
 let pSelectedRating = 0;
-const ratingEmoji = ['', '😞', '😕', '😐', '😊', '🌟'];
+const ratingEmoji = ['', '', '', '', '', ''];
 const ratingWord = ['', '형편없어요', '아쉬워요', '보통이에요', '좋아요', '매우 좋아요'];
 
 function pSelectStar(n) {
   pSelectedRating = n;
   updatePStars(n);
-  document.getElementById('pRatingLabel').textContent = ratingEmoji[n] + ' ' + ratingWord[n];
+  document.getElementById('pRatingLabel').textContent = ratingWord[n];
   document.getElementById('pRatingSubmitArea').innerHTML = submitBtn('평가 제출하기', 'submitParticipantRating()');
 }
-function pHoverStar(n) { updatePStars(n); document.getElementById('pRatingLabel').textContent = ratingEmoji[n] + ' ' + ratingWord[n]; }
-function pUnhover() { updatePStars(pSelectedRating); document.getElementById('pRatingLabel').textContent = pSelectedRating ? ratingEmoji[pSelectedRating] + ' ' + ratingWord[pSelectedRating] : '별점을 선택해 주세요'; }
+function pHoverStar(n) { updatePStars(n); document.getElementById('pRatingLabel').textContent = ratingWord[n]; }
+function pUnhover() { updatePStars(pSelectedRating); document.getElementById('pRatingLabel').textContent = pSelectedRating ? ratingWord[pSelectedRating] : '별점을 선택해 주세요'; }
 function updatePStars(n) {
   document.querySelectorAll('#pRatingStars .star').forEach((s, i) => { s.style.color = i < n ? 'var(--theme-a)' : 'var(--border2)'; s.style.opacity = i < n ? 1 : 0.3; });
 }
@@ -5295,7 +5289,7 @@ async function submitParticipantQA(){
     if(inlineInput) inlineInput.value = '';
     const m = document.getElementById('qaModal');
     if(m && m.style.display !== 'none') closeParticipantQAModal();
-    if(window._pAct==='qa' && inlineInput && !modalInput?.value) showSubmitSuccess('질문을 보냈어요! 💬'); else _toastOk('질문을 보냈어요! 💬');
+    if(window._pAct==='qa' && inlineInput && !modalInput?.value) showSubmitSuccess('질문을 보냈어요! '); else _toastOk('질문을 보냈어요! ');
   }catch(err){
     alert('질문 전송 중 오류가 발생했어요. 다시 시도해 주세요.');
     console.warn(err);
@@ -5331,7 +5325,7 @@ async function submitQuickQA(){
 
   await db.ref(`sessions/${roomCode}/qa`).push(payload);
   if(input) input.value='';
-  _toastOk('질문을 보냈어요! 💬');
+  _toastOk('질문을 보냈어요! ');
 }
 function setTopTitle(t){
   const el = document.getElementById('sessionTitleTop');
@@ -5426,7 +5420,7 @@ function copyJoinLink() {
   const url = location.origin + location.pathname + '?join=' + roomCode;
   navigator.clipboard.writeText(url).then(() => {
     const btn = document.getElementById('copyLinkBtn');
-    if (btn) { const orig = btn.textContent; btn.textContent = '✅ 복사됨!'; setTimeout(() => btn.textContent = orig, 1500); }
+    if (btn) { const orig = btn.textContent; btn.textContent = '복사됨!'; setTimeout(() => btn.textContent = orig, 1500); }
     else { alert('링크가 복사됐어요: ' + url); }
   }).catch(() => { alert('링크: ' + url); });
 }
@@ -5462,7 +5456,7 @@ function renderLocalHistory() {
   }
   container.innerHTML = sessions.slice().reverse().slice(0,5).map((s,i) =>
     '<div class="hist-item">' +
-    '<div style="font-size:22px;">' + (s.ctxIcon || '📊') + '</div>' +
+    '<div style="font-size:22px;">' + (s.ctxIcon || '') + '</div>' +
     '<div class="hist-meta">' +
     '<div class="hist-code">' + escapeHtml(s.title || s.code || '세션') + '</div>' +
     '<div class="hist-time">' + escapeHtml(s.code || '') + ' · ' + (s.time || '') + '</div></div>' +
@@ -5476,10 +5470,10 @@ function renderLocalHistory() {
 function saveSessionToLocal(code, c, title) {
   let sessions = [];
   try { sessions = JSON.parse(localStorage.getItem('actively_sessions') || '[]'); } catch(e){}
-  const ctxIcons = { edu:'🎓', biz:'💼', evt:'🎉' };
+  const ctxIcons = { edu:'', biz:'', evt:'' };
   sessions.push({
     code, ctx: c, title: title || code,
-    ctxIcon: ctxIcons[c] || '📊',
+    ctxIcon: ctxIcons[c] || '',
     time: new Date().toLocaleString('ko-KR', {month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
   });
   localStorage.setItem('actively_sessions', JSON.stringify(sessions.slice(-20)));
@@ -5502,7 +5496,7 @@ function openSavedOverlay(type) {
   const ov = document.getElementById('savedOverlay');
   const title = document.getElementById('savedTitle');
   if (!ov) return;
-  if (title) title.textContent = type === 'archives' ? '💾 저장된 세션' : '📦 저장된 템플릿';
+  if (title) title.textContent = type === 'archives' ? '저장된 세션' : '저장된 템플릿';
   ov._type = type;
   ov.style.display = 'flex';
   refreshSavedList(type);
@@ -5603,7 +5597,7 @@ function refreshUnifiedHistory() {
   const typeColor = { live:'var(--edu-a)', archive:'var(--biz-a)', template:'var(--evt-a)' };
   list.innerHTML = filtered.map(s =>
     '<div class="hist-item">' +
-    '<div style="font-size:20px;">' + (s.ctxIcon || '📊') + '</div>' +
+    '<div style="font-size:20px;">' + (s.ctxIcon || '') + '</div>' +
     '<div class="hist-meta">' +
     '<div class="hist-code">' + escapeHtml(s.title || s.code || '항목') + '</div>' +
     '<div class="hist-time"><span style="background:var(--off2);border-radius:6px;padding:2px 7px;font-size:10px;font-weight:800;margin-right:6px;">' + (typeLabel[s._type]||'') + '</span>' + (s.time || '') + '</div>' +
@@ -5673,7 +5667,7 @@ async function verifyAdminPin() {
   if (!val) { if(err) err.textContent = '관리자 비밀번호를 입력해 주세요.'; return; }
 
   if (!(await _checkPin(val))) {
-    if(err) err.textContent = '❌ 관리자 비밀번호가 맞지 않습니다.';
+    if(err) err.textContent = '관리자 비밀번호가 맞지 않습니다.';
     if(input) { input.value = ''; input.focus(); }
     return;
   }
@@ -5732,7 +5726,7 @@ async function saveNewAdminPin() {
       const [c, act, title, code] = args;
       startAsHost(c, act, title, code);
     } else {
-      alert('✅ PIN이 저장됐어요! 다음부터 이 PIN으로 로그인하세요.');
+      alert('PIN이 저장됐어요! 다음부터 이 PIN으로 로그인하세요.');
     }
   } catch(e) {
     if(err) err.textContent = '저장 중 오류가 발생했어요.';
@@ -5757,7 +5751,7 @@ function renderParticipantNames() {
     box.innerHTML = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px 0;">아직 입장한 참여자가 없어요</div>';
     return;
   }
-  box.innerHTML = names.map(n => `<span class="participant-name-chip">👤 ${escapeHtml(n)}</span>`).join('');
+  box.innerHTML = names.map(n => `<span class="participant-name-chip">${escapeHtml(n)}</span>`).join('');
 }
 
 // ── 참여자 슬라이더 제출 ──
@@ -5781,7 +5775,7 @@ async function submitParticipantSlider(itemId) {
   finally { window._pBusy = false; }
   pMyResponses.push({type:'슬라이더',content:v+'점',time:new Date().toLocaleTimeString()});
   renderMyResponses();
-  showSubmitSuccess(`슬라이더 응답 제출 완료! (${v}점) 🎚️`);
+  showSubmitSuccess(`슬라이더 응답 제출 완료! (${v}점) `);
 }
 
 // ── 참여자 만족도 제출 ──
@@ -5813,13 +5807,13 @@ async function submitParticipantRating() {
   const g = iconGlyph(it.icon || 'star');
   document.getElementById('pContent').innerHTML = `
     <div style="text-align:center;padding:28px 20px;">
-      <div style="font-size:48px;margin-bottom:10px;">✅</div>
+      <div style="font-size:48px;margin-bottom:10px;"></div>
       <div style="font-size:18px;font-weight:800;color:var(--theme-a);margin-bottom:8px;">제출 완료!</div>
       <div style="display:flex;justify-content:center;gap:6px;margin-bottom:10px;font-size:32px;">
         ${Array.from({length:5},(_,i)=>`<span style="opacity:${i<pSelectedRating?1:0.2}">${g}</span>`).join('')}
       </div>
-      <div style="font-size:14px;font-weight:800;color:var(--text);">${ratingEmoji[pSelectedRating]} ${ratingWord[pSelectedRating]}</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:8px;">응답이 전달됐어요. 감사합니다! 🙏</div>
+      <div style="font-size:14px;font-weight:800;color:var(--text);">${ratingWord[pSelectedRating]}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;">응답이 전달됐어요. 감사합니다! </div>
     </div>`;
 }
 
@@ -5866,7 +5860,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==========================================
-// 🚀 고수의 추가 업데이트 로직 (휘발성 방지 & 피드)
+// 고수의 추가 업데이트 로직 (휘발성 방지 & 피드)
 // ==========================================
 
 // 1. 상태 저장 함수 (브라우저 로컬 저장소 활용)
@@ -5885,7 +5879,7 @@ function loadAppState() {
     if (saved) {
         try {
             const state = JSON.parse(saved);
-            // ⚠️ body.className 전체 덮어쓰지 말고 UI 모드 클래스만 추가
+            // body.className 전체 덮어쓰지 말고 UI 모드 클래스만 추가
             if (state.uiMode) {
                 document.body.classList.remove('ui-dark', 'ui-vivid');
                 if (state.uiMode.includes('ui-dark')) document.body.classList.add('ui-dark');
@@ -5934,7 +5928,7 @@ window.addEventListener('load', loadAppState);
 
       <!-- 로그인 화면 -->
       <div id="adminLoginView">
-        <div style="font-size:20px;font-weight:900;margin-bottom:4px;">🔐 관리자 인증</div>
+        <div style="font-size:20px;font-weight:900;margin-bottom:4px;">관리자 인증</div>
         <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:16px;">관리자 비밀번호를 입력해 진행자 화면으로 들어가세요</div>
         <input id="adminTitleInput" placeholder="세션 제목 (선택) 예: 12월 리더십 과정" maxlength="80"
           style="width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font-family:var(--font);font-size:14px;font-weight:700;outline:none;margin-bottom:10px;color:var(--text);"
@@ -5947,6 +5941,7 @@ window.addEventListener('load', loadAppState);
         <div style="margin-top:12px;display:flex;gap:8px;">
           <button onclick="closeAdminPinOverlay()" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--off);font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">취소</button>
         </div>
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center;">참여자는 진행자가 알려준 숫자를 입력하세요</div><div style="display:flex;gap:8px;"><input class="join-code-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="참여 코드 6자리" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') joinSession(this)" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;color:var(--text);" /><button class="btn-join" onclick="joinSession(this.previousElementSibling)" style="padding:0 16px;border:none;border-radius:12px;background:var(--theme-g);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);white-space:nowrap;">참여 →</button></div></div>
         <div id="adminFirstSetupNote" style="display:none;margin-top:14px;padding:10px 12px;background:var(--theme-l);border-radius:10px;font-size:12px;color:var(--theme-a);font-weight:800;text-align:center;">
           아직 PIN이 설정되지 않았어요.<br>PIN 변경에서 먼저 설정해 주세요.
         </div>
@@ -5954,7 +5949,7 @@ window.addEventListener('load', loadAppState);
 
       <!-- PIN 설정/변경 화면 -->
       <div id="adminChangeView" style="display:none;">
-        <div style="font-size:20px;font-weight:900;margin-bottom:4px;">🔑 PIN 설정</div>
+        <div style="font-size:20px;font-weight:900;margin-bottom:4px;">PIN 설정</div>
         <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:20px;">새 PIN을 설정하세요 (4~8자리 숫자)</div>
         <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;">현재 PIN (처음 설정이라면 비워두세요)</div>
         <input id="adminOldPin" type="password" placeholder="현재 PIN" maxlength="8"
@@ -5988,10 +5983,10 @@ window.addEventListener('load', loadAppState);
 
       <div style="padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
         <div style="font-size:12px;color:var(--muted);font-weight:700;">정렬:</div>
-        <button onclick="refreshSavedList()" style="border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 10px;font-weight:800;cursor:pointer;">🔄 새로고침</button>
+        <button onclick="refreshSavedList()" style="border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 10px;font-weight:800;cursor:pointer;">새로고침</button>
         <div style="flex:1;"></div>
-        <button onclick="saveCurrentAs('archives')" style="border:none;background:var(--theme-g);color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;">💾 세션 저장</button>
-        <button onclick="saveCurrentAs('templatesSaved')" style="border:none;background:var(--theme-a);color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;">📦 템플릿 저장</button>
+        <button onclick="saveCurrentAs('archives')" style="border:none;background:var(--theme-g);color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;">세션 저장</button>
+        <button onclick="saveCurrentAs('templatesSaved')" style="border:none;background:var(--theme-a);color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;">템플릿 저장</button>
       </div>
 
       <div id="savedList" style="padding:6px 18px 18px;max-height:55vh;overflow:auto;"></div>
@@ -6004,11 +5999,11 @@ window.addEventListener('load', loadAppState);
   <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:24px;max-width:820px;width:100%;box-shadow:0 20px 70px rgba(0,0,0,0.25);overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);gap:10px;">
       <div>
-        <div style="font-weight:950;letter-spacing:-0.02em;">🗂 통합 히스토리</div>
+        <div style="font-weight:950;letter-spacing:-0.02em;">통합 히스토리</div>
         <div style="font-size:12px;color:var(--muted);margin-top:2px;font-weight:800;">세션/아카이브/템플릿을 한 곳에서 관리해요.</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;">
-        <button onclick="refreshUnifiedHistory()" style="border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 10px;font-weight:900;cursor:pointer;">🔄 새로고침</button>
+        <button onclick="refreshUnifiedHistory()" style="border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:8px 10px;font-weight:900;cursor:pointer;">새로고침</button>
         <button onclick="closeUnifiedHistory()" style="border:1px solid var(--border);background:var(--off);border-radius:12px;padding:8px 10px;font-weight:900;cursor:pointer;">닫기 ✕</button>
       </div>
     </div>
@@ -6021,8 +6016,8 @@ window.addEventListener('load', loadAppState);
       <button class="small-btn" id="flt-arc" onclick="setHistFilter('archive')">아카이브</button>
       <button class="small-btn" id="flt-tpl" onclick="setHistFilter('template')">템플릿</button>
       <div style="flex:1;"></div>
-      <button onclick="saveCurrentAs('archives')" style="border:none;background:var(--theme-g);color:#fff;border-radius:12px;padding:9px 12px;font-weight:950;cursor:pointer;">💾 세션 저장</button>
-      <button onclick="saveCurrentAs('templatesSaved')" style="border:none;background:var(--theme-a);color:#fff;border-radius:12px;padding:9px 12px;font-weight:950;cursor:pointer;">📦 템플릿 저장</button>
+      <button onclick="saveCurrentAs('archives')" style="border:none;background:var(--theme-g);color:#fff;border-radius:12px;padding:9px 12px;font-weight:950;cursor:pointer;">세션 저장</button>
+      <button onclick="saveCurrentAs('templatesSaved')" style="border:none;background:var(--theme-a);color:#fff;border-radius:12px;padding:9px 12px;font-weight:950;cursor:pointer;">템플릿 저장</button>
     </div>
 
     <div id="unifiedHistoryList" style="padding:6px 18px 18px;max-height:60vh;overflow:auto;"></div>
@@ -6032,13 +6027,13 @@ window.addEventListener('load', loadAppState);
 
   <!-- 참여자: 언제든 Q&A -->
   <button id="qaFab" onclick="openParticipantQAModal()" style="position:fixed;right:16px;bottom:16px;z-index:240;display:none;border:none;background:var(--theme-a);color:#fff;border-radius:999px;padding:12px 14px;font-weight:950;box-shadow:0 14px 40px rgba(0,0,0,.25);cursor:pointer;">
-    💬 Q&A
+    Q&A
   </button>
 
   <div id="qaModal" style="position:fixed;inset:0;background:rgba(10,12,16,.55);backdrop-filter:blur(6px);z-index:260;display:none;align-items:center;justify-content:center;padding:18px;">
     <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:22px;max-width:520px;width:100%;overflow:hidden;">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);">
-        <div style="font-weight:950;">💬 질문하기</div>
+        <div style="font-weight:950;">질문하기</div>
         <button class="small-btn" onclick="closeParticipantQAModal()">닫기 ✕</button>
       </div>
       <div style="padding:14px 16px;">
@@ -6048,11 +6043,11 @@ window.addEventListener('load', loadAppState);
           <span style="font-size:11px;font-weight:900;color:var(--muted);margin-right:2px;">보내기 방식</span>
           <button id="qaModalToggleNick" onclick="setQAModalMode('nick')"
             style="padding:5px 14px;border-radius:100px;font-size:12px;font-weight:800;border:1.5px solid var(--theme-a);background:var(--theme-a);color:#fff;cursor:pointer;transition:all 0.15s;">
-            👤 닉네임
+            닉네임
           </button>
           <button id="qaModalToggleAnon" onclick="setQAModalMode('anon')"
             style="padding:5px 14px;border-radius:100px;font-size:12px;font-weight:800;border:1.5px solid var(--border2);background:var(--off);color:var(--muted);cursor:pointer;transition:all 0.15s;">
-            🕵️ 익명
+            익명
           </button>
           <input type="hidden" id="qaModalAnon" value="nick">
         </div>
@@ -6068,7 +6063,7 @@ window.addEventListener('load', loadAppState);
   <div id="activityShareOverlay" style="display:none;position:fixed;inset:0;z-index:270;background:rgba(10,12,16,.60);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;">
     <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:22px;max-width:720px;width:100%;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.35);">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);">
-        <div style="font-weight:950;" id="activityShareTitle">📺 결과 공유</div>
+        <div style="font-weight:950;" id="activityShareTitle">결과 공유</div>
         <button class="small-btn" onclick="hideActivityShare()">닫기 ✕</button>
       </div>
       <div id="activityShareContent" style="padding:20px;max-height:75vh;overflow-y:auto;"></div>
@@ -6079,7 +6074,7 @@ window.addEventListener('load', loadAppState);
   <div id="ratingSummaryOverlay" style="display:none;position:fixed;inset:0;z-index:270;background:rgba(10,12,16,.60);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;">
     <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:22px;max-width:680px;width:100%;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.35);">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);">
-        <div style="font-weight:950;">📊 만족도 종합 브리프</div>
+        <div style="font-weight:950;">만족도 종합 브리프</div>
         <button class="small-btn" onclick="document.getElementById('ratingSummaryOverlay').style.display='none'">닫기 ✕</button>
       </div>
       <div id="ratingSummaryContent" style="padding:20px;max-height:78vh;overflow-y:auto;"></div>
@@ -6090,7 +6085,7 @@ window.addEventListener('load', loadAppState);
   <div id="qaShowOverlay" style="display:none;position:fixed;inset:0;z-index:270;background:rgba(10,12,16,.55);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;">
     <div style="background:var(--surface-card);border:1px solid var(--border);border-radius:22px;max-width:680px;width:100%;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.35);">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);">
-        <div style="font-weight:950;">💬 선택된 질문</div>
+        <div style="font-weight:950;">선택된 질문</div>
         <button class="small-btn" onclick="hideQAShow()">닫기 ✕</button>
       </div>
       <div id="qaShowContent" style="padding:16px;display:flex;flex-direction:column;gap:10px;"></div>
