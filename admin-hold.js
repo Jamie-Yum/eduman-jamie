@@ -1,6 +1,6 @@
-// 왼쪽 위 이름을 1.5초 누르면 관리자 모드(room/admin.html)로 이동
+// 왼쪽 위 이름을 1.5초 누르면 관리자 홈(admin.html)으로 이동
 (function(){
-  const HOLD=1500, URL="room/admin.html";
+  const HOLD=1500, URL="admin.html";
   const css=document.createElement("style");
   css.textContent=`.hold-t{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .hold-sp{display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border-radius:50%;border:2px solid var(--line,#e4e2dc);border-top-color:var(--accent,#1b2a4a);opacity:0;transition:opacity .15s}

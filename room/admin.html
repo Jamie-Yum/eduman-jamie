@@ -40,7 +40,7 @@
 
 <div id="app" hidden>
   <header class="top">
-    <div><div class="small"><a href="../">강사 소개·강의 히스토리</a> · 강사 관리</div><h1>강의 협업 공간</h1></div>
+    <div><div class="small"><a href="../admin.html">← 관리자 홈</a></div><h1>강의 협업 공간</h1></div>
     <div class="topbtn"><button class="btn" id="bPw">비밀번호 변경</button><button class="btn" id="bOut">나가기</button></div>
   </header>
 
@@ -98,6 +98,7 @@
   async function load() {
     D = await rpc('lp_admin', { p_admin: admin.get(), p_op: 'list', p_data: {} });
     show('app'); render();
+    if (location.hash === '#inq') { const b = document.querySelector('#tabs button[data-k=inq]'); if (b) b.click(); }
   }
   const op = (o, d) => rpc('lp_admin', { p_admin: admin.get(), p_op: o, p_data: d });
   const notice = (title, url, pass) => `[강의 협업 공간 안내]\n${title}\n\n아래 링크에서 커리큘럼 제안과 진행 사항을 함께 확인하고 의견을 남겨 주세요.\n링크: ${url}\n비밀번호: ${pass}\n\n※ 링크와 비밀번호는 담당자분만 보관해 주세요.`;
