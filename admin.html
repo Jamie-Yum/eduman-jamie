@@ -42,6 +42,21 @@ h2{font-size:15px;color:var(--sub);margin:34px 0 12px;letter-spacing:.02em}
 .recent a i.s{background:#5f7bb0}.recent a i.q{background:#c2410c}
 .recent a span{flex:1}.recent a small{color:var(--sub)}
 .empty{color:var(--sub);font-size:14px;padding:14px 0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh .btn{font-size:13px;padding:6px 12px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}
+.svl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 20px}
+.svl .r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line)}
+.svl .r:last-child{border-bottom:0}
+.svl .t{flex:1;min-width:180px}
+.svl .t b{font-size:15.5px}.svl .t small{display:block;color:var(--sub);font-size:12.5px}
+.svl .st{font-size:12px;border-radius:6px;padding:1px 8px;background:var(--soft);color:var(--accent);font-weight:600;margin-left:6px}
+.svl .st.off{background:#eee;color:#777}
+.svl .cnt{font-size:13px;color:var(--sub);min-width:70px;text-align:right}.svl .cnt em{font-style:normal;font-size:20px;font-weight:800;color:var(--accent);margin-right:2px}
+.svl .acts{display:flex;gap:6px}
+.svl .acts a,.svl .acts button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;color:var(--ink);text-decoration:none;cursor:pointer}
+.svl .acts a.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.svl .acts a:hover,.svl .acts button:hover{border-color:var(--accent)}
+#lpToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000}#lpToast.show{opacity:1}#lpToast.bad{background:#c33}
 footer{padding:40px 0;font-size:13px;color:var(--sub)}
 @media(max-width:900px){.grid,.tools{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.grid,.tools{grid-template-columns:1fr}.card{min-height:0}}
@@ -61,6 +76,9 @@ footer{padding:40px 0;font-size:13px;color:var(--sub)}
     <a class="card" href="room/admin.html"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>고객 협업 공간</b><span>교육 담당자와 커리큘럼·결정·자료 공유</span><div class="num" id="nPj"></div></a>
     <a class="card" href="room/admin.html#inq"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v12H5.17L4 17.17z"/><path d="M8 9h8M8 12h5"/></svg><b>강의 문의</b><span>사이트 '강의 문의'로 들어온 요청</span><div class="num" id="nIq"></div></a>
   </div>
+
+  <div class="sh"><h2>니즈 설문</h2><a class="btn" href="survey/admin.html#edit/new">+ 새 설문</a></div>
+  <div class="svl" id="svList"><div class="empty">불러오는 중...</div></div>
 
   <h2>강의장 도구</h2>
   <div class="tools">
@@ -95,12 +113,18 @@ footer{padding:40px 0;font-size:13px;color:var(--sub)}
   $('nSv').innerHTML = n(sv.filter(s => s.open).length, '진행 중') + n(sv.reduce((a, s) => a + (+s.responses || 0), 0), '응답');
   $('nPj').innerHTML = n(P.length, '프로젝트');
   $('nIq').innerHTML = n(I.filter(q => !q.handled).length, '새 문의', 1) + n(I.length, '전체');
+  const svLink = c => new URL('survey/index.html?s=' + c, location.href).href;
+  $('svList').innerHTML = sv.length ? sv.map(s => `<div class="r"><div class="t"><b>${esc(s.title) || '(제목 없음)'}</b><span class="st ${s.open ? '' : 'off'}">${s.open ? '응답 받는 중' : '마감'}</span>
+      <small>문항 ${(s.questions || []).length}개 · 수정 ${date(s.updated_at)}</small></div>
+      <div class="cnt"><em>${s.responses}</em>명 응답</div>
+      <div class="acts"><a class="pri" href="survey/admin.html#res/${s.id}">결과</a><a href="survey/admin.html#edit/${s.id}">편집·QR</a><button data-copy="${esc(s.code)}">링크 복사</button></div></div>`).join('')
+    : '<div class="empty">아직 설문이 없습니다. <b>+ 새 설문</b>을 누르면 기본 니즈 문항이 채워진 상태로 시작합니다.</div>';
+  $('svList').onclick = e => { const b = e.target.closest('[data-copy]'); if (!b) return; navigator.clipboard.writeText(svLink(b.dataset.copy)).then(() => toast('설문 링크를 복사했습니다')); };
   const items = [
     ...I.filter(q => !q.handled).map(q => ({ t: q.created_at, h: `<a href="room/admin.html#inq"><i class="q">문의</i><span>${esc(q.name)}${q.org ? ' · ' + esc(q.org) : ''} — ${esc(q.topic)}</span><small>${date(q.created_at)}</small></a>` })),
-    ...sv.filter(s => s.open).map(s => ({ t: s.updated_at, h: `<a href="survey/admin.html#res/${s.id}"><i class="s">설문</i><span>${esc(s.title)} — 응답 ${s.responses}명</span><small>${date(s.updated_at)}</small></a>` })),
     ...P.slice(0, 5).map(p => ({ t: p.updated_at, h: `<a href="room/index.html?p=${esc(p.token)}"><i>협업</i><span>${esc(p.title) || '(제목 없음)'} · ${esc(p.client)} — ${esc(p.status)}</span><small>${date(p.updated_at)}</small></a>` })),
   ].sort((a, b) => String(b.t).localeCompare(String(a.t))).slice(0, 8);
-  $('recent').innerHTML = items.length ? items.map(x => x.h).join('') : '<div class="empty">새 문의, 진행 중인 설문, 협업 프로젝트가 여기에 모입니다.</div>';
+  $('recent').innerHTML = items.length ? items.map(x => x.h).join('') : '<div class="empty">새 문의와 협업 프로젝트 소식이 여기에 모입니다.</div>';
 })();
 </script>
 </body>
