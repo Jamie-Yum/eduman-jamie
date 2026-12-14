@@ -14,6 +14,7 @@
 .issued{background:var(--accent-soft);border:1px solid #c8dccf;border-radius:12px;padding:14px 16px;white-space:pre-wrap;font-size:14.5px;margin:10px 0}
 .inq.handled{opacity:.55}
 </style>
+<style>.tabs .tablink{font-size:14.5px;padding:9px 13px;color:var(--accent);text-decoration:none;font-weight:600}.tabs .tablink:hover{text-decoration:underline}</style>
 </head>
 <body>
 <div class="wrap">
@@ -43,7 +44,7 @@
     <div class="topbtn"><button class="btn" id="bPw">비밀번호 변경</button><button class="btn" id="bOut">나가기</button></div>
   </header>
 
-  <nav class="tabs" id="tabs"><button data-k="projects" class="on">프로젝트</button><button data-k="inq">강의 문의 <span class="n" id="inqN">0</span></button></nav>
+  <nav class="tabs" id="tabs"><button data-k="projects" class="on">프로젝트</button><button data-k="inq">강의 문의 <span class="n" id="inqN">0</span></button><span style="flex:1"></span><a class="tablink" href="../survey/admin.html">니즈 설문 →</a><a class="tablink" href="../archive.html">강의안 →</a></nav>
 
   <section data-tab="projects" class="on">
     <div class="adder">
