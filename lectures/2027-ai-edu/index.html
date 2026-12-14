@@ -157,7 +157,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
     <button class="btn" data-cmd="insertOrderedList">1. 목록</button>
     <button class="btn" data-cmd="removeFormat">서식 지우기</button>
   </span>
-  <button class="btn pri" id="bSave">💾 파일로 저장</button>
+  <button class="btn pri" id="bSave">💾 저장</button>
   <span class="sp"></span>
   <span class="status" id="status"></span>
   <button class="btn" id="bSlideTag">슬라이드 표시</button>
@@ -304,7 +304,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 <div>
 <div class="live-title">📲 체크인 · 워드클라우드</div>
 <p>요즘 나를 귀찮게 하는 일, <b>한 단어</b>로 보내 주세요.</p>
-<div class="live-ctl" contenteditable="false"><input class="live-code" placeholder="참여 코드 (ABC-DEF)"><button class="btn live-host">진행자 화면 열기</button></div>
+<div class="live-ctl" contenteditable="false"><input class="live-code" placeholder="참여 코드 6자리" inputmode="numeric"><button class="btn live-host">진행자 화면 열기</button></div>
 <div class="live-url" contenteditable="false"></div>
 </div>
 <div class="live-qr" contenteditable="false"></div>
@@ -1340,7 +1340,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
 (function(){
   const doc=document.getElementById('doc');
   const VER=document.querySelector('meta[name=doc-version]').content;
-  const KEY='lec-draft-'+location.pathname+'-'+VER;
+  const KEY='lec-draft-'+(window.LEC_DB?LEC_DB.id:location.pathname)+'-'+VER;
   const status=document.getElementById('status');
   const say=t=>{status.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>status.textContent='',2500)};
   const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1422,10 +1422,19 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
     root.querySelector('#status').textContent='';
     root.querySelectorAll('.prompt > .copy').forEach(x=>x.remove());
     root.querySelectorAll('.live-qr,.live-url').forEach(x=>x.innerHTML='');
+    root.querySelectorAll('#lecdb').forEach(x=>x.remove());
     return '<!DOCTYPE html>\n'+root.outerHTML;
   }
   document.getElementById('bSave').onclick=async()=>{
     const html=serialize();
+    if(window.LEC_DB){
+      try{
+        const r=await fetch(LEC_DB.url+'lec_save',{method:'POST',headers:{apikey:LEC_DB.key,Authorization:'Bearer '+LEC_DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_admin:sessionStorage.getItem('lp_admin')||'',p_id:LEC_DB.id,p_html:html})});
+        if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message==='not admin'?'관리자 비밀번호를 다시 입력해 주세요':(d.message||r.status))}
+        ls.del(KEY); banner.classList.remove('show'); say('저장했습니다');
+      }catch(e){ say('저장 실패: '+e.message); }
+      return;
+    }
     try{
       if(window.showSaveFilePicker){
         if(!handle) handle=await showSaveFilePicker({suggestedName:'AI교육_강의안.html',types:[{description:'HTML',accept:{'text/html':['.html']}}]});
