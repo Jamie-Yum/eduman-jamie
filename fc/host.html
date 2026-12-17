@@ -42,6 +42,11 @@
 #stage:fullscreen .fcard .topic{font-size:min(5vw,60px)}
 #stage:fullscreen .fcard .meta b{font-size:min(2.4vw,28px)}
 #stage:fullscreen .fcard .time b{font-size:min(4vw,48px)}
+.pk{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:14.5px;cursor:pointer}
+.pk:hover{border-color:var(--accent);background:var(--accent-soft)}
+.pk.used{color:var(--sub)}.pk.used::after{content:' ✓';font-size:12px}
+.pk.now{border-color:var(--accent);font-weight:700}
+.drawer h5{margin:16px 0 8px;font-size:14px}
 .empty{color:var(--sub);text-align:center;padding:30px 0}
 @media (max-width:900px){.lay{grid-template-columns:1fr}}
 </style>
@@ -70,6 +75,7 @@
         <div class="big">
           <button class="btn pri" id="draw">🎲 카드 뽑기</button>
           <button class="btn" id="timer">▶ 타이머 시작</button>
+          <button class="btn" id="pickBtn">📋 골라서 띄우기</button>
           <button class="btn" id="full">⛶ 크게 보기</button>
         </div>
         <div class="card" style="display:flex;gap:8px"><input id="quick" maxlength="300" placeholder="주제를 직접 입력해서 바로 띄우기"><button class="btn" id="quickBtn" style="white-space:nowrap">이 주제로</button></div>
@@ -89,6 +95,8 @@
   </section>
 </div>
 <aside class="drawer" id="drawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>기법 카드 · 진행자 참고</b><button class="btn sm" id="methX">닫기</button></p><div id="meths"></div></aside>
+
+<aside class="drawer" id="pickDrawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><p class="sub" style="font-size:12px;margin:6px 0 0">✓ 이 세션에서 이미 쓴 카드</p><div id="picks"></div></aside>
 
 <script src="cards.js"></script>
 <script src="fc.js"></script>
@@ -204,13 +212,34 @@ $('csv').onclick = () => {
   a.download = `funcilitation-${$('rCode').textContent}.csv`; a.click();
 };
 
+// 카드 목록에서 고르기
+let pickCats = [];
+function renderPick() {
+  const used = JSON.parse(localStorage[usedKey()] || '[]'), q = $('pickQ').value.trim();
+  pickCats = [...FC.cats, { ...CUSTOM, topics: custom }];
+  $('picks').innerHTML = pickCats.map((c, ci) => {
+    const rows = c.topics.map((t, ti) => [t, ti]).filter(([t]) => !q || t.includes(q));
+    return rows.length ? `<h5 style="color:${c.color}">${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}</h5>` + rows.map(([t, ti]) => `<div class="pk ${used.includes(t) ? 'used' : ''} ${S.topic === t ? 'now' : ''}" data-ci="${ci}" data-ti="${ti}">${esc(t)}</div>`).join('') : '';
+  }).join('') || '<p class="empty">맞는 주제가 없습니다</p>';
+}
+$('pickBtn').onclick = () => { $('pickQ').value = ''; renderPick(); $('pickDrawer').hidden = false; };
+$('pickX').onclick = () => $('pickDrawer').hidden = true;
+$('pickQ').oninput = renderPick;
+$('picks').onclick = e => {
+  const el = e.target.closest('.pk'); if (!el) return;
+  const c = pickCats[el.dataset.ci], t = c.topics[el.dataset.ti];
+  const used = JSON.parse(localStorage[usedKey()] || '[]'); if (!used.includes(t)) { used.push(t); localStorage[usedKey()] = JSON.stringify(used); }
+  $('pickDrawer').hidden = true;
+  save({ round: (S.round || 0) + 1, cat: c.id, color: c.color, topic: t, secs: drawSecs(), first: pick(FC.first), order: pick(FC.order) });
+};
+
 // 기법 카드
 $('meths').innerHTML = FC.methods.map(m => `<div class="m"><b>${esc(m.name)}</b><span>${esc(m.when)}</span><p>${esc(m.how)}</p></div>`).join('');
 $('methBtn').onclick = () => $('drawer').hidden = false;
 $('methX').onclick = () => $('drawer').hidden = true;
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.();
 $('del').onclick = async () => { if (!confirm(`세션 ${$('rCode').textContent}와 참여자 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return; await host('delete', { id: cur }); localStorage.removeItem(usedKey()); home(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = $('pickDrawer').hidden = true; });
 
 const q = document.createElement('script'); q.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; q.onload = () => cur && load(true); document.head.appendChild(q);
 const sid = new URLSearchParams(location.search).get('s');
