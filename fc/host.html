@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css">
+<link rel="stylesheet" href="fc.css?v=1217c">
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .top a{color:var(--sub);text-decoration:none;font-size:14px}
@@ -83,7 +83,7 @@
     <div class="lay">
       <div>
         <div class="join"><div><div style="font-size:12px;opacity:.8">참여 코드</div><div class="c" id="rCode"></div></div><div class="u" id="rUrl"></div><div id="qr"></div></div>
-        <div id="stage"><div id="card"></div></div>
+        <div id="stage"><div id="card"></div><div id="board"></div></div>
         <div class="big">
           <button class="btn pri" id="draw">🎲 카드 뽑기</button>
           <button class="btn" id="timer">▶ 타이머 시작</button>
@@ -110,8 +110,8 @@
 
 <aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
 
-<script src="cards.js?v=1217b"></script>
-<script src="fc.js"></script>
+<script src="cards.js?v=1217c"></script>
+<script src="fc.js?v=1217c"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -159,7 +159,7 @@ async function load(first) {
 function renderPrefs() {
   const cs = [...FC.cats, CUSTOM];
   $('cats').innerHTML = cs.map(c => { const on = selCats.includes(c.id); return `<button class="chip ${on ? 'on' : ''}" data-c="${esc(c.id)}" style="${on ? 'background:' + c.color : ''}">${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}</button>`; }).join('');
-  $('times').innerHTML = [0, ...FC.times].map(t => `<button class="chip ${selTime === t ? 'on' : ''}" data-t="${t}" style="${selTime === t ? 'background:var(--accent)' : ''}">${t ? FCU.label(t) : '무작위'}</button>`).join('');
+  $('times').innerHTML = [0, ...FC.times, ...(FC.longTimes || [])].map(t => `<button class="chip ${selTime === t ? 'on' : ''}" data-t="${t}" style="${selTime === t ? 'background:var(--accent)' : ''}">${t ? FCU.label(t) : '무작위'}</button>`).join('');
   $('cCount').textContent = custom.length ? `(${custom.length}개)` : '';
 }
 $('cats').onclick = e => { const c = e.target.dataset.c; if (!c) return; selCats = selCats.includes(c) ? selCats.filter(x => x !== c) : [...selCats, c]; savePref(); renderPrefs(); };
@@ -200,6 +200,7 @@ $('timer').onclick = () => { if (!S.topic) return; const st = { ...S }; delete s
 
 function renderCard() {
   $('card').innerHTML = FCU.card(S, true);
+  $('board').innerHTML = S && FCU.isScore(S.topic) ? FCU.board(N.filter(n => n.round === S.round)) : '';
   $('timer').textContent = S.started_at ? '↺ 타이머 다시' : '▶ 타이머 시작';
 }
 clearInterval(tick);

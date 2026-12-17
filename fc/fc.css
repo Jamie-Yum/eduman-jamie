@@ -14,3 +14,20 @@
 .re:hover{background:var(--accent-soft);color:var(--accent)}
 @media (max-width:640px){.fcard .topic{font-size:24px;padding:24px 20px;min-height:110px}.fcard .meta{grid-template-columns:1fr}.fcard .meta>div{border-left:0;border-top:1px solid var(--line)}.fcard .meta>div:first-child{border-top:0}}
 .fcard .band .re{color:#fff;opacity:.85}.fcard .band .re:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* 점수 카드 */
+.scores{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:4px 0 12px}
+.scores button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;color:var(--ink)}
+.scores button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:-6px;margin-bottom:10px}
+.board{display:flex;gap:22px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 22px;margin-top:12px}
+.board .avg{text-align:center;min-width:90px}
+.board .avg small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.board .avg b{font-size:44px;color:var(--accent);line-height:1.1}
+.board .avg span{display:block;font-size:12px;color:var(--sub)}
+.board .bars{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:6px;height:120px}
+.board .bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.board .bars i{width:100%;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px;opacity:.85}
+.board .bars em{font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}
+.board .bars span{font-size:12px;color:var(--sub)}
+@media (max-width:640px){.scores{grid-template-columns:repeat(5,1fr)}}

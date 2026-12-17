@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css">
+<link rel="stylesheet" href="fc.css?v=1217c">
 <style>
 .wrap{max-width:640px}
 .join{max-width:380px;margin:12vh auto 0;text-align:center}
@@ -40,6 +40,7 @@
     <div id="card"></div>
     <div class="card note" id="noteBox" hidden>
       <label class="sub">이름 또는 별명 (선택)<input id="name" maxlength="30" style="margin:4px 0 10px"></label>
+      <div id="scoreWrap" hidden><div class="sub" style="margin-bottom:6px">점수를 골라 주세요</div><div class="scores" id="scores"></div><div class="scale"><span>1 😞 별로</span><span>최고 😄 10</span></div></div>
       <textarea id="body" maxlength="500" placeholder="이 주제에 대한 내 생각 한 줄 (선택)"></textarea>
       <p style="margin:8px 0 0;display:flex;gap:8px;align-items:center"><button class="btn pri" id="saveNote">남기기</button><span class="sub" id="noteMsg"></span></p>
     </div>
@@ -48,13 +49,17 @@
   </section>
 </div>
 
-<script src="cards.js?v=1217b"></script>
-<script src="fc.js"></script>
+<script src="cards.js?v=1217c"></script>
+<script src="fc.js?v=1217c"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
 const client = localStorage.fc_client || (localStorage.fc_client = crypto.randomUUID().replace(/-/g, ''));
-let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false;
+let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false, score = null;
+$('scores').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-s="${i + 1}">${i + 1}</button>`).join('');
+const paintScore = () => $('scores').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === score));
+$('scores').onclick = e => { const v = +e.target.dataset.s; if (!v) return; score = score === v ? null : v; dirty = true; paintScore(); };
+const fillMine = m => { const p = FCU.parse(m ? m.body : ''); score = FCU.isScore(S.topic) ? p.score : null; $('body').value = FCU.isScore(S.topic) ? p.text : (m ? m.body : ''); paintScore(); };
 $('name').value = localStorage.fc_name || '';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -83,7 +88,8 @@ function apply(r) {
   S = st;
   if (changed) $('card').innerHTML = FCU.card(S, false);
   $('noteBox').hidden = !S.topic;
-  if (S.round !== lastRound) { lastRound = S.round; dirty = false; $('noteMsg').textContent = ''; const m = (window._mine || []).find(x => x.round === S.round); $('body').value = m ? m.body : ''; }
+  $('scoreWrap').hidden = !FCU.isScore(S.topic);
+  if (S.round !== lastRound) { lastRound = S.round; dirty = false; $('noteMsg').textContent = ''; fillMine((window._mine || []).find(x => x.round === S.round)); }
 }
 setInterval(() => {
   if (!S.started_at) return;
@@ -95,19 +101,20 @@ async function loadMine() {
   const m = await LP.rpc('fc_mine', { p_code: code, p_client: client }).catch(() => []);
   window._mine = m; $('mineH').hidden = !m.length;
   $('mine').innerHTML = m.map(x => `<li><small>${x.round}. ${esc(x.topic)}</small>${esc(x.body)}</li>`).join('');
-  const cur = m.find(x => x.round === S.round); if (cur && !dirty) $('body').value = cur.body;
+  const cur = m.find(x => x.round === S.round); if (cur && !dirty) fillMine(cur);
 }
 $('body').oninput = () => dirty = true;
 $('saveNote').onclick = async () => {
   const name = $('name').value.trim(); localStorage.fc_name = name;
+  const body = FCU.isScore(S.topic) ? FCU.compose(score, $('body').value.trim()) : $('body').value;
   if (code === 'demo') {
-    const m = window._mine.filter(x => x.round !== S.round); m.push({ round: S.round, topic: S.topic, body: $('body').value });
+    const m = window._mine.filter(x => x.round !== S.round); m.push({ round: S.round, topic: S.topic, body });
     window._mine = m; $('mineH').hidden = false; dirty = false; $('noteMsg').textContent = '체험 모드라 저장하지 않았습니다';
     $('mine').innerHTML = m.map(x => `<li><small>${x.round}. ${esc(x.topic)}</small>${esc(x.body)}</li>`).join('');
     return;
   }
   $('saveNote').disabled = true;
-  try { await LP.rpc('fc_note', { p_code: code, p_client: client, p_name: name, p_round: S.round, p_body: $('body').value }); dirty = false; $('noteMsg').textContent = '남겼습니다'; loadMine(); }
+  try { await LP.rpc('fc_note', { p_code: code, p_client: client, p_name: name, p_round: S.round, p_body: body }); dirty = false; $('noteMsg').textContent = '남겼습니다'; loadMine(); }
   catch (e) { LP.toast(e.message, true); }
   $('saveNote').disabled = false;
 };

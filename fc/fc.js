@@ -17,5 +17,15 @@ const FCU = (() => {
       <div><small>🔁 말하는 순서${re('order')}</small><b>${esc(st.order)}</b></div></div></div>`;
   }
   function beep() { try { const a = new AudioContext(); [0, .25, .5].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .2); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); }); } catch (e) {} }
-  return { esc, card, left, sync, beep, label };
+  // 점수 카드: 주제에 '1~10점'이 들어 있으면 참여자가 점수를 고름. 저장은 '7점 · 한 줄'
+  const isScore = t => /1\s*~\s*10\s*점/.test(t || '');
+  const parse = b => { const m = /^(10|[1-9])점(?: · ([\s\S]*))?$/.exec(b || ''); return m ? { score: +m[1], text: m[2] || '' } : { score: null, text: b || '' }; };
+  const compose = (score, text) => score ? `${score}점${text ? ' · ' + text : ''}` : text;
+  function board(notes) {
+    const sc = notes.map(n => parse(n.body).score).filter(Boolean);
+    const cnt = Array.from({ length: 10 }, (_, i) => sc.filter(x => x === i + 1).length), max = Math.max(1, ...cnt);
+    const avg = sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '-';
+    return `<div class="board"><div class="avg"><small>평균</small><b>${avg}</b><span>${sc.length}명 응답</span></div><div class="bars">${cnt.map((c, i) => `<div><em>${c || ''}</em><i style="height:${c / max * 100}%"></i><span>${i + 1}</span></div>`).join('')}</div></div>`;
+  }
+  return { esc, card, left, sync, beep, label, isScore, parse, compose, board };
 })();
