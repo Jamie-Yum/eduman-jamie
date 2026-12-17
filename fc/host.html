@@ -110,7 +110,7 @@
 
 <aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
 
-<script src="cards.js?v=1217"></script>
+<script src="cards.js?v=1217b"></script>
 <script src="fc.js"></script>
 <script src="../room/lp.js"></script>
 <script>
@@ -119,7 +119,8 @@ const CUSTOM = { id: '직접 입력', color: '#1b2a4a' };
 let cur = null, S = null, N = [], custom = [], poll = null, tick = null, beeped = null;
 const pref = JSON.parse(localStorage.fc_pref || '{}');
 let selCats = pref.cats || FC.cats.map(c => c.id), selTime = pref.time ?? 0;
-const savePref = () => localStorage.fc_pref = JSON.stringify({ cats: selCats, time: selTime });
+if (pref.cats) FC.cats.forEach(c => { if (!(pref.known || ['열기', '나', '일', '관계', '돌아보기', '내다보기', '직접 입력']).includes(c.id) && !selCats.includes(c.id)) selCats.push(c.id); });
+const savePref = () => localStorage.fc_pref = JSON.stringify({ cats: selCats, time: selTime, known: [...FC.cats.map(c => c.id), CUSTOM.id] });
 const host = (op, data) => LP.rpc('fc_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
 function show(id) { ['login', 'home', 'room'].forEach(k => $(k).hidden = k !== id); }
 const pick = a => a[Math.floor(Math.random() * a.length)];
