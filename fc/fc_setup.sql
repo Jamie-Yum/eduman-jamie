@@ -74,7 +74,7 @@ begin
     return jsonb_build_object('id', v_id, 'code', v_code);
   elsif p_op = 'get' then
     return (select jsonb_build_object('session', to_jsonb(s), 'now', now(),
-      'notes', coalesce((select jsonb_agg(jsonb_build_object('round', n.round, 'topic', n.topic, 'name', n.name, 'body', n.body, 'at', n.created_at) order by n.round desc, n.created_at)
+      'notes', coalesce((select jsonb_agg(jsonb_build_object('round', n.round, 'topic', n.topic, 'name', n.name, 'body', n.body, 'at', n.created_at, 'likes', (select count(*) from fc_likes l where l.note_id = n.id)) order by n.round desc, n.created_at)
         from fc_notes n where n.session_id = s.id), '[]'))
       from fc_sessions s where s.id = (p_data->>'id')::uuid);
   elsif p_op = 'state' then

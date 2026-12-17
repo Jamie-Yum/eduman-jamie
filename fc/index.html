@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css?v=1217j">
+<link rel="stylesheet" href="fc.css?v=1217l">
 <style>
 .wrap{max-width:640px}
 .join{max-width:380px;margin:12vh auto 0;text-align:center}
@@ -41,42 +41,61 @@
     <div class="card note" id="noteBox" hidden>
       <label class="sub">이름 또는 별명 (선택)<input id="name" maxlength="30" style="margin:4px 0 10px"></label>
       <div id="scoreWrap" hidden><div class="sub" style="margin-bottom:6px" id="scoreAsk"></div><div class="scores" id="scores"></div><div class="scale" id="scale"></div></div>
+      <div id="splitWrap" class="splitIn" hidden></div>
       <textarea id="body" maxlength="500" placeholder="이 주제에 대한 내 생각 한 줄 (선택)"></textarea>
       <p style="margin:8px 0 0;display:flex;gap:8px;align-items:center"><button class="btn pri" id="saveNote">남기기</button><span class="sub" id="noteMsg"></span></p>
     </div>
+    <div id="likeWrap" class="likeList" hidden><h3 style="font-size:15px;margin:22px 0 8px">다른 사람들의 답 · 공감되면 ♥</h3><div id="likes"></div></div>
     <h3 style="font-size:15px;margin:26px 0 8px" id="mineH" hidden>내가 남긴 한 줄</h3>
     <ul class="mine" id="mine"></ul>
   </section>
 </div>
 
-<script src="cards.js?v=1217j"></script>
-<script src="fc.js?v=1217j"></script>
+<script src="cards.js?v=1217l"></script>
+<script src="fc.js?v=1217l"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
 const client = localStorage.fc_client || (localStorage.fc_client = crypto.randomUUID().replace(/-/g, ''));
-let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false, choice = null, K = null;
-const hue = n => Math.round(4 + (n - 1) * 13);
+let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false, picks = [], K = null;
+const hue = FCU.hue;
 const paintScore = () => {
-  $('scores').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === choice));
-  $('scores').classList.toggle('picked', !!choice);
+  $('scores').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === picks[+(b.closest('[data-g]')?.dataset.g || 0)]));
+  $('scores').querySelectorAll('.scores').forEach(g => g.classList.toggle('picked', !!picks[+(g.dataset.g || 0)]));
+  $('scores').classList.toggle('picked', !!picks[0]);
   const bulb = $('scores').querySelector('.bulb'); if (!bulb) return;
-  const n = parseInt(choice); bulb.textContent = n || '?'; bulb.style.background = n ? `hsl(${hue(n)},78%,55%)` : '#d9d6cf';
+  const n = parseInt(picks[0]); bulb.textContent = n || '?'; bulb.style.background = n ? `hsl(${hue(n)},78%,55%)` : '#d9d6cf';
 };
-$('scores').onclick = e => { const v = e.target.closest('button')?.dataset.s; if (!v) return; choice = choice === v ? null : v; dirty = true; paintScore(); };
+$('scores').onclick = e => { const b = e.target.closest('button'), v = b?.dataset.s; if (!v) return; const g = +(b.closest('[data-g]')?.dataset.g || 0); picks[g] = picks[g] === v ? null : v; dirty = true; paintScore(); };
+const optBtns = (D, k) => D.opts.map(o => `<button data-s="${esc(o)}">${esc(k === 'pct' ? o : /^\d+점$/.test(o) ? parseInt(o) : o)}</button>`).join('');
 function setKind() {
-  K = FCU.kind(S.topic); const D = K && FCU.KINDS[K], opts = D && D.opts;
-  $('scoreWrap').hidden = !opts;
-  $('body').placeholder = K === 'word' ? '한 단어로 적어 주세요' : opts ? '덧붙이고 싶은 한 줄 (선택)' : '이 주제에 대한 내 생각 한 줄 (선택)';
-  if (!opts) return;
-  $('scoreAsk').textContent = D.ask;
-  $('scores').className = 'scores' + (K === 'weather' ? ' wide' : K === 'score' ? ' thermo' : '');
+  K = FCU.kind(S.topic); const D = (K && FCU.KINDS[K]) || {};
+  $('scoreWrap').hidden = !D.opts; $('splitWrap').hidden = !D.cols; $('body').hidden = !!D.cols; $('likeWrap').hidden = K !== 'like';
+  $('body').placeholder = K === 'word' ? '한 단어로 적어 주세요' : D.opts ? '덧붙이고 싶은 한 줄 (선택)' : '이 주제에 대한 내 생각 한 줄 (선택)';
+  if (D.cols) $('splitWrap').innerHTML = D.cols.map((c, i) => `<label>${esc(c)}<textarea data-i="${i}" maxlength="200"></textarea></label>`).join('');
+  if (K === 'like') loadLikes();
+  if (!D.opts) return;
+  $('scoreAsk').textContent = D.ask || '';
+  $('scale').innerHTML = D.scale ? D.scale.map(x => `<span>${esc(x)}</span>`).join('') : '';
+  if (D.two) { $('scores').className = ''; $('scores').innerHTML = D.two.map((t, g) => `<div class="w2g"><div class="sub" style="margin-bottom:6px">${esc(t)}</div><div class="scores wide" data-g="${g}">${optBtns(D, K)}</div></div>`).join(''); return; }
+  $('scores').className = 'scores' + (K === 'score' ? ' thermo' : K === 'pct' ? '' : ' wide');
   $('scores').innerHTML = K === 'score'
-    ? `<div class="faces">${['😣', '😟', '😐', '🙂', '😄'].map(f => `<span>${f}</span>`).join('')}</div><div class="tube"><div class="bulb">?</div><div class="segs">${opts.map((o, i) => `<button data-s="${esc(o)}" style="background:hsl(${hue(i + 1)},78%,58%)">${i + 1}</button>`).join('')}</div></div>`
-    : opts.map(o => `<button data-s="${esc(o)}">${esc(K === 'weather' ? o : parseInt(o) + (K === 'pct' ? '%' : ''))}</button>`).join('');
-  $('scale').innerHTML = D.scale && K !== 'score' ? D.scale.map(x => `<span>${esc(x)}</span>`).join('') : '';
+    ? `<div class="faces">${['😣', '😟', '😐', '🙂', '😄'].map(f => `<span>${f}</span>`).join('')}</div><div class="tube"><div class="bulb">?</div><div class="segs">${D.opts.map((o, i) => `<button data-s="${esc(o)}" style="background:hsl(${hue(i + 1)},78%,58%)">${i + 1}</button>`).join('')}</div></div>`
+    : optBtns(D, K);
 }
-const fillMine = m => { const p = FCU.parse(m ? m.body : '', K); choice = p.pick; $('body').value = p.text; paintScore(); };
+$('splitWrap').oninput = () => dirty = true;
+const fillMine = m => {
+  const p = FCU.parse(m ? m.body : '', K); picks = p.picks.slice(); $('body').value = p.text;
+  $('splitWrap').querySelectorAll('textarea').forEach(t => t.value = p.cols[+t.dataset.i] || ''); paintScore();
+};
+const curBody = () => K ? FCU.compose(K, { picks, text: $('body').value, cols: [...$('splitWrap').querySelectorAll('textarea')].map(t => t.value) }) : $('body').value;
+// 공감 목록
+async function loadLikes() {
+  if (code === 'demo') { $('likes').innerHTML = '<p class="sub">체험 모드에서는 다른 사람들의 답이 보이지 않습니다</p>'; return; }
+  const L = await LP.rpc('fc_round', { p_code: code, p_client: client }).catch(() => null); if (!L || K !== 'like') return;
+  $('likes').innerHTML = L.length ? L.map(n => `<div class="lk"><span>${esc(n.body)}</span>${n.mine ? '<em>내 답</em>' : `<button data-id="${n.id}" class="${n.liked ? 'on' : ''}">♥ ${n.likes}</button>`}</div>`).join('') : '<p class="sub">아직 답이 없어요. 먼저 남겨 보세요</p>';
+}
+$('likes').onclick = async e => { const id = e.target.closest('button')?.dataset.id; if (!id) return; e.target.disabled = true; await LP.rpc('fc_like', { p_code: code, p_client: client, p_note: id }).catch(err => LP.toast(err.message, true)); loadLikes(); };
 $('name').value = localStorage.fc_name || '';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -98,7 +117,7 @@ async function join() {
   $('vJoin').hidden = true; $('vCard').hidden = false; $('sTitle').textContent = r.title;
   apply(r); loadMine(); setInterval(refresh, 2000);
 }
-async function refresh() { try { const r = await LP.rpc('fc_join', { p_code: code }); if (r) apply(r); } catch (e) {} }
+async function refresh() { try { const r = await LP.rpc('fc_join', { p_code: code }); if (r) apply(r); if (K === 'like') loadLikes(); } catch (e) {} }
 function apply(r) {
   FCU.sync(r.now);
   const st = r.state || {}, changed = JSON.stringify(st) !== JSON.stringify(S);
@@ -122,7 +141,7 @@ async function loadMine() {
 $('body').oninput = () => dirty = true;
 $('saveNote').onclick = async () => {
   const name = $('name').value.trim(); localStorage.fc_name = name;
-  const body = K && FCU.KINDS[K].opts ? FCU.compose(choice, $('body').value.trim()) : $('body').value;
+  const body = curBody();
   if (code === 'demo') {
     const m = window._mine.filter(x => x.round !== S.round); m.push({ round: S.round, topic: S.topic, body });
     window._mine = m; $('mineH').hidden = false; dirty = false; $('noteMsg').textContent = '체험 모드라 저장하지 않았습니다';
@@ -130,7 +149,7 @@ $('saveNote').onclick = async () => {
     return;
   }
   $('saveNote').disabled = true;
-  try { await LP.rpc('fc_note', { p_code: code, p_client: client, p_name: name, p_round: S.round, p_body: body }); dirty = false; $('noteMsg').textContent = '남겼습니다'; loadMine(); }
+  try { await LP.rpc('fc_note', { p_code: code, p_client: client, p_name: name, p_round: S.round, p_body: body }); dirty = false; $('noteMsg').textContent = '남겼습니다'; loadMine(); if (K === 'like') loadLikes(); }
   catch (e) { LP.toast(e.message, true); }
   $('saveNote').disabled = false;
 };
