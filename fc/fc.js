@@ -10,7 +10,7 @@ const FCU = (() => {
   function card(st, host) {
     if (!st || !st.topic) return `<div class="fcard"><div class="empty">${host ? '[뽑기]를 누르면 카드가 나옵니다' : '진행자가 카드를 뽑으면 여기에 나타납니다'}</div></div>`;
     const l = left(st), re = k => host ? ` <button class="re" data-re="${k}" title="이것만 다시 뽑기">↻</button>` : '';
-    return `<div class="fcard"><div class="band" style="background:${esc(st.color || '#1b2a4a')}"><span>${esc(st.cat)} · ${st.round}번째 카드</span>${re('topic')}</div>
+    return `<div class="fcard" style="--c:${esc(st.color || '#1b2a4a')}"><div class="band"><span class="cat"><i></i>${esc(st.cat)}</span><span class="rd">${st.round}번째 카드</span>${re('topic')}</div>
       <div class="topic">${esc(st.topic)}</div>
       <div class="meta"><div class="time ${l === 0 ? 'end' : ''}"><small>⏱ 시간${re('secs')}</small><b>${l === null ? label(st.secs) : l === 0 ? '시간 끝' : fmtSec(l)}</b></div>
       <div><small>👤 먼저 말할 사람${re('first')}</small><b>${esc(st.first)}</b></div>
@@ -57,7 +57,7 @@ const FCU = (() => {
   }
   const bars = (labels, cnt, cls = '') => { const max = Math.max(1, ...cnt); return `<div class="bars ${cls}" style="grid-template-columns:repeat(${labels.length},1fr)">${cnt.map((c, i) => `<div><em>${c || ''}</em><i style="height:calc((100% - 46px) * ${(c / max).toFixed(3)})"></i><span>${labels[i]}</span></div>`).join('')}</div>`; };
   const best = (opts, cnt) => { const top = Math.max(...cnt); return top ? opts.filter((o, i) => cnt[i] === top).map(emo).join(' ') : '-'; };
-  const PAL = ['#1b2a4a', '#2f6fd6', '#2e9e6a', '#d0453a', '#7c4dcc', '#e07b24', '#d4558a'];
+  const PAL = ['#1b2a4a', '#4f78b0', '#4f9478', '#c0675f', '#8370b0', '#cc8650', '#bf6b8f'];
   function board(notes, k) {
     const K = KINDS[k]; if (!K) return '';
     if (k === 'word') {

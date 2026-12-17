@@ -1,19 +1,22 @@
 /* Funcilitation Card 공통 (기본은 ../vt/vt.css) */
-.fcard{background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(27,42,74,.12);overflow:hidden;border:1px solid var(--line)}
-.fcard .band{padding:12px 22px;color:#fff;font-weight:700;font-size:14px;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
-.fcard .topic{padding:34px 28px 26px;font-size:34px;font-weight:700;line-height:1.35;color:var(--ink);min-height:150px;display:flex;align-items:center}
-.fcard .meta{display:grid;grid-template-columns:auto 1fr 1fr;border-top:1px solid var(--line)}
-.fcard .meta>div{padding:14px 20px;border-left:1px solid var(--line)}
+.fcard{--c:#1b2a4a;background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(27,42,74,.06),0 12px 36px rgba(27,42,74,.08);overflow:hidden;border-top:6px solid var(--c)}
+.fcard .band{padding:18px 26px 0;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.fcard .band .cat{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:5px 13px}
+.fcard .band .cat i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.fcard .band .rd{color:var(--sub);font-weight:600}
+.fcard .band .re{margin-left:auto}
+.fcard .topic{padding:22px 28px 30px;font-size:36px;font-weight:800;letter-spacing:-.015em;line-height:1.35;color:#16213a;min-height:150px;display:flex;align-items:center}
+.fcard .meta{display:grid;grid-template-columns:auto 1fr 1fr;background:#faf9f6;border-top:1px solid #efede8}
+.fcard .meta>div{padding:14px 22px;border-left:1px solid #efede8}
 .fcard .meta>div:first-child{border-left:0}
-.fcard .meta small{display:block;font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.04em;margin-bottom:2px}
-.fcard .meta b{font-size:17px;line-height:1.4}
+.fcard .meta small{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-bottom:3px}
+.fcard .meta b{font-size:17px;line-height:1.4;color:#16213a}
 .fcard .time b{font-size:30px;font-variant-numeric:tabular-nums;color:var(--accent)}
 .fcard .time.end b{color:var(--warn)}
-.fcard .empty{padding:60px 28px;text-align:center;color:var(--sub);font-size:18px}
-.re{border:0;background:none;color:var(--sub);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:6px}
+.fcard .empty{padding:70px 28px;text-align:center;color:var(--sub);font-size:18px}
+.re{border:0;background:none;color:var(--sub);cursor:pointer;font-size:13px;padding:3px 7px;border-radius:6px}
 .re:hover{background:var(--accent-soft);color:var(--accent)}
-@media (max-width:640px){.fcard .topic{font-size:24px;padding:24px 20px;min-height:110px}.fcard .meta{grid-template-columns:1fr}.fcard .meta>div{border-left:0;border-top:1px solid var(--line)}.fcard .meta>div:first-child{border-top:0}}
-.fcard .band .re{color:#fff;opacity:.85}.fcard .band .re:hover{background:rgba(255,255,255,.2);color:#fff}
+@media (max-width:640px){.fcard{border-radius:20px}.fcard .band{padding:14px 18px 0}.fcard .topic{font-size:25px;padding:18px 20px 22px;min-height:110px}.fcard .meta{grid-template-columns:1fr}.fcard .meta>div{border-left:0;border-top:1px solid #efede8}.fcard .meta>div:first-child{border-top:0}}
 
 /* 점수 카드 */
 .scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:5px;margin:4px 0 12px}
@@ -21,14 +24,14 @@
 .scores button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 2px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
 .scores button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:-6px;margin-bottom:10px}
-.board{display:flex;gap:22px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 22px;margin-top:12px}
+.board{display:flex;gap:22px;align-items:flex-end;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(27,42,74,.06),0 8px 24px rgba(27,42,74,.06);padding:18px 22px;margin-top:14px}
 .board .avg{text-align:center;min-width:90px}
 .board .avg small{display:block;font-size:12px;color:var(--sub);font-weight:700}
 .board .avg b{font-size:44px;color:var(--accent);line-height:1.1}
 .board .avg span{display:block;font-size:12px;color:var(--sub)}
 .board .bars{flex:1;display:grid;gap:6px;height:120px}
 .board .bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
-.board .bars i{width:100%;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px;opacity:.85}
+.board .bars i{width:100%;background:#3d5078;border-radius:6px 6px 2px 2px;min-height:3px;opacity:.85}
 .board .bars em{font-style:normal;font-size:12px;font-weight:700;color:var(--accent)}
 .board .bars span{font-size:12px;color:var(--sub)}
 .board .avg b.emo{font-size:40px}

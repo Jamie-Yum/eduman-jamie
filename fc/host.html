@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css?v=1217l">
+<link rel="stylesheet" href="fc.css?v=1217m">
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .top a{color:var(--sub);text-decoration:none;font-size:14px}
@@ -18,20 +18,46 @@
 .list .code{font-weight:800;font-size:20px;color:var(--accent);letter-spacing:.08em;width:70px}
 .list .t{flex:1}.list .t span{font-size:13px;color:var(--sub);display:block}
 .tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent)}
-.lay{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
-.join{display:flex;align-items:center;gap:14px;background:var(--accent);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px}
-.join .c{font-size:34px;font-weight:800;letter-spacing:.12em}
-.join .u{font-size:12px;opacity:.8;word-break:break-all;flex:1}
-.join #qr{background:#fff;padding:4px;border-radius:8px}
-.join #qr img,.join #qr canvas{display:block;width:84px;height:84px}
-.big{display:flex;gap:8px;margin:14px 0}
-.big .btn{flex:1;justify-content:center;padding:14px;font-size:16px}
-.side .card{padding:14px 16px;margin-bottom:12px}
-.side h4{margin:0 0 8px;font-size:14px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.bar{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 12px 10px 14px;margin-bottom:18px;box-shadow:0 1px 2px rgba(27,42,74,.06),0 6px 20px rgba(27,42,74,.05)}
+.bar .ttl{flex:1;min-width:0}.bar .ttl small{display:block;font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.06em}
+.bar .ttl b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.codepill{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;border:0;font:inherit;text-align:left}
+.codepill small{font-size:11px;opacity:.75;display:block;font-weight:700;letter-spacing:.06em}
+.codepill b{font-size:28px;letter-spacing:.14em;line-height:1.1}
+.codepill span{font-size:12px;opacity:.75;max-width:210px;word-break:break-all}
+.qrbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;cursor:zoom-in}
+.qrbtn img,.qrbtn canvas{display:block;width:56px;height:56px}
+.dock{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;margin:16px 0 10px}
+.dock .btn{justify-content:center;padding:14px 10px;font-size:15.5px;font-weight:700;border-radius:14px;border-color:#e6e3dc}
+.dock .btn.pri{box-shadow:0 6px 16px rgba(27,42,74,.25)}
+.quick{display:flex;gap:8px}
+.quick input{border-radius:12px;background:#fff}
+.side{position:sticky;top:16px;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(27,42,74,.06),0 8px 28px rgba(27,42,74,.06);overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#f1efea;padding:5px;gap:4px;margin:12px 12px 0;border-radius:12px}
+.tabs button{border:0;background:none;border-radius:9px;padding:8px 0;font:inherit;font-size:14px;font-weight:700;color:var(--sub);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tabs button span{display:inline-block;min-width:18px;font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:0 5px;margin-left:3px}
+.pane{padding:16px 18px 18px;max-height:calc(100vh - 110px);overflow:auto}
+.pane h4{margin:0 0 9px;font-size:13px;color:var(--sub);letter-spacing:.04em}
+.pane section+section{margin-top:18px;padding-top:16px;border-top:1px solid #f0eee9}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
-.chip.on{color:#fff;border-color:transparent}
-.notes{list-style:none;padding:0;margin:0;max-height:360px;overflow:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--cc,var(--accent))}
+.chip.on{background:color-mix(in srgb,var(--cc,var(--accent)) 14%,#fff);border-color:color-mix(in srgb,var(--cc,var(--accent)) 45%,#fff);color:color-mix(in srgb,var(--cc,var(--accent)) 80%,#000)}
+.chip:not(.on):not(.tchip){color:#9a9a9a;background:#faf9f6;border-style:dashed}.chip:not(.on) i{opacity:.3}
+.chip.on:not(.tchip)::after{content:'✓';font-size:11px;font-weight:800}
+.inroom .top .brand,.inroom .top h1{display:none}
+.tchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.phone{width:300px;height:600px;margin:4px auto 10px;border-radius:38px;background:#1b2a4a;padding:12px;box-shadow:0 10px 30px rgba(27,42,74,.25);position:relative}
+.phone::before{content:'';position:absolute;top:18px;left:50%;width:70px;height:6px;margin-left:-35px;border-radius:3px;background:rgba(255,255,255,.25);z-index:2}
+.phone .scr{width:100%;height:100%;border-radius:28px;overflow:hidden;background:var(--bg)}
+.phone iframe{width:375px;height:720px;border:0;transform:scale(.7253);transform-origin:0 0}
+.pvnote{font-size:12.5px;color:var(--sub);text-align:center;margin:0}
+#qrModal .qbox{background:#fff;border-radius:24px;padding:28px 32px;text-align:center;color:var(--ink)}
+#qrModal #qrBig img,#qrModal #qrBig canvas{width:min(62vh,420px)!important;height:auto!important;margin:0 auto}
+#qrModal .qc{font-size:56px;font-weight:800;letter-spacing:.18em;color:var(--accent);line-height:1.1;margin-top:12px}
+.notes{list-style:none;padding:0;margin:0}
 .notes li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;white-space:pre-wrap}
 .notes li b{color:var(--accent);margin-right:6px}
 .notes .rt{font-size:12px;color:var(--sub);margin-top:10px}
@@ -80,39 +106,53 @@
   </section>
 
   <section id="room" hidden>
-    <p><button class="btn sm" id="back">← 목록</button> <span class="sub" id="rTitle"></span></p>
+    <div class="bar">
+      <button class="btn sm" id="back">← 목록</button>
+      <div class="ttl"><small>세션</small><b id="rTitle"></b></div>
+      <button class="codepill" id="copyUrl" title="누르면 참여 주소 복사"><div><small>참여 코드</small><b id="rCode"></b></div><span id="rUrl"></span></button>
+      <button class="qrbtn" id="qr" title="QR 크게 보기"></button>
+    </div>
     <div class="lay">
       <div>
-        <div class="join"><div><div style="font-size:12px;opacity:.8">참여 코드</div><div class="c" id="rCode"></div></div><div class="u" id="rUrl"></div><div id="qr"></div></div>
         <div id="stage"><div id="card"></div><div id="board"></div></div>
-        <div class="big">
+        <div class="dock">
           <button class="btn pri" id="draw">🎲 카드 뽑기</button>
           <button class="btn" id="timer">▶ 타이머 시작</button>
           <button class="btn" id="pickBtn">📋 골라서 띄우기</button>
           <button class="btn" id="full">⛶ 크게 보기</button>
         </div>
-        <div class="card" style="display:flex;gap:8px"><input id="quick" maxlength="300" placeholder="주제를 직접 입력해서 바로 띄우기"><button class="btn" id="quickBtn" style="white-space:nowrap">이 주제로</button></div>
+        <div class="quick"><input id="quick" maxlength="300" placeholder="주제를 직접 입력해서 바로 띄우기"><button class="btn" id="quickBtn" style="white-space:nowrap">이 주제로</button></div>
       </div>
-      <div class="side">
-        <div class="card"><h4>주제 묶음</h4><div class="chips" id="cats"></div></div>
-        <div class="card"><h4>시간</h4><div class="chips" id="times"></div></div>
-        <div class="card"><h4>직접 입력 주제 <span class="sub" id="cCount"></span></h4>
-          <textarea id="custom" rows="5" placeholder="한 줄에 주제 하나&#10;예: 이번 프로젝트에서 가장 어려웠던 순간"></textarea>
-          <p style="margin:8px 0 0"><button class="btn sm" id="saveCustom">저장</button> <span class="sub">'✏️ 직접 입력' 묶음에서 뽑힘</span></p></div>
-        <div class="card"><h4>참여자 한 줄 <label class="sub" style="font-weight:400;float:right"><input type="checkbox" id="allNotes" style="width:auto"> 전체 카드</label></h4><ul class="notes" id="notes"></ul>
-          <p style="margin:8px 0 0"><button class="btn sm" id="csv">CSV 저장</button></p></div>
-        <div class="card"><button class="btn" id="methBtn" style="width:100%;justify-content:center">📚 기법 카드 보기</button></div>
-        <p><button class="btn sm" id="del" style="color:var(--warn)">세션 삭제</button></p>
-      </div>
+      <aside class="side">
+        <div class="tabs" id="tabs"><button data-tab="set" class="on">설정</button><button data-tab="res">응답<span id="resN" hidden></span></button><button data-tab="pv">미리보기</button></div>
+        <div class="pane" id="tab-set">
+          <section><h4>주제 묶음</h4><div class="chips" id="cats"></div></section>
+          <section><h4>시간</h4><div class="chips" id="times"></div></section>
+          <section><h4>직접 입력 주제 <span id="cCount"></span></h4>
+            <textarea id="custom" rows="4" placeholder="한 줄에 주제 하나&#10;예: 이번 프로젝트에서 가장 어려웠던 순간"></textarea>
+            <p style="margin:8px 0 0;display:flex;gap:8px;align-items:center"><button class="btn sm" id="saveCustom">저장</button><span class="sub" style="font-size:12.5px">'✏️ 직접 입력' 묶음에서 뽑혀요</span></p></section>
+          <section style="display:flex;gap:8px"><button class="btn sm" id="methBtn" style="flex:1;justify-content:center">📚 기법 카드</button><button class="btn sm" id="del" style="color:var(--warn)">세션 삭제</button></section>
+        </div>
+        <div class="pane" id="tab-res" hidden>
+          <h4 style="display:flex;justify-content:space-between;align-items:center">참여자 한 줄 <label style="font-weight:500;display:flex;gap:4px;align-items:center"><input type="checkbox" id="allNotes" style="width:auto"> 전체 카드</label></h4>
+          <ul class="notes" id="notes"></ul>
+          <p style="margin:10px 0 0"><button class="btn sm" id="csv">CSV 저장</button></p>
+        </div>
+        <div class="pane" id="tab-pv" hidden>
+          <div class="phone"><div class="scr"><iframe id="pvFrame" title="참여자 화면 미리보기"></iframe></div></div>
+          <p class="pvnote">참여자 휴대폰에 보이는 화면이에요. 여기서 입력한 건 저장되지 않아요.<br><a href="#" id="pvOpen">새 창으로 열기</a></p>
+        </div>
+      </aside>
     </div>
   </section>
 </div>
+<div class="modal" id="qrModal" hidden><div class="qbox"><div id="qrBig"></div><div class="qc" id="qrCode"></div><p class="sub" id="qrUrl" style="margin:6px 0 0"></p></div><button class="btn" id="qrX">닫기</button></div>
 <aside class="drawer" id="drawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>기법 카드 · 진행자 참고</b><button class="btn sm" id="methX">닫기</button></p><div id="meths"></div></aside>
 
 <aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
 
-<script src="cards.js?v=1217l"></script>
-<script src="fc.js?v=1217l"></script>
+<script src="cards.js?v=1217m"></script>
+<script src="fc.js?v=1217m"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -123,8 +163,16 @@ let selCats = pref.cats || FC.cats.map(c => c.id), selTime = pref.time ?? 0;
 if (pref.cats) FC.cats.forEach(c => { if (!(pref.known || ['열기', '나', '일', '관계', '돌아보기', '내다보기', '직접 입력']).includes(c.id) && !selCats.includes(c.id)) selCats.push(c.id); });
 const savePref = () => localStorage.fc_pref = JSON.stringify({ cats: selCats, time: selTime, known: [...FC.cats.map(c => c.id), CUSTOM.id] });
 const host = (op, data) => LP.rpc('fc_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
-function show(id) { ['login', 'home', 'room'].forEach(k => $(k).hidden = k !== id); }
+function show(id) { ['login', 'home', 'room'].forEach(k => $(k).hidden = k !== id); document.body.classList.toggle('inroom', id === 'room'); }
 const pick = a => a[Math.floor(Math.random() * a.length)];
+let joinUrl = '', pvLoaded = false;
+function loadPv() { if (pvLoaded || !joinUrl) return; pvLoaded = true; $('pvFrame').src = joinUrl + '&preview=1'; }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); ['set', 'res', 'pv'].forEach(t => $('tab-' + t).hidden = t !== b.dataset.tab); if (b.dataset.tab === 'pv') loadPv(); };
+$('pvOpen').onclick = e => { e.preventDefault(); if (joinUrl) window.open(joinUrl + '&preview=1', 'fcpv', 'width=420,height=820'); };
+$('copyUrl').onclick = () => navigator.clipboard.writeText(joinUrl).then(() => LP.toast('참여 주소를 복사했어요'));
+$('qr').onclick = () => { if (!$('qrBig').innerHTML && window.QRCode) new QRCode($('qrBig'), { text: joinUrl, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M }); $('qrModal').hidden = false; };
+$('qrX').onclick = () => $('qrModal').hidden = true;
+$('qrModal').onclick = e => { if (e.target === $('qrModal')) $('qrModal').hidden = true; };
 
 async function home() {
   clearInterval(poll); cur = null; history.replaceState(null, '', location.pathname);
@@ -151,6 +199,7 @@ async function load(first) {
     $('rTitle').textContent = s.title; $('rCode').textContent = s.code; $('rUrl').textContent = url;
     custom = s.custom || []; $('custom').value = custom.join('\n'); $('qr').innerHTML = '';
     if (window.QRCode) new QRCode($('qr'), { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    joinUrl = url; $('qrBig').innerHTML = ''; $('qrCode').textContent = s.code; $('qrUrl').textContent = url; pvLoaded = false; if (!$('tab-pv').hidden) loadPv();
     renderPrefs();
   }
   renderCard(); renderNotes();
@@ -159,11 +208,11 @@ async function load(first) {
 // 설정: 주제 묶음 · 시간
 function renderPrefs() {
   const cs = [...FC.cats, CUSTOM];
-  $('cats').innerHTML = cs.map(c => { const on = selCats.includes(c.id); return `<button class="chip ${on ? 'on' : ''}" data-c="${esc(c.id)}" style="${on ? 'background:' + c.color : ''}">${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}</button>`; }).join('');
-  $('times').innerHTML = [0, ...FC.times, ...(FC.longTimes || [])].map(t => `<button class="chip ${selTime === t ? 'on' : ''}" data-t="${t}" style="${selTime === t ? 'background:var(--accent)' : ''}">${t ? FCU.label(t) : '무작위'}</button>`).join('');
-  $('cCount').textContent = custom.length ? `(${custom.length}개)` : '';
+  $('cats').innerHTML = cs.map(c => `<button class="chip ${selCats.includes(c.id) ? 'on' : ''}" data-c="${esc(c.id)}" style="--cc:${c.color}"><i></i>${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}</button>`).join('');
+  $('times').innerHTML = [0, ...FC.times, ...(FC.longTimes || [])].map(t => `<button class="chip tchip ${selTime === t ? 'on' : ''}" data-t="${t}">${t ? FCU.label(t) : '무작위'}</button>`).join('');
+  $('cCount').textContent = custom.length ? `· ${custom.length}개` : '';
 }
-$('cats').onclick = e => { const c = e.target.dataset.c; if (!c) return; selCats = selCats.includes(c) ? selCats.filter(x => x !== c) : [...selCats, c]; savePref(); renderPrefs(); };
+$('cats').onclick = e => { const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return; selCats = selCats.includes(c) ? selCats.filter(x => x !== c) : [...selCats, c]; savePref(); renderPrefs(); };
 $('times').onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; selTime = +t; savePref(); renderPrefs(); };
 $('saveCustom').onclick = async () => {
   custom = $('custom').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200);
@@ -215,6 +264,7 @@ tick = setInterval(() => {
 // 참여자 한 줄
 function renderNotes() {
   const all = $('allNotes').checked, list = all ? N : N.filter(n => n.round === S.round);
+  const cnt = N.filter(n => n.round === S.round).length; $('resN').hidden = !cnt; $('resN').textContent = cnt;
   if (!list.length) { $('notes').innerHTML = '<li class="sub">아직 없습니다</li>'; return; }
   let last = null;
   $('notes').innerHTML = list.map(n => { const h = all && n.round !== last ? `<div class="rt">${n.round}. ${esc(n.topic)}</div>` : ''; last = n.round; return h + `<li><b>${esc(n.name || '익명')}</b>${esc(n.body)}</li>`; }).join('');
@@ -256,7 +306,7 @@ $('methBtn').onclick = () => $('drawer').hidden = false;
 $('methX').onclick = () => $('drawer').hidden = true;
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.();
 $('del').onclick = async () => { if (!confirm(`세션 ${$('rCode').textContent}와 참여자 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return; await host('delete', { id: cur }); localStorage.removeItem(usedKey()); home(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = $('pickDrawer').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = $('pickDrawer').hidden = $('qrModal').hidden = true; });
 
 const q = document.createElement('script'); q.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; q.onload = () => cur && load(true); document.head.appendChild(q);
 const sid = new URLSearchParams(location.search).get('s');

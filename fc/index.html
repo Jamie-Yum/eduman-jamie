@@ -8,15 +8,20 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css?v=1217l">
+<link rel="stylesheet" href="fc.css?v=1217m">
 <style>
 .wrap{max-width:640px}
 .join{max-width:380px;margin:12vh auto 0;text-align:center}
 .join input{font-size:28px;text-align:center;letter-spacing:.3em;margin:18px 0 12px}
-.note{margin-top:14px}
-.note textarea{min-height:80px}
+.note{margin-top:14px;border:0;border-radius:20px;box-shadow:0 1px 2px rgba(27,42,74,.06),0 8px 24px rgba(27,42,74,.06)}
+.note textarea{min-height:80px;background:#faf9f6;border-color:#ebe8e1}
+.note input{background:#faf9f6;border-color:#ebe8e1}
+.note #saveNote{padding:11px 22px;border-radius:12px;font-weight:700}
+.join input{border-radius:14px}
+.join .btn{padding:13px;border-radius:12px;font-weight:700}
 .mine{list-style:none;padding:0;margin:0}
-.mine li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:14.5px;white-space:pre-wrap}
+.mine li{background:#fff;border-radius:14px;padding:11px 15px;margin-bottom:8px;font-size:14.5px;white-space:pre-wrap;box-shadow:0 1px 2px rgba(27,42,74,.05)}
+.pvbar{position:sticky;top:0;z-index:5;margin:-20px -16px 12px;background:#1b2a4a;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:6px}
 .mine li small{display:block;color:var(--sub);font-size:12.5px;margin-bottom:2px}
 .demo-note{margin-bottom:12px;background:#fff8e6;border-color:#f2d58a;font-size:13.5px}
 .demo-note p{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap}
@@ -24,6 +29,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="pvbar" id="pvBar" hidden>참여자 화면 미리보기 · 저장되지 않아요</div>
   <section id="vJoin" class="join" hidden>
     <div class="brand">FUNCILITATION CARD</div>
     <h1>대화를 이끄는 카드</h1>
@@ -51,12 +57,13 @@
   </section>
 </div>
 
-<script src="cards.js?v=1217l"></script>
-<script src="fc.js?v=1217l"></script>
+<script src="cards.js?v=1217m"></script>
+<script src="fc.js?v=1217m"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
 const client = localStorage.fc_client || (localStorage.fc_client = crypto.randomUUID().replace(/-/g, ''));
+const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
 let code = new URLSearchParams(location.search).get('c') || '', S = {}, lastRound = null, dirty = false, picks = [], K = null;
 const hue = FCU.hue;
 const paintScore = () => {
@@ -95,7 +102,7 @@ async function loadLikes() {
   const L = await LP.rpc('fc_round', { p_code: code, p_client: client }).catch(() => null); if (!L || K !== 'like') return;
   $('likes').innerHTML = L.length ? L.map(n => `<div class="lk"><span>${esc(n.body)}</span>${n.mine ? '<em>내 답</em>' : `<button data-id="${n.id}" class="${n.liked ? 'on' : ''}">♥ ${n.likes}</button>`}</div>`).join('') : '<p class="sub">아직 답이 없어요. 먼저 남겨 보세요</p>';
 }
-$('likes').onclick = async e => { const id = e.target.closest('button')?.dataset.id; if (!id) return; e.target.disabled = true; await LP.rpc('fc_like', { p_code: code, p_client: client, p_note: id }).catch(err => LP.toast(err.message, true)); loadLikes(); };
+$('likes').onclick = async e => { const id = e.target.closest('button')?.dataset.id; if (!id) return; if (PREVIEW) return LP.toast('미리보기에서는 공감이 저장되지 않아요'); e.target.disabled = true; await LP.rpc('fc_like', { p_code: code, p_client: client, p_note: id }).catch(err => LP.toast(err.message, true)); loadLikes(); };
 $('name').value = localStorage.fc_name || '';
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -113,9 +120,9 @@ async function join() {
   if (!/^\d{4}$/.test(code)) { $('vJoin').hidden = false; return; }
   let r; try { r = await LP.rpc('fc_join', { p_code: code }); } catch (e) { return LP.toast(e.message, true); }
   if (!r) { LP.toast('코드를 확인해 주세요', true); $('vJoin').hidden = false; return; }
-  history.replaceState(null, '', '?c=' + code);
+  if (!PREVIEW) history.replaceState(null, '', '?c=' + code); else $('pvBar').hidden = false;
   $('vJoin').hidden = true; $('vCard').hidden = false; $('sTitle').textContent = r.title;
-  apply(r); loadMine(); setInterval(refresh, 2000);
+  apply(r); if (!PREVIEW) loadMine(); setInterval(refresh, 2000);
 }
 async function refresh() { try { const r = await LP.rpc('fc_join', { p_code: code }); if (r) apply(r); if (K === 'like') loadLikes(); } catch (e) {} }
 function apply(r) {
@@ -142,6 +149,7 @@ $('body').oninput = () => dirty = true;
 $('saveNote').onclick = async () => {
   const name = $('name').value.trim(); localStorage.fc_name = name;
   const body = curBody();
+  if (PREVIEW) { $('noteMsg').textContent = '미리보기라 저장하지 않았어요'; return; }
   if (code === 'demo') {
     const m = window._mine.filter(x => x.round !== S.round); m.push({ round: S.round, topic: S.topic, body });
     window._mine = m; $('mineH').hidden = false; dirty = false; $('noteMsg').textContent = '체험 모드라 저장하지 않았습니다';
