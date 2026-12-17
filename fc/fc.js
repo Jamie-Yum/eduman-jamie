@@ -24,6 +24,7 @@ const FCU = (() => {
     weather: { test: /날씨/, opts: ['☀️ 맑음', '🌤️ 구름 조금', '☁️ 흐림', '🌫️ 안개', '🌧️ 비', '⛈️ 천둥번개', '🌈 무지개'], ask: '지금 날씨를 골라 주세요' },
     word: { test: /한 단어/, opts: null, ask: '' }
   };
+  const hue = n => Math.round(4 + (n - 1) * 13);
   const kind = t => Object.keys(KINDS).find(k => KINDS[k].test.test(t || '')) || null;
   const parse = (b, k) => {
     b = b || ''; const o = k && KINDS[k].opts && KINDS[k].opts.find(o => b === o || b.startsWith(o + ' · '));
@@ -48,7 +49,11 @@ const FCU = (() => {
       const v = avg === null ? 0 : Math.round(avg), col = v >= 60 ? '#2e9e6a' : v >= 30 ? '#c99a12' : '#d0453a';
       return `<div class="board"><div class="avg"><small>평균 배터리</small><div class="batt"><i style="width:${v}%;background:${col}"></i></div><b style="color:${col}">${avg === null ? '-' : v + '%'}</b><span>${nums.length}명 응답</span></div>${bars(K.opts.map(o => parseInt(o)), cnt)}</div>`;
     }
-    return `<div class="board"><div class="avg"><small>평균</small><b>${avg === null ? '-' : avg.toFixed(1)}</b><span>${nums.length}명 응답</span></div>${bars(K.opts.map(o => parseInt(o)), cnt)}</div>`;
+    const max = Math.max(1, ...cnt), pos = avg === null ? null : (avg - 0.5) * 10;
+    return `<div class="board tb"><div class="tb-faces">${['😣', '😟', '😐', '🙂', '😄'].map(f => `<span>${f}</span>`).join('')}</div>
+      <div class="tb-row"><div class="tb-bulb" style="background:${avg === null ? '#d9d6cf' : `hsl(${hue(avg)},78%,52%)`}"><b>${avg === null ? '-' : avg.toFixed(1)}</b><small>평균</small></div>
+      <div class="tb-tube">${pos === null ? '' : `<i class="tb-mark" style="left:${pos}%"></i>`}${cnt.map((c, i) => `<div class="tb-seg ${c ? '' : 'zero'}" style="--c:hsl(${hue(i + 1)},78%,58%)"><i style="height:${c / max * 100}%"></i><em>${c || ''}</em><span>${i + 1}</span></div>`).join('')}</div></div>
+      <div class="tb-n">${nums.length}명 응답</div></div>`;
   }
-  return { esc, card, left, sync, beep, label, KINDS, kind, parse, compose, board };
+  return { esc, card, left, sync, beep, label, hue, KINDS, kind, parse, compose, board };
 })();
