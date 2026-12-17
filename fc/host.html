@@ -111,6 +111,7 @@
       <div class="ttl"><small>세션</small><b id="rTitle"></b></div>
       <button class="codepill" id="copyUrl" title="누르면 참여 주소 복사"><div><small>참여 코드</small><b id="rCode"></b></div><span id="rUrl"></span></button>
       <button class="qrbtn" id="qr" title="QR 크게 보기"></button>
+      <button class="btn sm" id="qrWin2" title="QR을 새 창으로">⧉ 새 창</button>
     </div>
     <div class="lay">
       <div>
@@ -118,7 +119,7 @@
         <div class="dock">
           <button class="btn pri" id="draw">🎲 카드 뽑기</button>
           <button class="btn" id="timer">▶ 타이머 시작</button>
-          <button class="btn" id="pickBtn">📋 골라서 띄우기</button>
+          <button class="btn" id="pickBtn">📋 대화 선택</button>
           <button class="btn" id="full">⛶ 크게 보기</button>
         </div>
         <div class="quick"><input id="quick" maxlength="300" placeholder="주제를 직접 입력해서 바로 띄우기"><button class="btn" id="quickBtn" style="white-space:nowrap">이 주제로</button></div>
@@ -146,7 +147,7 @@
     </div>
   </section>
 </div>
-<div class="modal" id="qrModal" hidden><div class="qbox"><div id="qrBig"></div><div class="qc" id="qrCode"></div><p class="sub" id="qrUrl" style="margin:6px 0 0"></p></div><button class="btn" id="qrX">닫기</button></div>
+<div class="modal" id="qrModal" hidden><div class="qbox"><div id="qrBig"></div><div class="qc" id="qrCode"></div><p class="sub" id="qrUrl" style="margin:6px 0 0"></p></div><div class="row"><button class="btn pri" id="qrWin">새 창으로 띄우기 (발표 화면용)</button><button class="btn" id="qrX">닫기</button></div></div>
 <aside class="drawer" id="drawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>기법 카드 · 진행자 참고</b><button class="btn sm" id="methX">닫기</button></p><div id="meths"></div></aside>
 
 <aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
@@ -172,6 +173,33 @@ $('pvOpen').onclick = e => { e.preventDefault(); if (joinUrl) window.open(joinUr
 $('copyUrl').onclick = () => navigator.clipboard.writeText(joinUrl).then(() => LP.toast('참여 주소를 복사했어요'));
 $('qr').onclick = () => { if (!$('qrBig').innerHTML && window.QRCode) new QRCode($('qrBig'), { text: joinUrl, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M }); $('qrModal').hidden = false; };
 $('qrX').onclick = () => $('qrModal').hidden = true;
+function openQRWindow() {
+  const code = $('rCode').textContent, title = $('rTitle').textContent || 'Funcilitation Card';
+  const w = window.open('', 'fcQR', 'width=960,height=900');
+  if (!w) return LP.toast('팝업이 막혀 있어요. 주소창 오른쪽에서 허용해 주세요', true);
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>참여 QR · ${esc(code)}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;height:100%;background:#1b2a4a;color:#fff;font-family:Pretendard,system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:2vh 3vw;box-sizing:border-box}
+h1{margin:0;font-size:clamp(20px,3.6vh,44px);font-weight:800}
+.q{background:#fff;border-radius:2vh;padding:2vh;line-height:0}
+.q img,.q canvas{width:var(--s);height:var(--s)}
+.code{font-size:clamp(28px,7vh,96px);font-weight:900;letter-spacing:.18em}
+.code small{display:block;font-size:clamp(12px,1.8vh,20px);letter-spacing:.1em;font-weight:600;opacity:.7}
+.u{font-size:clamp(12px,1.9vh,22px);opacity:.75;word-break:break-all}
+button{position:fixed;right:14px;top:14px;font:inherit;font-size:13px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;opacity:.6}
+button:hover{opacity:1}:fullscreen button{display:none}</style></head><body>
+<button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">전체 화면</button>
+<h1>${esc(title)}</h1><div class="q" id="q"></div>
+<div class="code"><small>휴대폰 카메라로 QR을 찍거나, 참여 코드를 입력하세요</small>${esc(code)}</div><div class="u">${esc(joinUrl)}</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+<script>const U=${JSON.stringify(joinUrl)};function draw(){const s=Math.round(Math.min(innerHeight*0.56,innerWidth*0.8));document.documentElement.style.setProperty('--s',s+'px');const q=document.getElementById('q');q.innerHTML='';new QRCode(q,{text:U,width:s*2,height:s*2,correctLevel:QRCode.CorrectLevel.M});}
+draw();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,150)});document.addEventListener('dblclick',()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen());<\/script>
+</body></html>`);
+  w.document.close();
+}
+$('qrWin').onclick = $('qrWin2').onclick = openQRWindow;
 $('qrModal').onclick = e => { if (e.target === $('qrModal')) $('qrModal').hidden = true; };
 
 async function home() {
