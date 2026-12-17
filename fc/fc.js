@@ -12,9 +12,9 @@ const FCU = (() => {
     const l = left(st), re = k => host ? ` <button class="re" data-re="${k}" title="이것만 다시 뽑기">↻</button>` : '';
     return `<div class="fcard" style="--c:${esc(st.color || '#1b2a4a')}"><div class="band"><span class="cat"><i></i>${esc(st.cat)}</span><span class="rd">${st.round}번째 카드</span>${re('topic')}</div>
       <div class="topic">${esc(st.topic)}</div>
-      <div class="meta"><div class="time ${l === 0 ? 'end' : ''}"><small>⏱ 시간${re('secs')}</small><b>${l === null ? label(st.secs) : l === 0 ? '시간 끝' : fmtSec(l)}</b></div>
-      <div><small>👤 먼저 말할 사람${re('first')}</small><b>${esc(st.first)}</b></div>
-      <div><small>🔁 말하는 순서${re('order')}</small><b>${esc(st.order)}</b></div></div></div>`;
+      <div class="meta"><div class="time ${l === 0 ? 'end' : ''}"><small>시간${re('secs')}</small><b>${l === null ? label(st.secs) : l === 0 ? '시간 끝' : fmtSec(l)}</b></div>
+      <div><small>먼저 말할 사람${re('first')}</small><b>${esc(st.first)}</b></div>
+      <div><small>말하는 순서${re('order')}</small><b>${esc(st.order)}</b></div></div></div>`;
   }
   function beep() { try { const a = new AudioContext(); [0, .25, .5].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .2); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); }); } catch (e) {} }
   // 응답형 카드: 주제 문구로 종류를 정함 (위에서부터 먼저 맞는 것)

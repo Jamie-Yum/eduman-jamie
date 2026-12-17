@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css?v=1217o">
+<link rel="stylesheet" href="fc.css?v=1217p">
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .top a{color:var(--sub);text-decoration:none;font-size:14px}
@@ -152,8 +152,8 @@
 
 <aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
 
-<script src="cards.js?v=1217o"></script>
-<script src="fc.js?v=1217o"></script>
+<script src="cards.js?v=1217p"></script>
+<script src="fc.js?v=1217p"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -241,7 +241,7 @@ function renderPrefs() {
   $('cCount').textContent = custom.length ? `· ${custom.length}개` : '';
 }
 $('cats').onclick = e => { const c = e.target.closest('[data-c]')?.dataset.c; if (!c) return; selCats = selCats.includes(c) ? selCats.filter(x => x !== c) : [...selCats, c]; savePref(); renderPrefs(); };
-$('times').onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; selTime = +t; savePref(); renderPrefs(); };
+$('times').onclick = e => { const t = e.target.dataset.t; if (t === undefined) return; selTime = +t; savePref(); renderPrefs(); if (selTime && S && S.topic && S.secs !== selTime) { const st = { ...S, secs: selTime }; delete st.started_at; save(st); } };
 $('saveCustom').onclick = async () => {
   custom = $('custom').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 200);
   try { await host('custom', { id: cur, custom }); if (custom.length && !selCats.includes(CUSTOM.id)) { selCats.push(CUSTOM.id); savePref(); } renderPrefs(); LP.toast('저장했습니다'); } catch (e) { LP.toast(e.message, true); }
