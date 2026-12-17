@@ -47,8 +47,8 @@ ${show ? `<div class="bl-cms">${p.comments.map(c => `<div class="bl-cm" data-cid
     const oo = { ...o, sections: base, locked: D.locked };
     el.innerHTML = (secs.length > 1 ? `<div class="secnav">${secs.map((s, i) => `<button data-act="jump" data-i="${i}">${esc(s)}</button>`).join('')}</div>` : '') + `<div class="cols">${secs.map(s => {
       const ps = D.posts.filter(p => secOf(p) === s);
-      return `<section class="col"><div class="col-h"><b>${esc(s)}</b><em>${ps.length}</em>${D.locked && !o.host ? '' : `<button data-act="add" data-sec="${esc(s)}" title="이 섹션에 글쓰기">+</button>`}</div>${ps.map(p => card(p, oo)).join('') || '<div class="none">아직 글이 없어요</div>'}</section>`;
-    }).join('')}</div>`;
+      return `<section class="col"><div class="col-h">${o.host ? `<b class="ed" data-act="rsec" data-sec="${esc(s)}" title="눌러서 이름 바꾸기">${esc(s)} <small>✏️</small></b>` : `<b>${esc(s)}</b>`}<em>${ps.length}</em>${D.locked && !o.host ? '' : `<button data-act="add" data-sec="${esc(s)}" title="이 섹션에 글쓰기">+</button>`}</div>${ps.map(p => card(p, oo)).join('') || '<div class="none">아직 글이 없어요</div>'}</section>`;
+    }).join('')}${o.host ? '<button class="col addcol" data-act="asec">+ 섹션 추가</button>' : ''}</div>`;
   }
 
   // 사진 압축: 긴 변 1280px, 200KB 안팎 (아이폰 HEIC 포함)
@@ -149,13 +149,28 @@ ${show ? `<div class="bl-cms">${p.comments.map(c => `<div class="bl-cm" data-cid
     pv.hidden = !src;
     pv.innerHTML = src ? `<img src="${src}" alt=""><button type="button" title="사진 빼기">✕</button>${st.blob ? `<small>${Math.round(st.blob.size / 1024)}KB로 줄였어요</small>` : ''}` : '';
   }
-  const busy = () => (sheet && !sheet.hidden) || !!document.querySelector('.bl-lb') || (document.activeElement && document.activeElement.matches('[data-cmi]') && document.activeElement.value);
+  const busy = () => (sheet && !sheet.hidden) || !!document.querySelector('.bl-lb') || (document.activeElement && (document.activeElement.matches('[data-secin]') || (document.activeElement.matches('[data-cmi]') && document.activeElement.value)));
 
   // 카드 안 공통 동작 (좋아요·댓글·사진·영상). 진행자 전용 동작은 o.extra 로
   function bind(el, o) {
     const run = async (act, id, t) => {
       const P = o.data().posts.find(p => p.id === id);
       if (act === 'jump') return el.querySelectorAll('.col')[t.dataset.i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+      if (act === 'rsec') {
+        const old = t.dataset.sec, i = document.createElement('input');
+        i.value = old; i.maxLength = 60; i.className = 'secin'; i.setAttribute('data-secin', '');
+        t.replaceWith(i); i.focus(); i.select();
+        let done = false;
+        const fin = async save => {
+          if (done) return; done = true; i.onblur = null; i.blur();
+          const v = i.value.trim();
+          if (save && v && v !== old) { try { await o.extra('rsec', null, { from: old, to: v }); } catch (err) { LP.toast(msg(err), true); } }
+          o.render(); o.reload();
+        };
+        i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') fin(false); };
+        i.onblur = () => fin(true);
+        return;
+      }
       if (act === 'img') return lightbox(`<img src="${esc(t.dataset.src)}" alt="">`);
       if (act === 'play') return lightbox(`<iframe class="${t.dataset.tall ? 'tall' : ''}" src="${esc(t.dataset.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`);
       if (act === 'add') return compose({ code: o.code(), sections: o.data().sections.length ? o.data().sections : [t.dataset.sec], section: t.dataset.sec, name: o.name, done: o.reload });

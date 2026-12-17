@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="fc.css?v=1217n">
+<link rel="stylesheet" href="fc.css?v=1217o">
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .top a{color:var(--sub);text-decoration:none;font-size:14px}
@@ -152,8 +152,8 @@
 
 <aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
 
-<script src="cards.js?v=1217n"></script>
-<script src="fc.js?v=1217n"></script>
+<script src="cards.js?v=1217o"></script>
+<script src="fc.js?v=1217o"></script>
 <script src="../room/lp.js"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -210,11 +210,11 @@ async function home() {
 }
 $('loginBtn').onclick = () => { LP.admin.set($('pw').value); home(); };
 $('pw').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
-$('create').onclick = async () => { try { const r = await host('create', { title: $('nTitle').value.trim() }); $('nTitle').value = ''; open(r.id); } catch (e) { LP.toast(e.message, true); } };
-$('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
+$('create').onclick = async () => { try { const r = await host('create', { title: $('nTitle').value.trim() }); $('nTitle').value = ''; openRoom(r.id); } catch (e) { LP.toast(e.message, true); } };
+$('list').onclick = e => { const r = e.target.closest('.row'); if (r) openRoom(r.dataset.id); };
 $('back').onclick = home;
 
-async function open(id) {
+async function openRoom(id) {
   cur = id; history.replaceState(null, '', '?s=' + id); show('room');
   await load(true); clearInterval(poll); poll = setInterval(load, 4000);
 }
@@ -338,7 +338,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = 
 
 const q = document.createElement('script'); q.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; q.onload = () => cur && load(true); document.head.appendChild(q);
 const sid = new URLSearchParams(location.search).get('s');
-if (!LP.admin.get()) show('login'); else if (sid) host('list').then(() => open(sid)).catch(() => { LP.admin.set(''); show('login'); }); else home();
+if (!LP.admin.get()) show('login'); else if (sid) host('list').then(() => openRoom(sid)).catch(() => { LP.admin.set(''); show('login'); }); else home();
 </script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="bl.css?v=1217a">
+<link rel="stylesheet" href="bl.css?v=1217b">
 <style>
 .wrap{max-width:none;padding:20px 22px 110px}
 .top a{color:var(--sub);text-decoration:none;font-size:14px}.top .back{display:inline-block;margin-bottom:10px}
@@ -96,7 +96,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
-<script src="bl.js?v=1217a"></script>
+<script src="bl.js?v=1217b"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
 const host = (op, data) => LP.rpc('bl_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
@@ -113,12 +113,12 @@ $('loginBtn').onclick = () => { LP.admin.set($('pw').value); home(); };
 $('pw').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
 $('create').onclick = async () => {
   const secs = $('nSecs').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12);
-  try { const r = await host('create', { title: $('nTitle').value.trim(), sections: secs.length ? secs : ['자유롭게'] }); $('nTitle').value = ''; open(r.id); } catch (e) { LP.toast(e.message, true); }
+  try { const r = await host('create', { title: $('nTitle').value.trim(), sections: secs.length ? secs : ['자유롭게'] }); $('nTitle').value = ''; openRoom(r.id); } catch (e) { LP.toast(e.message, true); }
 };
-$('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
+$('list').onclick = e => { const r = e.target.closest('.row'); if (r) openRoom(r.dataset.id); };
 $('back').onclick = home;
 
-async function open(id) { cur = id; last = ''; history.replaceState(null, '', '?b=' + id); show('room'); await load(true); clearInterval(poll); poll = setInterval(load, 3000); }
+async function openRoom(id) { cur = id; last = ''; history.replaceState(null, '', '?b=' + id); show('room'); await load(true); clearInterval(poll); poll = setInterval(load, 3000); }
 async function load(first) {
   if (!first && BL.busy()) return;
   let r; try { r = await host('get', { id: cur, client: BL.client }); } catch (e) { return LP.toast(e.message, true); }
@@ -147,6 +147,17 @@ BL.bind($('board'), {
     else if (act === 'move') await host('post', { post: id, section: t.value });
     else if (act === 'hdel') { if (confirm('이 글을 삭제할까요? 되돌릴 수 없습니다')) await host('unpost', { post: id }); }
     else if (act === 'cdel') await host('uncomment', { comment: id });
+    else if (act === 'rsec') {
+      const base = B.sections.length ? B.sections : ['자유롭게'];
+      if (base.includes(t.to)) return LP.toast('같은 이름의 섹션이 이미 있어요', true);
+      await host('update', { id: cur, sections: base.map(s => s === t.from ? t.to : s) });
+      await host('update', { id: cur, rename: { from: t.from, to: t.to } });
+    } else if (act === 'asec') {
+      const n = (prompt('새 섹션 이름') || '').trim().slice(0, 60); if (!n) return;
+      const base = B.sections.length ? B.sections : ['자유롭게'];
+      if (base.includes(n)) return LP.toast('같은 이름의 섹션이 이미 있어요', true);
+      await host('update', { id: cur, sections: [...base, n] });
+    }
   }
 });
 $('write').onclick = () => {
@@ -214,7 +225,7 @@ draw();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,15
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('setDrawer').hidden = $('qrModal').hidden = true; document.querySelector('.bl-lb')?.remove(); } });
 
 const sid = new URLSearchParams(location.search).get('b');
-if (LP.admin.get()) { if (sid) open(sid); else home(); } else show('login');
+if (LP.admin.get()) { if (sid) openRoom(sid); else home(); } else show('login');
 </script>
 </body>
 </html>
