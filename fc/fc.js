@@ -17,15 +17,38 @@ const FCU = (() => {
       <div><small>🔁 말하는 순서${re('order')}</small><b>${esc(st.order)}</b></div></div></div>`;
   }
   function beep() { try { const a = new AudioContext(); [0, .25, .5].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.2, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .2); o.start(a.currentTime + t); o.stop(a.currentTime + t + .2); }); } catch (e) {} }
-  // 점수 카드: 주제에 '1~10점'이 들어 있으면 참여자가 점수를 고름. 저장은 '7점 · 한 줄'
-  const isScore = t => /1\s*~\s*10\s*점/.test(t || '');
-  const parse = b => { const m = /^(10|[1-9])점(?: · ([\s\S]*))?$/.exec(b || ''); return m ? { score: +m[1], text: m[2] || '' } : { score: null, text: b || '' }; };
-  const compose = (score, text) => score ? `${score}점${text ? ' · ' + text : ''}` : text;
-  function board(notes) {
-    const sc = notes.map(n => parse(n.body).score).filter(Boolean);
-    const cnt = Array.from({ length: 10 }, (_, i) => sc.filter(x => x === i + 1).length), max = Math.max(1, ...cnt);
-    const avg = sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '-';
-    return `<div class="board"><div class="avg"><small>평균</small><b>${avg}</b><span>${sc.length}명 응답</span></div><div class="bars">${cnt.map((c, i) => `<div><em>${c || ''}</em><i style="height:${c / max * 100}%"></i><span>${i + 1}</span></div>`).join('')}</div></div>`;
+  // 응답형 카드: 주제 문구로 종류를 정함. 저장은 '선택값 · 한 줄'
+  const KINDS = {
+    score: { test: /1\s*~\s*10\s*점/, opts: Array.from({ length: 10 }, (_, i) => `${i + 1}점`), ask: '점수를 골라 주세요', scale: ['1 😞 별로', '최고 😄 10'] },
+    pct: { test: /%/, opts: Array.from({ length: 11 }, (_, i) => `${i * 10}%`), ask: '배터리 잔량을 골라 주세요', scale: ['0% 방전 🪫', '완충 🔋 100%'] },
+    weather: { test: /날씨/, opts: ['☀️ 맑음', '🌤️ 구름 조금', '☁️ 흐림', '🌫️ 안개', '🌧️ 비', '⛈️ 천둥번개', '🌈 무지개'], ask: '지금 날씨를 골라 주세요' },
+    word: { test: /한 단어/, opts: null, ask: '' }
+  };
+  const kind = t => Object.keys(KINDS).find(k => KINDS[k].test.test(t || '')) || null;
+  const parse = (b, k) => {
+    b = b || ''; const o = k && KINDS[k].opts && KINDS[k].opts.find(o => b === o || b.startsWith(o + ' · '));
+    return o ? { pick: o, text: b.slice(o.length + 3) } : { pick: null, text: b };
+  };
+  const compose = (pick, text) => pick ? `${pick}${text ? ' · ' + text : ''}` : text;
+  const bars = (labels, cnt, cls = '') => { const max = Math.max(1, ...cnt); return `<div class="bars ${cls}" style="grid-template-columns:repeat(${labels.length},1fr)">${cnt.map((c, i) => `<div><em>${c || ''}</em><i style="height:${c / max * 100}%"></i><span>${labels[i]}</span></div>`).join('')}</div>`; };
+  function board(notes, k) {
+    const K = KINDS[k]; if (!K) return '';
+    if (k === 'word') {
+      const m = {}; notes.forEach(n => { const w = (n.body || '').trim().split(/\n/)[0].slice(0, 20); if (w) m[w] = (m[w] || 0) + 1; });
+      const ws = Object.entries(m).sort((a, b) => b[1] - a[1]), max = ws.length ? ws[0][1] : 1;
+      return `<div class="board cloud">${ws.length ? ws.map(([w, c], i) => `<span style="font-size:${18 + 26 * c / max}px;color:${['#1b2a4a', '#2f6fd6', '#2e9e6a', '#d0453a', '#7c4dcc', '#e07b24', '#d4558a'][i % 7]}">${esc(w)}${c > 1 ? `<sup>${c}</sup>` : ''}</span>`).join('') : '<p class="sub">한 단어가 모이면 여기에 크게 보입니다</p>'}</div>`;
+    }
+    const picks = notes.map(n => parse(n.body, k).pick).filter(Boolean), cnt = K.opts.map(o => picks.filter(p => p === o).length);
+    if (k === 'weather') {
+      const top = Math.max(...cnt), best = top ? K.opts.filter((o, i) => cnt[i] === top).map(o => o.split(' ')[0]).join(' ') : '-';
+      return `<div class="board"><div class="avg"><small>가장 많은 날씨</small><b class="emo">${best}</b><span>${picks.length}명 응답</span></div>${bars(K.opts.map(o => o.split(' ')[0]), cnt, 'emo')}</div>`;
+    }
+    const nums = picks.map(p => parseInt(p)), avg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+    if (k === 'pct') {
+      const v = avg === null ? 0 : Math.round(avg), col = v >= 60 ? '#2e9e6a' : v >= 30 ? '#c99a12' : '#d0453a';
+      return `<div class="board"><div class="avg"><small>평균 배터리</small><div class="batt"><i style="width:${v}%;background:${col}"></i></div><b style="color:${col}">${avg === null ? '-' : v + '%'}</b><span>${nums.length}명 응답</span></div>${bars(K.opts.map(o => parseInt(o)), cnt)}</div>`;
+    }
+    return `<div class="board"><div class="avg"><small>평균</small><b>${avg === null ? '-' : avg.toFixed(1)}</b><span>${nums.length}명 응답</span></div>${bars(K.opts.map(o => parseInt(o)), cnt)}</div>`;
   }
-  return { esc, card, left, sync, beep, label, isScore, parse, compose, board };
+  return { esc, card, left, sync, beep, label, KINDS, kind, parse, compose, board };
 })();
