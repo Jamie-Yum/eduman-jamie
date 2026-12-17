@@ -42,11 +42,23 @@
 #stage:fullscreen .fcard .topic{font-size:min(5vw,60px)}
 #stage:fullscreen .fcard .meta b{font-size:min(2.4vw,28px)}
 #stage:fullscreen .fcard .time b{font-size:min(4vw,48px)}
-.pk{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:14.5px;cursor:pointer}
-.pk:hover{border-color:var(--accent);background:var(--accent-soft)}
-.pk.used{color:var(--sub)}.pk.used::after{content:' ✓';font-size:12px}
-.pk.now{border-color:var(--accent);font-weight:700}
-.drawer h5{margin:16px 0 8px;font-size:14px}
+#pickDrawer{width:min(500px,94vw);padding:0;background:#f7f6f3}
+.pk-head{position:sticky;top:0;z-index:2;background:#fff;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.pk-jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pk-jump button{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer}
+#picks{padding:6px 14px 24px}
+.pk-cat{background:#fff;border-radius:14px;margin-top:14px;overflow:hidden;border:1px solid var(--line);border-top:4px solid var(--c);scroll-margin-top:150px}
+.pk-cat h5{margin:0;padding:12px 16px 8px;font-size:16px;color:var(--c);display:flex;align-items:baseline;gap:8px}
+.pk-cat h5 small{font-size:12.5px;color:var(--sub);font-weight:500}
+.pk-cat h5 em{margin-left:auto;font-style:normal;font-size:12px;color:var(--sub);font-weight:500}
+.pk{display:flex;gap:12px;align-items:baseline;padding:11px 16px;border-top:1px solid #f0eee9;font-size:15.5px;line-height:1.45;cursor:pointer}
+.pk i{font-style:normal;font-size:12px;font-weight:700;color:var(--c);min-width:18px;font-variant-numeric:tabular-nums}
+.pk span{flex:1}
+.pk:hover{background:var(--accent-soft)}
+.pk.used span{color:#9a9a9a}
+.pk.used::after{content:'씀';font-size:11px;color:#9a9a9a;border:1px solid #ddd;border-radius:999px;padding:0 7px}
+.pk.now{background:#fffbea}.pk.now span{font-weight:700}
+.pk.now::after{content:'지금';font-size:11px;color:#fff;background:var(--c);border-radius:999px;padding:0 7px}
 .empty{color:var(--sub);text-align:center;padding:30px 0}
 @media (max-width:900px){.lay{grid-template-columns:1fr}}
 </style>
@@ -96,9 +108,9 @@
 </div>
 <aside class="drawer" id="drawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>기법 카드 · 진행자 참고</b><button class="btn sm" id="methX">닫기</button></p><div id="meths"></div></aside>
 
-<aside class="drawer" id="pickDrawer" hidden><p style="display:flex;justify-content:space-between;align-items:center;margin-top:0"><b>카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><p class="sub" style="font-size:12px;margin:6px 0 0">✓ 이 세션에서 이미 쓴 카드</p><div id="picks"></div></aside>
+<aside class="drawer" id="pickDrawer" hidden><div class="pk-head"><p style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><b style="font-size:17px">카드 목록 · 눌러서 띄우기</b><button class="btn sm" id="pickX">닫기</button></p><input id="pickQ" placeholder="주제 검색"><div class="pk-jump" id="pickJump"></div></div><div id="picks"></div></aside>
 
-<script src="cards.js"></script>
+<script src="cards.js?v=1217"></script>
 <script src="fc.js"></script>
 <script src="../room/lp.js"></script>
 <script>
@@ -219,12 +231,14 @@ function renderPick() {
   pickCats = [...FC.cats, { ...CUSTOM, topics: custom }];
   $('picks').innerHTML = pickCats.map((c, ci) => {
     const rows = c.topics.map((t, ti) => [t, ti]).filter(([t]) => !q || t.includes(q));
-    return rows.length ? `<h5 style="color:${c.color}">${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}</h5>` + rows.map(([t, ti]) => `<div class="pk ${used.includes(t) ? 'used' : ''} ${S.topic === t ? 'now' : ''}" data-ci="${ci}" data-ti="${ti}">${esc(t)}</div>`).join('') : '';
+    return rows.length ? `<section class="pk-cat" id="pkc${ci}" style="--c:${c.color}"><h5>${c.id === CUSTOM.id ? '✏️ ' : ''}${esc(c.id)}<small>${esc(c.desc || '')}</small><em>${rows.length}장</em></h5>` + rows.map(([t, ti]) => `<div class="pk ${S.topic === t ? 'now' : used.includes(t) ? 'used' : ''}" data-ci="${ci}" data-ti="${ti}"><i>${String(ti + 1).padStart(2, '0')}</i><span>${esc(t)}</span></div>`).join('') + '</section>' : '';
   }).join('') || '<p class="empty">맞는 주제가 없습니다</p>';
+  $('pickJump').innerHTML = pickCats.map((c, ci) => $('pkc' + ci) ? `<button data-j="${ci}" style="background:${c.color}">${esc(c.id)}</button>` : '').join('');
 }
 $('pickBtn').onclick = () => { $('pickQ').value = ''; renderPick(); $('pickDrawer').hidden = false; };
 $('pickX').onclick = () => $('pickDrawer').hidden = true;
 $('pickQ').oninput = renderPick;
+$('pickJump').onclick = e => { const j = e.target.dataset.j; if (j) $('pkc' + j).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('picks').onclick = e => {
   const el = e.target.closest('.pk'); if (!el) return;
   const c = pickCats[el.dataset.ci], t = c.topics[el.dataset.ti];
