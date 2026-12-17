@@ -25,6 +25,7 @@ create table if not exists bl_posts (
   created_at timestamptz not null default now()
 );
 alter table bl_boards add column if not exists image text not null default '';
+alter table bl_boards add column if not exists sec_images jsonb not null default '{}';
 create index if not exists bl_posts_board on bl_posts(board_id);
 create table if not exists bl_likes (
   post_id uuid not null references bl_posts(id) on delete cascade,
@@ -63,7 +64,7 @@ $$;
 
 create or replace function bl_board(p_code text, p_client text) returns jsonb
 language sql security definer set search_path = public as $$
-  select jsonb_build_object('title', b.title, 'intro', b.intro, 'image', b.image, 'sections', b.sections, 'locked', b.locked,
+  select jsonb_build_object('title', b.title, 'intro', b.intro, 'image', b.image, 'sec_images', b.sec_images, 'sections', b.sections, 'locked', b.locked,
     'posts', bl__posts(b.id, p_client, false))
   from bl_boards b where b.code = p_code;
 $$;
@@ -180,6 +181,13 @@ begin
     where id = (d->>'id')::uuid;
     if d ? 'rename' then
       update bl_posts set section = d->'rename'->>'to' where board_id = (d->>'id')::uuid and section = d->'rename'->>'from';
+      update bl_boards set sec_images = (sec_images - (d->'rename'->>'from')) || jsonb_build_object(d->'rename'->>'to', sec_images->(d->'rename'->>'from'))
+      where id = (d->>'id')::uuid and sec_images ? (d->'rename'->>'from');
+    end if;
+    if d ? 'sec_image' then
+      update bl_boards set sec_images = case when coalesce(d->'sec_image'->>'image', '') = '' then sec_images - (d->'sec_image'->>'sec')
+        else sec_images || jsonb_build_object(left(d->'sec_image'->>'sec', 60), d->'sec_image'->>'image') end
+      where id = (d->>'id')::uuid and (coalesce(d->'sec_image'->>'image', '') = '' or d->'sec_image'->>'image' ~ ('^b/' || code || '/[a-z0-9-]+\.(webp|jpg)$'));
     end if;
     return 'true';
   elsif p_op = 'post' then

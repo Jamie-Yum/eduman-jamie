@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="../vt/vt.css">
-<link rel="stylesheet" href="bl.css?v=1217c">
+<link rel="stylesheet" href="bl.css?v=1217d">
 <style>
 .wrap{max-width:none;padding:20px 22px 110px}
 .top a{color:var(--sub);text-decoration:none;font-size:14px}.top .back{display:inline-block;margin-bottom:10px}
@@ -96,7 +96,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
-<script src="bl.js?v=1217c"></script>
+<script src="bl.js?v=1217d"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc;
 const host = (op, data) => LP.rpc('bl_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
@@ -123,7 +123,7 @@ async function load(first) {
   if (!first && BL.busy()) return;
   let r; try { r = await host('get', { id: cur, client: BL.client }); } catch (e) { return LP.toast(e.message, true); }
   if (!r) return home();
-  B = r.board; D = { title: B.title, intro: B.intro, image: B.image, sections: B.sections, locked: B.locked, posts: r.posts };
+  B = r.board; D = { title: B.title, intro: B.intro, image: B.image, sec_images: B.sec_images || {}, sections: B.sections, locked: B.locked, posts: r.posts };
   if (first) {
     joinUrl = new URL('./?c=' + B.code, location.href).href;
     $('rCode').textContent = B.code; $('rUrl').textContent = joinUrl; $('qrCode').textContent = B.code; $('qrUrl').textContent = joinUrl;
@@ -149,6 +149,10 @@ BL.bind($('board'), {
     else if (act === 'move') await host('post', { post: id, section: t.value });
     else if (act === 'hdel') { if (confirm('이 글을 삭제할까요? 되돌릴 수 없습니다')) await host('unpost', { post: id }); }
     else if (act === 'cdel') await host('uncomment', { comment: id });
+    else if (act === 'secimg') {
+      if (B.locked) throw new Error('작성 마감 상태에서는 사진을 올릴 수 없어요');
+      await host('update', { id: cur, sec_image: { sec: t.sec, image: t.path } });
+    } else if (act === 'secimgdel') await host('update', { id: cur, sec_image: { sec: t.dataset.sec, image: '' } });
     else if (act === 'rsec') {
       const base = B.sections.length ? B.sections : ['자유롭게'];
       if (base.includes(t.to)) return LP.toast('같은 이름의 섹션이 이미 있어요', true);

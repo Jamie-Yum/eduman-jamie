@@ -47,7 +47,7 @@ ${show ? `<div class="bl-cms">${p.comments.map(c => `<div class="bl-cm" data-cid
     const oo = { ...o, sections: base, locked: D.locked };
     el.innerHTML = (secs.length > 1 ? `<div class="secnav">${secs.map((s, i) => `<button data-act="jump" data-i="${i}">${esc(s)}</button>`).join('')}</div>` : '') + `<div class="cols">${secs.map(s => {
       const ps = D.posts.filter(p => secOf(p) === s);
-      return `<section class="col"><div class="col-h">${o.host ? `<b class="ed" data-act="rsec" data-sec="${esc(s)}" title="눌러서 이름 바꾸기">${esc(s)} <small>✏️</small></b>` : `<b>${esc(s)}</b>`}<em>${ps.length}</em>${D.locked && !o.host ? '' : `<button data-act="add" data-sec="${esc(s)}" title="이 섹션에 글쓰기">+</button>`}</div>${ps.map(p => card(p, oo)).join('') || '<div class="none">아직 글이 없어요</div>'}</section>`;
+      return `<section class="col"><div class="col-h">${o.host ? `<b class="ed" data-act="rsec" data-sec="${esc(s)}" title="눌러서 이름 바꾸기">${esc(s)} <small>✏️</small></b>` : `<b>${esc(s)}</b>`}<em>${ps.length}</em>${o.host ? `<label class="secph" title="섹션 사진 ${D.sec_images?.[s] ? '바꾸기' : '넣기'}">📷<input type="file" accept="image/*" data-secfile="${esc(s)}" hidden></label>` : ''}${D.locked && !o.host ? '' : `<button data-act="add" data-sec="${esc(s)}" title="이 섹션에 글쓰기">+</button>`}</div>${D.sec_images?.[s] ? `<div class="secimg"><img src="${imgUrl(D.sec_images[s])}" data-act="img" data-src="${imgUrl(D.sec_images[s])}" loading="lazy" alt="">${o.host ? `<button data-act="secimgdel" data-sec="${esc(s)}" title="사진 빼기">✕</button>` : ''}</div>` : ''}${ps.map(p => card(p, oo)).join('') || '<div class="none">아직 글이 없어요</div>'}</section>`;
     }).join('')}${o.host ? '<button class="col addcol" data-act="asec">+ 섹션 추가</button>' : ''}</div>`;
   }
 
@@ -191,7 +191,10 @@ ${show ? `<div class="bl-cms">${p.comments.map(c => `<div class="bl-cm" data-cid
       } catch (err) { LP.toast(msg(err), true); }
     };
     el.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT') return; run(t.dataset.act, t.closest('[data-id]')?.dataset.id, t); });
-    el.addEventListener('change', e => { const t = e.target.closest('select[data-act]'); if (t) run(t.dataset.act, t.closest('[data-id]').dataset.id, t); });
+    el.addEventListener('change', async e => {
+      const f = e.target.closest('input[data-secfile]');
+      if (f) { const file = f.files[0]; f.value = ''; if (!file || !o.extra) return; LP.toast('사진 올리는 중...'); try { await o.extra('secimg', null, { sec: f.dataset.secfile, path: await upload(o.code(), await compress(file)) }); o.reload(); } catch (err) { LP.toast(msg(err), true); } return; }
+      const t = e.target.closest('select[data-act]'); if (t) run(t.dataset.act, t.closest('[data-id]').dataset.id, t); });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-cmi]')) { e.preventDefault(); run('csend', e.target.closest('[data-id]').dataset.id, e.target); } });
   }
 
