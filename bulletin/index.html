@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BULLETIN</title>
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../vt/vt.css">
+<link rel="stylesheet" href="bl.css?v=1217a">
+<style>
+.wrap{max-width:none;padding:20px 18px 110px}
+.join{max-width:380px;margin:12vh auto 0;text-align:center}
+.join input{font-size:28px;text-align:center;letter-spacing:.3em;margin:18px 0 12px;border-radius:14px}
+.join .btn{width:100%;justify-content:center;padding:13px;border-radius:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="vJoin" class="join" hidden>
+    <div class="brand">BULLETIN</div>
+    <h1>함께 채우는 게시판</h1>
+    <p class="sub">진행자가 알려 준 4자리 코드를 입력하세요</p>
+    <input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    <button class="btn pri" id="go">입장</button>
+  </section>
+  <section id="vBoard" hidden>
+    <div class="bl-head"><div><div class="brand">BULLETIN</div><h1 id="bTitle"></h1><p class="bl-intro" id="bIntro"></p></div></div>
+    <div class="bl-lock" id="bLock" hidden>작성이 마감되었습니다. 글은 계속 볼 수 있어요.</div>
+    <div id="board"></div>
+  </section>
+</div>
+<button class="fab" id="write" hidden>+ 글쓰기</button>
+<script src="../room/lp.js"></script>
+<script src="bl.js?v=1217a"></script>
+<script>
+const $ = id => document.getElementById(id);
+let code = new URLSearchParams(location.search).get('c') || '', D = null, last = '';
+async function enter() {
+  let r; try { r = await LP.rpc('bl_board', { p_code: code, p_client: BL.client }); } catch (e) { return LP.toast(e.message, true); }
+  if (!r) { $('vJoin').hidden = false; $('vBoard').hidden = true; if (code) LP.toast('코드를 확인해 주세요', true); return; }
+  history.replaceState(null, '', '?c=' + code);
+  $('vJoin').hidden = true; $('vBoard').hidden = false;
+  apply(r); setInterval(load, 3000);
+}
+async function load() { if (BL.busy()) return; const r = await LP.rpc('bl_board', { p_code: code, p_client: BL.client }).catch(() => null); if (r) apply(r); }
+function apply(r) { D = r; const k = JSON.stringify(r); if (k === last) return; last = k; render(); }
+function render() {
+  document.title = D.title + ' · BULLETIN';
+  $('bTitle').textContent = D.title; $('bIntro').textContent = D.intro; $('bIntro').hidden = !D.intro;
+  $('bLock').hidden = !D.locked; $('write').hidden = D.locked;
+  BL.board($('board'), D);
+}
+BL.bind($('board'), { code: () => code, data: () => D, render, reload: () => { last = ''; load(); } });
+$('write').onclick = () => BL.compose({ code, sections: D.sections.length ? D.sections : ['자유롭게'], done: () => { last = ''; load(); } });
+$('go').onclick = () => { code = $('code').value.trim(); if (/^\d{4}$/.test(code)) enter(); else LP.toast('4자리 숫자를 입력해 주세요', true); };
+$('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+if (code) enter(); else $('vJoin').hidden = false;
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BULLETIN · 진행자</title>
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../vt/vt.css">
+<link rel="stylesheet" href="bl.css?v=1217a">
+<style>
+.wrap{max-width:none;padding:20px 22px 110px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}.top .back{display:inline-block;margin-bottom:10px}
+.inroom .top .brand,.inroom .top h1{display:none}
+.homew{max-width:760px}
+.list .row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
+.list .row:hover{border-color:var(--accent)}
+.list .code{font-weight:800;font-size:20px;color:var(--accent);letter-spacing:.08em;width:70px}
+.list .t{flex:1}.list .t span{font-size:13px;color:var(--sub);display:block}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.newb{display:grid;gap:8px;margin-bottom:16px}
+.bar{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 12px 10px 14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(27,42,74,.06),0 6px 20px rgba(27,42,74,.05);flex-wrap:wrap}
+.bar .ttl{flex:1;min-width:160px}.bar .ttl small{display:block;font-size:11.5px;color:var(--sub);font-weight:700;letter-spacing:.06em}
+.bar .ttl b{font-size:17px;display:block}
+.codepill{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:14px;padding:8px 16px;cursor:pointer;border:0;font:inherit;text-align:left}
+.codepill small{font-size:11px;opacity:.75;display:block;font-weight:700;letter-spacing:.06em}
+.codepill b{font-size:28px;letter-spacing:.14em;line-height:1.1}
+.codepill span{font-size:12px;opacity:.75;max-width:230px;word-break:break-all}
+.qrbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;cursor:zoom-in}
+.qrbtn img,.qrbtn canvas{display:block;width:56px;height:56px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#stage:fullscreen{background:var(--bg);padding:3vh 2vw;overflow:auto}
+#stage:fullscreen .col{flex-basis:min(380px,30vw)}
+#stage:fullscreen .bl-post p{font-size:17px}#stage:fullscreen .bl-post .tt{font-size:19px}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,94vw);background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.15);z-index:45;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.drawer h4{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.secs{display:grid;gap:6px}.secs div{display:flex;gap:6px}.secs button{border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;padding:0 10px}
+#qrModal .qbox{background:#fff;border-radius:24px;padding:28px 32px;text-align:center;color:var(--ink)}
+#qrModal #qrBig img,#qrModal #qrBig canvas{width:min(62vh,420px)!important;height:auto!important;margin:0 auto}
+#qrModal .qc{font-size:56px;font-weight:800;letter-spacing:.18em;color:var(--accent);line-height:1.1;margin-top:12px}
+.empty{color:var(--sub);text-align:center;padding:30px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../tools.html" class="back">← 강의 도구</a><div class="brand">BULLETIN · 진행자</div><h1>함께 채우는 게시판</h1></div>
+
+  <section id="login" class="card" style="max-width:380px" hidden>
+    <p style="margin-top:0">관리자 비밀번호 (강의 협업 공간과 같음)</p>
+    <input type="password" id="pw" autocomplete="current-password">
+    <p><button class="btn pri" id="loginBtn">들어가기</button></p>
+  </section>
+
+  <section id="home" class="homew" hidden>
+    <div class="card newb">
+      <input id="nTitle" maxlength="100" placeholder="보드 제목 (예: 12월 워크숍 회고)">
+      <textarea id="nSecs" rows="3" placeholder="섹션 (한 줄에 하나)">잘된 점
+아쉬운 점
+다음에 해 볼 것</textarea>
+      <p style="margin:0;display:flex;gap:8px;align-items:center"><button class="btn pri" id="create">보드 만들기</button><span class="sub" style="font-size:13px">섹션은 나중에 바꿀 수 있어요</span></p>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="room" hidden>
+    <div class="bar">
+      <button class="btn sm" id="back">← 목록</button>
+      <div class="ttl"><small>보드</small><b id="rTitle"></b></div>
+      <button class="codepill" id="copyUrl" title="누르면 참여 주소 복사"><div><small>참여 코드</small><b id="rCode"></b></div><span id="rUrl"></span></button>
+      <button class="qrbtn" id="qr" title="QR 크게 보기"></button>
+      <button class="btn sm" id="qrWin2">⧉ 새 창</button>
+    </div>
+    <div class="tools">
+      <button class="btn pri" id="write">+ 글쓰기</button>
+      <button class="btn" id="lock"></button>
+      <button class="btn" id="full">⛶ 크게 보기</button>
+      <button class="btn" id="setBtn">⚙ 보드 설정</button>
+      <button class="btn" id="csv">CSV 저장</button>
+      <span class="sub" id="stat" style="align-self:center;font-size:13px"></span>
+    </div>
+    <div id="stage"><div class="bl-head"><div><h1 id="sTitle"></h1><p class="bl-intro" id="sIntro"></p></div></div><div id="board"></div></div>
+  </section>
+</div>
+
+<aside class="drawer" id="setDrawer" hidden>
+  <p style="display:flex;justify-content:space-between;align-items:center;margin:0"><b style="font-size:17px">보드 설정</b><button class="btn sm" id="setX">닫기</button></p>
+  <h4>제목</h4><input id="eTitle" maxlength="100">
+  <h4>안내 문구 (참여자에게 보임)</h4><textarea id="eIntro" rows="3" maxlength="1000" placeholder="예: 오늘 워크숍에서 느낀 점을 자유롭게 남겨 주세요"></textarea>
+  <h4>섹션 (이름을 바꾸면 글도 함께 옮겨져요)</h4><div class="secs" id="eSecs"></div>
+  <p style="margin:0"><button class="btn sm" id="addSec">+ 섹션 추가</button></p>
+  <p style="margin:6px 0 0"><button class="btn pri" id="saveSet">저장</button></p>
+  <p style="margin-top:auto"><button class="btn sm" id="del" style="color:var(--warn)">보드 삭제</button></p>
+</aside>
+<div class="modal" id="qrModal" hidden><div class="qbox"><div id="qrBig"></div><div class="qc" id="qrCode"></div><p class="sub" id="qrUrl" style="margin:6px 0 0"></p></div><div class="row"><button class="btn pri" id="qrWin">새 창으로 띄우기 (발표 화면용)</button><button class="btn" id="qrX">닫기</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../room/lp.js"></script>
+<script src="bl.js?v=1217a"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc;
+const host = (op, data) => LP.rpc('bl_host', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} });
+let cur = null, B = null, D = null, poll = null, last = '', joinUrl = '';
+function show(id) { ['login', 'home', 'room'].forEach(k => $(k).hidden = k !== id); document.body.classList.toggle('inroom', id === 'room'); }
+
+async function home() {
+  clearInterval(poll); cur = null; history.replaceState(null, '', location.pathname);
+  let L; try { L = await host('list'); } catch (e) { LP.admin.set(''); show('login'); if ($('pw').value) LP.toast(e.message, true); return; }
+  show('home');
+  $('list').innerHTML = L.length ? L.map(b => `<div class="row" data-id="${b.id}"><span class="code">${b.code}</span><span class="t"><b>${esc(b.title || '(제목 없음)')}</b><span>${LP.date(b.created_at)}</span></span>${b.locked ? '<span class="tag">마감</span>' : ''}<span class="tag">글 ${b.posts}개</span><span class="tag">${b.people}명</span></div>`).join('') : '<p class="empty">아직 만든 보드가 없습니다</p>';
+}
+$('loginBtn').onclick = () => { LP.admin.set($('pw').value); home(); };
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('loginBtn').click(); };
+$('create').onclick = async () => {
+  const secs = $('nSecs').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12);
+  try { const r = await host('create', { title: $('nTitle').value.trim(), sections: secs.length ? secs : ['자유롭게'] }); $('nTitle').value = ''; open(r.id); } catch (e) { LP.toast(e.message, true); }
+};
+$('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
+$('back').onclick = home;
+
+async function open(id) { cur = id; last = ''; history.replaceState(null, '', '?b=' + id); show('room'); await load(true); clearInterval(poll); poll = setInterval(load, 3000); }
+async function load(first) {
+  if (!first && BL.busy()) return;
+  let r; try { r = await host('get', { id: cur, client: BL.client }); } catch (e) { return LP.toast(e.message, true); }
+  if (!r) return home();
+  B = r.board; D = { title: B.title, intro: B.intro, sections: B.sections, locked: B.locked, posts: r.posts };
+  if (first) {
+    joinUrl = new URL('./?c=' + B.code, location.href).href;
+    $('rCode').textContent = B.code; $('rUrl').textContent = joinUrl; $('qrCode').textContent = B.code; $('qrUrl').textContent = joinUrl;
+    $('qr').innerHTML = ''; $('qrBig').innerHTML = '';
+    new QRCode($('qr'), { text: joinUrl, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  }
+  const k = JSON.stringify(D); if (k === last) return; last = k; render();
+}
+function render() {
+  $('rTitle').textContent = B.title; $('sTitle').textContent = B.title; $('sIntro').textContent = B.intro; $('sIntro').hidden = !B.intro;
+  $('lock').textContent = B.locked ? '🔓 작성 다시 열기' : '🔒 작성 마감';
+  $('stat').textContent = `글 ${D.posts.length}개 · 댓글 ${D.posts.reduce((a, p) => a + p.comments.length, 0)}개`;
+  BL.board($('board'), D, { host: true });
+}
+const reload = () => { last = ''; load(); };
+BL.bind($('board'), {
+  code: () => B.code, data: () => D, render, reload, name: '진행자',
+  extra: async (act, id, t, P) => {
+    if (act === 'pin') await host('post', { post: id, pinned: !P.pinned });
+    else if (act === 'hide') await host('post', { post: id, hidden: !P.hidden });
+    else if (act === 'move') await host('post', { post: id, section: t.value });
+    else if (act === 'hdel') { if (confirm('이 글을 삭제할까요? 되돌릴 수 없습니다')) await host('unpost', { post: id }); }
+    else if (act === 'cdel') await host('uncomment', { comment: id });
+  }
+});
+$('write').onclick = () => {
+  if (B.locked) return LP.toast('작성 마감 상태예요. 먼저 다시 열어 주세요', true);
+  BL.compose({ code: B.code, sections: B.sections.length ? B.sections : ['자유롭게'], name: '진행자', done: reload });
+};
+$('lock').onclick = async () => { await host('update', { id: cur, locked: !B.locked }).catch(e => LP.toast(e.message, true)); reload(); };
+$('full').onclick = () => $('stage').requestFullscreen?.();
+
+// 설정
+function secRow(v) { return `<div><input value="${esc(v)}" data-old="${esc(v)}" maxlength="60"><button title="위로" data-u>↑</button><button title="빼기" data-r>✕</button></div>`; }
+$('setBtn').onclick = () => { $('eTitle').value = B.title; $('eIntro').value = B.intro; $('eSecs').innerHTML = B.sections.map(secRow).join(''); $('setDrawer').hidden = false; };
+$('setX').onclick = () => $('setDrawer').hidden = true;
+$('addSec').onclick = () => { $('eSecs').insertAdjacentHTML('beforeend', secRow('')); $('eSecs').lastElementChild.querySelector('input').focus(); };
+$('eSecs').onclick = e => {
+  const row = e.target.closest('.secs > div'); if (!row) return;
+  if (e.target.hasAttribute('data-r')) { const n = D.posts.filter(p => p.section === row.querySelector('input').dataset.old).length; if (n && !confirm(`이 섹션의 글 ${n}개는 '기타'로 보여요. 뺄까요?`)) return; row.remove(); }
+  if (e.target.hasAttribute('data-u') && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
+};
+$('saveSet').onclick = async () => {
+  const rows = [...$('eSecs').querySelectorAll('input')].map(i => ({ old: i.dataset.old, v: i.value.trim() })).filter(r => r.v);
+  const secs = [...new Set(rows.map(r => r.v))];
+  try {
+    await host('update', { id: cur, title: $('eTitle').value.trim(), intro: $('eIntro').value.trim(), sections: secs });
+    for (const r of rows) if (r.old && r.old !== r.v) await host('update', { id: cur, rename: { from: r.old, to: r.v } });
+    $('setDrawer').hidden = true; LP.toast('저장했어요'); reload();
+  } catch (e) { LP.toast(e.message, true); }
+};
+$('del').onclick = async () => { if (!confirm('보드와 모든 글·댓글을 삭제할까요? 되돌릴 수 없습니다')) return; await host('delete', { id: cur }); $('setDrawer').hidden = true; home(); };
+
+$('csv').onclick = () => {
+  const rows = [['섹션', '이름', '제목', '내용', '링크', '사진', '공감', '댓글', '시각', '상태'], ...D.posts.map(p => [p.section, p.name, p.title, p.body, p.link, BL.imgUrl(p.image), p.likes, p.comments.map(c => `${c.name || '익명'}: ${c.body}`).join(' / '), LP.date(p.at), p.hidden ? '숨김' : ''])];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `bulletin_${B.code}.csv`; a.click();
+};
+
+// QR
+$('copyUrl').onclick = () => navigator.clipboard.writeText(joinUrl).then(() => LP.toast('참여 주소를 복사했어요'));
+$('qr').onclick = () => { if (!$('qrBig').innerHTML) new QRCode($('qrBig'), { text: joinUrl, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M }); $('qrModal').hidden = false; };
+$('qrX').onclick = () => $('qrModal').hidden = true;
+$('qrModal').onclick = e => { if (e.target === $('qrModal')) $('qrModal').hidden = true; };
+$('qrWin').onclick = $('qrWin2').onclick = () => {
+  const w = window.open('', 'blQR', 'width=960,height=900');
+  if (!w) return LP.toast('팝업이 막혀 있어요. 주소창 오른쪽에서 허용해 주세요', true);
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>참여 QR · ${esc(B.code)}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>html,body{margin:0;height:100%;background:#1b2a4a;color:#fff;font-family:Pretendard,system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:2vh 3vw;box-sizing:border-box}
+h1{margin:0;font-size:clamp(20px,3.6vh,44px);font-weight:800}.q{background:#fff;border-radius:2vh;padding:2vh;line-height:0}
+.q img,.q canvas{width:var(--s);height:var(--s)}.code{font-size:clamp(28px,7vh,96px);font-weight:900;letter-spacing:.18em}
+.code small{display:block;font-size:clamp(12px,1.8vh,20px);letter-spacing:.1em;font-weight:600;opacity:.7}.u{font-size:clamp(12px,1.9vh,22px);opacity:.75;word-break:break-all}
+button{position:fixed;right:14px;top:14px;font:inherit;font-size:13px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;opacity:.6}
+button:hover{opacity:1}:fullscreen button{display:none}</style></head><body>
+<button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">전체 화면</button>
+<h1>${esc(B.title)}</h1><div class="q" id="q"></div>
+<div class="code"><small>휴대폰 카메라로 QR을 찍거나, 참여 코드를 입력하세요</small>${esc(B.code)}</div><div class="u">${esc(joinUrl)}</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+<script>const U=${JSON.stringify(joinUrl)};function draw(){const s=Math.round(Math.min(innerHeight*0.56,innerWidth*0.8));document.documentElement.style.setProperty('--s',s+'px');const q=document.getElementById('q');q.innerHTML='';new QRCode(q,{text:U,width:s*2,height:s*2,correctLevel:QRCode.CorrectLevel.M});}
+draw();let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,150)});document.addEventListener('dblclick',()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen());<\/script>
+</body></html>`);
+  w.document.close();
+};
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('setDrawer').hidden = $('qrModal').hidden = true; document.querySelector('.bl-lb')?.remove(); } });
+
+const sid = new URLSearchParams(location.search).get('b');
+if (LP.admin.get()) { if (sid) open(sid); else home(); } else show('login');
+</script>
+</body>
+</html>

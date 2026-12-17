@@ -90,6 +90,13 @@ a{color:var(--accent)}
 .fcard .meta em{font-style:normal;color:var(--sub)}
 .fcard2{position:absolute;width:56%;height:56%;background:#2f6fd6;border-radius:16px;transform:rotate(7deg) translate(18%,-6%);opacity:.55}
 
+/* BULLETIN */
+.blb{display:flex;gap:10px;width:100%;height:100%;align-items:flex-start}
+.blb .c{flex:1;background:rgba(255,255,255,.1);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.blb .c b{color:#fff;font-size:12px;padding:2px 4px}
+.blb .p{border-radius:8px;padding:8px;font-size:11.5px;line-height:1.4;color:#1d1d1f}
+.blb .ph{height:52px;border-radius:6px;background:linear-gradient(135deg,#7aa6a6,#4f78b0);margin-bottom:5px}
+
 /* COUNTDOWN */
 .clock{text-align:center;color:#fff;width:100%}
 .clock .now{font-size:13px;color:var(--pale);letter-spacing:.05em}
@@ -137,11 +144,12 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
     <div class="head">
       <div class="small">CLASSROOM TOOLS</div>
       <h1>강의 도구</h1>
-      <p>참여자는 휴대폰으로, 진행자는 큰 화면으로. 강의 전 니즈 파악부터 강의장 참여까지, 바로 쓰는 도구 5가지.</p>
+      <p>참여자는 휴대폰으로, 진행자는 큰 화면으로. 강의 전 니즈 파악부터 강의장 참여까지, 바로 쓰는 도구 6가지.</p>
       <div class="jump">
         <a href="#actively"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><div><b>ACTIVELY</b><span>실시간 투표·질문</span></div></a>
         <a href="#vt"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><div><b>VISUAL TALK</b><span>사진으로 나누는 대화</span></div></a>
         <a href="#fc"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="16" rx="2"/><path d="M8 2h12a2 2 0 0 1 2 2v14"/></svg><div><b>FUNCILITATION</b><span>대화를 이끄는 카드</span></div></a>
+        <a href="#bulletin"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><div><b>BULLETIN</b><span>함께 채우는 게시판</span></div></a>
         <a href="#timer"><svg class="ic" viewBox="0 0 24 24"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><div><b>COUNTDOWN</b><span>팝업 타이머</span></div></a>
         <a href="#survey"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg><div><b>NEEDS SURVEY</b><span>사전 니즈 설문</span></div></a>
       </div>
@@ -216,6 +224,29 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
   </div>
 </section>
 
+<section class="tool" id="bulletin">
+  <div class="in row">
+    <div class="pv">
+      <div class="blb">
+        <div class="c"><b>잘된 점</b><div class="p" style="background:#fff5d4"><b style="color:#1d1d1f;padding:0">팀 대화가 살아났어요</b><br>처음 보는 분과도 금방</div><div class="p" style="background:#e3ecf8"><div class="ph"></div>현장 사진</div></div>
+        <div class="c"><b>아쉬운 점</b><div class="p" style="background:#fbe4e8">시간이 조금 짧았어요</div></div>
+        <div class="c"><b>다음에 해 볼 것</b><div class="p" style="background:#e4f2e8">🔗 참고 영상 ▶</div></div>
+      </div>
+    </div>
+    <div>
+      <span class="no">04 · BULLETIN</span>
+      <h2>함께 채우는 게시판</h2>
+      <p class="one">섹션별로 생각을 모으고, 사진·영상·링크까지 한 보드에 담습니다.</p>
+      <ul class="pts">
+        <li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><div><b>섹션별 정리</b><span>'잘된 점·아쉬운 점'처럼 열을 나눠 모으기</span></div></li>
+        <li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><div><b>사진·영상·링크</b><span>휴대폰 사진은 자동으로 작게, 유튜브는 바로 재생</span></div></li>
+        <li><svg class="ic" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg><div><b>공감·댓글</b><span>진행자는 고정·숨김·섹션 이동·CSV 저장</span></div></li>
+      </ul>
+      <div class="btns"><a class="btn pri" href="bulletin/host.html">진행자 화면 열기 →</a><span class="note"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>관리자 비밀번호 필요</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="tool" id="timer">
   <div class="in row">
     <div class="pv">
@@ -223,7 +254,7 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
       <div class="mini">팝업<b id="mdig">03:00</b></div>
     </div>
     <div>
-      <span class="no">04 · COUNTDOWN</span>
+      <span class="no">05 · COUNTDOWN</span>
       <h2>카운트다운 시계</h2>
       <p class="one">큰 숫자 타이머를 작은 팝업으로 띄워 슬라이드 옆에 둡니다.</p>
       <ul class="pts">
@@ -248,7 +279,7 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
       </div>
     </div>
     <div>
-      <span class="no">05 · NEEDS SURVEY</span>
+      <span class="no">06 · NEEDS SURVEY</span>
       <h2>니즈 설문</h2>
       <p class="one">교육 전에 대상자의 고민과 수준을 묻고, 결과를 바로 봅니다.</p>
       <ul class="pts">
