@@ -225,10 +225,11 @@ P.append(dict(
  summary='강사의 마인드셋(Teaching Role) → 참가자 중심 교안 설계(4MAT·원페이지 기획서) → 시각화·구현화 → 단계별 발표 스킬, 16H/24H 패키지',
  audience='예비 사내강사 · 교수자 · 멘토 · HRD 담당자', duration='3~4H 특강 / 16H / 24H', tags=['사내강사','교수법','4MAT','교안 설계','심리적 안전감','디브리핑','스토리텔링','러닝 퍼실리테이션'],
  status='live', featured=True, kind='기업·공공기관 출강',
- intro='"활동은 어떻게 시켜야 할지, 아는 사람들 앞이라 더 떨리는데" — 사내강사가 되는 것은 좋은 일이지만 의미·사명감·자신감·이론·스킬이 모두 필요합니다. 지피지기 교수법은 라자노프의 가속학습이론, 맥카시의 4MAT, 앳킨슨의 BBP, 밀러·마이어·사티어의 인지·소통 이론을 통합해 MINDSET → FLOW → VISUALIZE → DELIVERY 네 단계를 프로세스 안에서 익히게 합니다.',
+ intro='사내 강사의 강의 활동은 우리 조직의 암묵지를 명시지로 바꾸는 중요한 활동입니다. "활동은 어떻게 시켜야 할지, 아는 사람들 앞이라 더 떨리는데" — 사내강사가 되는 것은 좋은 일이지만 동기·마음가짐·자신감·지식·스킬이 모두 필요합니다. 지피지기 교수법은 라자노프의 가속학습이론, 맥카시의 4MAT, 앳킨슨의 BBP, 밀러·마이어·사티어의 인지·소통 이론을 통합해 MINDSET → FLOW → VISUALIZE → DELIVERY 네 단계를 프로세스 안에서 익히게 합니다.',
  goals=['교수자의 역할(Trainer·Coach·Facilitator·Consultant·Mentor)을 구분하고 자신의 강사상을 정의할 수 있다','심리적 안전감과 4MAT을 바탕으로 참가자 중심 교안(원페이지 기획서·스크립트)을 설계할 수 있다','템플릿·슬라이드 마스터·키워드화로 교안을 시각화할 수 있다','인트로·제스처·동선·디브리핑으로 참여형 강의를 진행할 수 있다'],
  modules=[('1일차 8H','MINDSET & FLOW','OT·팀빌딩(Visual Card) → Teaching Role → 교육생의 감정·욕구(Amygdala, Needs) → 4MAT Model·체크리스트 → 주제 선정 → 기획의 순서·구성요소(이니셜 기법·상호관계·메타포) → One Page 기획서 → 스크립트','원페이지 기획서 · 본문 스크립트'),
   ('2일차 8H','VISUALIZATION & DELIVERY','리뷰·이미지 스토리텔링(퍼거슨 스토리) → 템플릿과 레이아웃(표목전내) → 슬라이드 마스터 → 내용 구성 → PPT 스킬 → 인트로·스피치 기본 → 긴장 해소·제스처&포스처 → 발표·피드백·디브리프','강의 슬라이드 · 발표'),
+  ('특강 3~4H','MINDSET · SKILLSET · DEMO','Teaching Role·심리적 안전감·참여형 교수법(APA, MEET ON) → (4H: 4MAT Cycle로 교수 성향 이해) → 인트로 구성·세 가지 강의 스킬(Chunking·Call Back·Gradient)·제스처&포스처·동선 → 단계별 시연 및 피드백. 사전 과제: 스티브 잡스 2007 발표 보기','시연·피드백'),
   ('3일차 8H (24H)','TRAINING DESIGN & STAND OUT','리뷰(기획 노트) → 트레이닝 디자인(GCRT)·액티비티 디자인·Embedded Command → 목소리·Call Back·긴장하지 않는 법 → 음악·미디어·교구(이젤패드·포스트잇·줌) → 1:1·그룹 연습 → Stand Out 시연 5명 → 디브리프·강사의 습관','개인 강의 영상(5분)')],
  sessions=[
   dict(id='d1', title='1일차 · 마인드셋과 교안 설계', lead='어떤 강사가 되고 싶은지부터, 사람이 학습하는 순서대로', time='8H', prep='Visual Explorer 카드 · 원페이지 기획서 양식 · 4MAT 체크리스트',
@@ -260,7 +261,7 @@ P.append(dict(
  survey=['강사로서의 역할과 마인드셋을 정리할 수 있었다','4MAT·원페이지 기획서로 교안을 설계할 수 있다','시각화·전달 스킬을 바로 적용할 수 있다','가장 도움이 된 모듈 / 보완이 필요한 모듈'],
  recruit='사내강사가 되셨나요? 의미도 있고 좋은 일이지만, 혼자 준비하면 막막합니다. 마인드셋 → 교안 설계 → 시각화 → 전달까지, 프로세스 안에서 한 번에 익히는 지피지기 교수법에 초대합니다.',
  hr='삼성전자 사내강사 양성과정(교안 설계), 법원공무원교육원 교수 대상 교안 작성·줌 교수법, LH·한국도로공사서비스 강의역량 함양 교육, 대상그룹 사내강사 교수법 등에서 진행했습니다. 교안 설계 + 교수법 + PPT 디자인을 패키지로 일관된 철학 아래 교육·피드백하는 것이 차별점이며, 16H 기본·24H 심화·3~4H 특강·5H 멘토링 교육으로 조정할 수 있습니다.',
- refs=['Georgi Lozanov 가속학습이론','Bernice McCarthy 4MAT System (4MAT Trainer Certificate, 2019 Chicago)','Cliff Atkinson BBP','Amy Edmondson 심리적 안전감','Virginia Satir 카테고리'],
+ refs=['Georgi Lozanov 가속학습이론','Bernice McCarthy 4MAT System (4MAT Trainer Certificate, 2019 Chicago · ACT Certified Facilitator, 폴앤마크 2019)','Cliff Atkinson BBP','Amy Edmondson 심리적 안전감','Virginia Satir 카테고리'],
  reviews=['"PPT 활용의 다양함, 교안 포맷에 실사용 가능한 기법들을 반영할 수 있다" — 삼성전자 사내강사 과정 디브리프','"탬플릿의 구성을 만들며 자료를 큰 시야에서 볼 수 있었다"']))
 
 P.append(dict(

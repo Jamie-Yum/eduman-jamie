@@ -147,7 +147,7 @@ H = [
  dict(d='2022-10-24', e='2022-10-31', org='하림그룹', title='디지털 시대 일잘러 · 디지털 도구 활용 (2회)', cat='digital', prog='digital-tools', runs=2),
  dict(d='2022-10-31', e='2022-11-30', org='백석대학교', title='학생 연합 프레젠테이션 경진대회 코칭', cat='ppt', prog='presentation-skill'),
  dict(d='2022-11-16', org='LH 한국토지주택공사', title='사내강사 양성과정 · 강의역량 함양 교육', cat='ttt', prog='ttt'),
- dict(d='2022-12-01', org='CJ INNO100', title='스피치 강의', cat='ppt', prog='presentation-skill'),
+ dict(d='2022-12-01', org='CJ INNO100', title='IR 프로그램 · 피칭 스피치', cat='career', prog='startup-career'),
  dict(d='2022-12-20', org='육군 제1기갑여단', title='장병 특강 · 소통과 발표', cat='comm', prog='respect-communication'),
  dict(d='2022-12-27', org='윈윈긍정변화컨설팅', title='2023 교육사업 설명회 세미나 진행', cat='faci', prog='facilitation'),
  # 2023
@@ -164,7 +164,7 @@ H = [
  dict(d='2023-05-31', e='2023-07-01', org='월드비전 성남종합사회복지관', title='지역사회 문제 발굴·해결 워크숍 (2회)', cat='solve', prog='design-thinking', runs=2),
  dict(d='2023-06', org='배라스쿨 (자체 기획)', title='퍼실리테이션 기초 3기', cat='faci', prog='facilitation'),
  dict(d='2023-06-01', org='SK 주재원 교육', title='퍼실리테이션 멘토링 (비대면)', cat='faci', prog='facilitation'),
- dict(d='2023-06-13', org='신한 (마이온)', title='팀빌딩', cat='faci', prog='teambuilding'),
+ dict(d='2023-06-13', org='신한 커리어업 (마이온)', title='V-Job 오퍼레이터 팀빌딩', cat='faci', prog='teambuilding'),
  dict(d='2023-06-14', org='상상Biz 플랫폼', title='콘텐츠 기획법 특강 (4MAT 구조)', cat='plan', prog='planning'),
  dict(d='2023-06-15', e='2023-06-16', org='국세청', title='공직가치 내재화 (2일)', cat='org', prog='vision-values', runs=2),
  dict(d='2023-06-22', e='2023-06-23', org='유한대학교', title='창업캠프 (2일)', cat='career', prog='startup-career', runs=2),

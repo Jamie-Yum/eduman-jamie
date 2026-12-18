@@ -83,8 +83,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 19,
-"orgs": 12,
+"runs": 18,
+"orgs": 11,
 "years": "2014~2023",
 "kind": "기업·기관 출강 · 대학 특강 · 경진대회 코칭"
 },
@@ -394,7 +394,7 @@
 "title": "수명과 보고 스킬 · 비즈니스 커뮤니케이션",
 "en": "RECEIVING INSTRUCTIONS & REPORTING",
 "category": "기획력",
-"summary": "수명(지시 받기)과 보고는 업무의 시작과 끝 — Decoding·메모(5W2H)·Paraphrasing·Repeat, 결론부터·신속·간결·정확의 보고 3원칙과 중간보고, 역할연기로 체득",
+"summary": "수명(지시 받기)과 보고는 업무의 시작과 끝 — 자극과 반응 사이의 공간, 경청 기법(Paraphrasing·Mirroring·Reflection)과 ODR 템플릿, SVC 입체 보고와 PREP, 보고의 타이밍을 실습으로 체득",
 "audience": "신입사원",
 "duration": "4H",
 "tags": [
@@ -419,8 +419,8 @@
 "en": "LEARNING AGILITY",
 "category": "목표·셀프리더십",
 "summary": "빠르게 변하는 환경에서 경험으로부터 배우고 새로운 상황에 적용하는 능력 — 정신·대인·변화·결과 민첩성과 자기인식, 혁신행동으로 이어지는 학습 습관",
-"audience": "구성원 · 리더 후보 · 신입구성원",
-"duration": "2~4H",
+"audience": "대리 승진자 · 구성원 · 리더 후보",
+"duration": "6H (종근당홀딩스 대리 승진자) / 2~4H 특강",
 "tags": [
 "학습민첩성",
 "Learning Agility",
@@ -457,8 +457,8 @@
 ],
 "status": "live",
 "featured": false,
-"runs": 19,
-"orgs": 12,
+"runs": 20,
+"orgs": 13,
 "years": "2021~2024",
 "kind": "대학·기관 출강 · 심사위원"
 },
@@ -1754,9 +1754,9 @@
 "d": "2022-12-01",
 "e": "",
 "org": "CJ INNO100",
-"title": "스피치 강의",
-"cat": "ppt",
-"prog": "presentation-skill",
+"title": "IR 프로그램 · 피칭 스피치",
+"cat": "career",
+"prog": "startup-career",
 "runs": 1
 },
 {
@@ -1897,8 +1897,8 @@
 {
 "d": "2023-06-13",
 "e": "",
-"org": "신한 (마이온)",
-"title": "팀빌딩",
+"org": "신한 커리어업 (마이온)",
+"title": "V-Job 오퍼레이터 팀빌딩",
 "cat": "faci",
 "prog": "teambuilding",
 "runs": 1
