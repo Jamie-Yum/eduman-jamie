@@ -148,7 +148,7 @@ H = [
  dict(d='2022-10-31', e='2022-11-30', org='백석대학교', title='학생 연합 프레젠테이션 경진대회 코칭', cat='ppt', prog='presentation-skill'),
  dict(d='2022-11-16', org='LH 한국토지주택공사', title='사내강사 양성과정 · 강의역량 함양 교육', cat='ttt', prog='ttt'),
  dict(d='2022-12-01', org='CJ INNO100', title='IR 프로그램 · 피칭 스피치', cat='career', prog='startup-career'),
- dict(d='2022-12-20', org='육군 제1기갑여단', title='장병 특강 · 소통과 발표', cat='comm', prog='respect-communication'),
+ dict(d='2022-12-20', org='육군 제1기갑여단', title='장병 특강 (폴앤마크 협력)', cat='comm', prog='respect-communication'),
  dict(d='2022-12-27', org='윈윈긍정변화컨설팅', title='2023 교육사업 설명회 세미나 진행', cat='faci', prog='facilitation'),
  # 2023
  dict(d='2023-02-21', e='2023-03-24', org='하림그룹', title='2023 신규입사자 조기전력화 과정 (A·B반) · 승격자 역량개발 과정 (대리·과장·차장·부장)', cat='org', prog='vision-values', runs=6),
