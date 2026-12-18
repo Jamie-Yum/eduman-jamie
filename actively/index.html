@@ -59,7 +59,7 @@ const FIREBASE_READY = !!SUPABASE_URL && !!SUPABASE_ANON;
   --hero-text: #ffffff;
 
   /* context accent colours (unchanged across modes) */
-  --edu-h: #1a3a2e; --edu-a: #2d7a5a; --edu-l: #e8f5ee; --edu-g: linear-gradient(135deg,#2d7a5a,#1a5c42);
+  --edu-h: #1b2a4a; --edu-a: #3d6fd8; --edu-l: #e9eefa; --edu-g: linear-gradient(135deg,#1b2a4a,#1b2a4a);
   --biz-h: #1a1f3a; --biz-a: #2b4bbf; --biz-l: #eef1fb; --biz-g: linear-gradient(135deg,#2b4bbf,#1a3080);
   --evt-h: #3a1a2e; --evt-a: #c2337a; --evt-l: #fbeef5; --evt-g: linear-gradient(135deg,#c2337a,#8b1d57);
 
@@ -89,7 +89,7 @@ body.ui-dark {
   --hero-text: #e8e8f0;
 
   /* in dark mode, context "light" bg becomes semi-transparent dark tint */
-  --edu-l: rgba(45,122,90,0.15);
+  --edu-l: rgba(61,111,216,0.15);
   --biz-l: rgba(43,75,191,0.15);
   --evt-l: rgba(194,51,122,0.15);
 }
@@ -943,7 +943,7 @@ input, textarea { font-family: inherit; }
 .engagement-fill {
   height: 100%;
   border-radius: 100px;
-  background: linear-gradient(90deg, #22a05a, var(--theme-a));
+  background: linear-gradient(90deg, #1b2a4a, var(--theme-a));
   transition: width 1s ease;
 }
 
@@ -1285,7 +1285,7 @@ body.ui-dark #screen-participant { background: var(--off); }
       <button class="primary-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="createNewSession()">관리자 비밀번호로 시작</button>
       <button class="ghost-btn" style="width:auto;padding:14px 22px;white-space:nowrap" onclick="openUnifiedHistory()">세션 히스토리</button>
     </div>
-    <div style="width:100%;max-width:340px;"><div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center;">참여자는 진행자가 알려준 숫자를 입력하세요</div><div style="display:flex;gap:8px;"><input class="join-code-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="참여 코드 6자리" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') joinSession(this)" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;color:var(--text);" /><button class="btn-join" onclick="joinSession(this.previousElementSibling)" style="padding:0 16px;border:none;border-radius:12px;background:var(--theme-g);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);white-space:nowrap;">참여 →</button></div></div></div>
+    <div style="width:100%;max-width:340px;"><div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center;">참여자는 진행자가 알려준 숫자를 입력하세요</div><div style="display:flex;gap:8px;"><input class="join-code-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="참여 코드 6자리" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') joinSession(this)" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;color:var(--text);" /><button class="btn-join" onclick="joinSession(this.previousElementSibling)" style="padding:0 16px;border:none;border-radius:12px;background:var(--theme-a);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);white-space:nowrap;">참여 →</button></div></div></div>
     <div id="localHistory" hidden></div>
   </div>
 </div>
@@ -2427,7 +2427,7 @@ function _myCid() {
   if (!v) { v = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(k, v); } catch (e) {} }
   window._cid = v; return v;
 }
-function _toastOk(msg) { _toastErr(msg); const el = document.getElementById('actvErrToast'); if (el) el.style.background = 'var(--theme-a,#2d7a5a)'; }
+function _toastOk(msg) { _toastErr(msg); const el = document.getElementById('actvErrToast'); if (el) el.style.background = 'var(--theme-a,#3d6fd8)'; }
 
 async function fbSet(path, value) {
   if (db && roomCode) { try { await db.ref(fbPath(path)).set(value); return true; } catch(e){} }
@@ -3027,8 +3027,8 @@ function genCode() {
 
 function setTheme(c) {
   const map={
-    light:{edu:['#2d7a5a','#1a3a2e','#e8f5ee','linear-gradient(135deg,#2d7a5a,#1a5c42)'],biz:['#2b4bbf','#1a1f3a','#eef1fb','linear-gradient(135deg,#2b4bbf,#1a3080)'],evt:['#c2337a','#3a1a2e','#fbeef5','linear-gradient(135deg,#c2337a,#8b1d57)']},
-    dark:{edu:['#3dba80','#1a3a2e','rgba(45,122,90,0.15)','linear-gradient(135deg,#3dba80,#2d7a5a)'],biz:['#5b79ef','#1a1f3a','rgba(43,75,191,0.15)','linear-gradient(135deg,#5b79ef,#2b4bbf)'],evt:['#e84da0','#3a1a2e','rgba(194,51,122,0.15)','linear-gradient(135deg,#e84da0,#c2337a)']},
+    light:{edu:['#3d6fd8','#1b2a4a','#e9eefa','linear-gradient(135deg,#1b2a4a,#1b2a4a)'],biz:['#2b4bbf','#1a1f3a','#eef1fb','linear-gradient(135deg,#2b4bbf,#1a3080)'],evt:['#c2337a','#3a1a2e','#fbeef5','linear-gradient(135deg,#c2337a,#8b1d57)']},
+    dark:{edu:['#6f95ea','#1b2a4a','rgba(61,111,216,0.15)','linear-gradient(135deg,#2f4a80,#2f4a80)'],biz:['#5b79ef','#1a1f3a','rgba(43,75,191,0.15)','linear-gradient(135deg,#5b79ef,#2b4bbf)'],evt:['#e84da0','#3a1a2e','rgba(194,51,122,0.15)','linear-gradient(135deg,#e84da0,#c2337a)']},
     vivid:{edu:['#00b894','#004d3a','#e0fff8','linear-gradient(135deg,#00b894,#00796b)'],biz:['#6c5ce7','#1e0a5e','#ede7ff','linear-gradient(135deg,#6c5ce7,#4a00b4)'],evt:['#fd79a8','#5e0033','#fff0f7','linear-gradient(135deg,#fd79a8,#e84393)']}
   };
   const mode=currentUiMode||'light';
@@ -3491,7 +3491,7 @@ function renderActivityShareOverlay(payload, isHostView) {
     html = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:8px 0;">`;
     sorted.forEach(([w, c], i) => {
       const size = 13 + Math.round((c / max) * 30);
-      const colors = ['#2d7a5a','#2b4bbf','#c2337a','#f59e0b','#8b5cf6','#06b6d4'];
+      const colors = ['#1b2a4a','#3d6fd8','#c2337a','#f59e0b','#8b5cf6','#06b6d4'];
       const col = colors[i % colors.length];
       html += `<span style="font-size:${size}px;font-weight:700;color:${col};padding:4px 10px;background:${col}18;border-radius:8px;">${escapeHtml(w.replace(/_/g,' '))}</span>`;
     });
@@ -6028,7 +6028,7 @@ window.addEventListener('load', loadAppState);
         <div style="margin-top:12px;display:flex;gap:8px;">
           <button onclick="closeAdminPinOverlay()" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--off);font-weight:700;cursor:pointer;font-family:var(--font);color:var(--text);">취소</button>
         </div>
-        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center;">참여자는 진행자가 알려준 숫자를 입력하세요</div><div style="display:flex;gap:8px;"><input class="join-code-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="참여 코드 6자리" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') joinSession(this)" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;color:var(--text);" /><button class="btn-join" onclick="joinSession(this.previousElementSibling)" style="padding:0 16px;border:none;border-radius:12px;background:var(--theme-g);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);white-space:nowrap;">참여 →</button></div></div>
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);"><div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;text-align:center;">참여자는 진행자가 알려준 숫자를 입력하세요</div><div style="display:flex;gap:8px;"><input class="join-code-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="참여 코드 6자리" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onkeydown="if(event.key==='Enter') joinSession(this)" style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--off);font-family:var(--font);font-size:18px;font-weight:800;letter-spacing:4px;text-align:center;outline:none;color:var(--text);" /><button class="btn-join" onclick="joinSession(this.previousElementSibling)" style="padding:0 16px;border:none;border-radius:12px;background:var(--theme-a);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:var(--font);white-space:nowrap;">참여 →</button></div></div>
         <div id="adminFirstSetupNote" style="display:none;margin-top:14px;padding:10px 12px;background:var(--theme-l);border-radius:10px;font-size:12px;color:var(--theme-a);font-weight:800;text-align:center;">
           아직 PIN이 설정되지 않았어요.<br>PIN 변경에서 먼저 설정해 주세요.
         </div>
