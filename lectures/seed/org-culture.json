@@ -3,7 +3,7 @@
  "title": "조직문화 활성화 · 피드백 워크숍",
  "en": "ORGANIZATIONAL CULTURE WORKSHOP",
  "category": "비전·조직문화",
- "summary": "존중 대화와 멘탈모델 점검 → 문제·장애물 파악(Needs Area·5WHY) → 직소로 해결책 → WWWH 액션 플랜. 피드백 방법론(COINS·OFND·SSC)과 Feedback Journey Map",
+ "summary": "존중 대화와 멘탈모델 점검 → 문제·장애물 파악(Needs Area·5WHY) → 직소로 해결책 → WWWH 액션 플랜. TF 조직개발(Well-Functioning Group·Way of Work 7원칙), 피드백 방법론(COINS·OFND·SSC)",
  "audience": "리더십 그룹 · 전 구성원 워크숍 · R&D 조직 · 스타트업",
  "duration": "3H / 5H / 다회차(6회) 컨설팅형",
  "tags": [
@@ -112,7 +112,8 @@
     ]
    ],
    "say": [
-    "행동 변화만 강조하는 교육은 지속되지 않습니다. 어떤 경험이 어떤 믿음을 만들었는지부터 봅니다."
+    "행동 변화만 강조하는 교육은 지속되지 않습니다. 어떤 경험이 어떤 믿음을 만들었는지부터 봅니다.",
+    "앞으로 살아남는 회사는 협업하는 조직입니다. 개인의 성장 = 조직의 성장. 행복은 작은 성장의 플라이휠에서 옵니다."
    ],
    "practice": "Well-Functioning Group: 우리 팀이 지킬 규칙 5개 합의",
    "stuck": [
@@ -189,6 +190,74 @@
    ]
   },
   {
+   "id": "s4",
+   "title": "TF 조직개발 프로그램 · 돌아보기와 Way of Work (5H)",
+   "lead": "돌아보는 시간 → 돌보는 시간. 좋은 팀이란? 우리는 좋은 팀인가요? 그 안의 당신은?",
+   "time": "5H (12:30~17:30)",
+   "prep": "Visual Explorer · 대형 포스트잇 · 야외 산책 미션 · 썸네일 제작 도구",
+   "goals": [
+    "TF 경험을 돌아보고 인정·감사의 언어로 동기를 다시 세운다",
+    "Well-Functioning Group 5요소(Will·Know·Can·May·Should)로 우리 TF를 진단한다",
+    "Pain Point에서 출발해 우리 TF만의 일하는 방식 7원칙을 만든다"
+   ],
+   "flow": [
+    [
+     "12:30~14:30",
+     "Reflection & Motivation",
+     "온도계 → 체사레 카타의 여름 숙제 → BLIND 퀴즈 → 조하리의 창(Arena·Blind Spot·Hidden·Unknown) → Follow Me로 나의 TF 경험(역할·첫인상·어려움·보람·기대) → Result Pyramid → 6분할 그림 심리 테스트 → 그림으로 말해요"
+    ],
+    [
+     "14:30~15:30",
+     "Impression & Representation · 마음 산책",
+     "3S 1:1 → \"우리 조직은 얼마나 표현하고 있나(1~9)\" → 긍정태깅 → 칭찬의 언어 4가지(인정하는 말 REAL / 함께하는 시간 4C / 선물 4P / 봉사 GIVE) → Thanks Message → Walk Smart: 야외에서 2명 이상과 사진, 격려"
+    ],
+    [
+     "15:30~16:30",
+     "About Our TF",
+     "Visual Explorer: 나는 어떤 시기에? / 지금 우리 TF를 가장 잘 나타내는 이미지 + 그 안의 나 / TF 성공을 위해 필요한 것 / 내가 바라는 TF의 모습 → Well-Functioning Group(Will 의지·Know 정보·Can 역량·May 권한·Should 책임) 1~9 자가 진단 → 잘하는 영역·부족한 영역"
+    ],
+    [
+     "16:30~17:20",
+     "Our Way · Way of Work",
+     "Group Talk(회식은 고기가 진리다?) → 매슬로우 욕구와 소속·기여·발전·인정 → Dare to Speak · Humbly Ask → Victim/Hero → 회사 CoC와 연결 → 우리 TF만의 일하는 방식 7원칙(대형 포스트잇)"
+    ],
+    [
+     "17:20~17:30",
+     "Reflection Talk · 썸네일",
+     "전체 TF 구성원에게 전하고 싶은 메시지를 썸네일로 → 디브리프(인상 깊은 점·나에 대해 깨달은 점·감사한 점)"
+    ]
+   ],
+   "live": [
+    "워드클라우드",
+    "당신은 언제 인정받는다고 느끼나요?"
+   ],
+   "key": [
+    "Well-Functioning Group · Will-Know-Can-May-Should",
+    [
+     "Will — TF에 대한 의지, 목표 달성 집착, 동기부여 환경",
+     "Know — 목적·방향, 진행 상황 공유, 왜곡 없는 소통, 신속한 정보 접근",
+     "Can — 역할 수행 역량, 역량에 따른 배치, 역량 개발 환경",
+     "May — 나의 권한, 명확한 R&R, 상호 피드백 환경",
+     "Should — 나의 책임, 타임라인, 완벽 추구"
+    ]
+   ],
+   "say": [
+    "한 장의 사진이 천 마디 말보다 더 많은 것을 설명합니다. 지금 우리 TF를 가장 잘 나타내는 사진을 골라 주세요.",
+    "회의에서 다수결은 답이 아닙니다. 모두가 \"내 이야기를 들었다\"고 느껴야 결정이 됩니다."
+   ],
+   "practice": "우리 TF 7원칙 예시: 급하게 요청할 때는 정확한 시간을 말하고 끝나면 이유를 설명한다 / 전문 용어(DDG 등)는 부연 설명한다 / 회의 전 Agenda를 공유하고 읽고 온다 / 집중 업무 중임을 알린다 / 주 1회 전체 업무 공유 시간을 만든다",
+   "stuck": [
+    [
+     "TF 돌아보기가 불만으로 흐른다",
+     "Follow Me 주제를 \"보람·재미있었던 일·성장과 배움\"으로 먼저 돌린다"
+    ],
+    [
+     "야외 활동 복귀가 늦다",
+     "복귀 시간을 슬라이드에 크게, 미션(사진 2명 이상)을 단순하게"
+    ]
+   ]
+  },
+  {
    "id": "s3",
    "title": "리더십 그룹 · 피드백 워크숍 (3H)",
    "lead": "다면 진단 이후, 피드백을 주고받는 문화와 구조를 만들기 위해",
@@ -247,7 +316,23 @@
   ],
   [
    "Well-Functioning Group",
-   "회사 규칙 합의"
+   "Will·Know·Can·May·Should 진단과 규칙 합의"
+  ],
+  [
+   "칭찬의 언어 4",
+   "인정하는 말 REAL · 함께하는 시간 4C · 선물 4P · 봉사 GIVE"
+  ],
+  [
+   "조하리의 창",
+   "Arena·Blind Spot·Hidden·Unknown"
+  ],
+  [
+   "Walk Smart",
+   "야외 산책 + 사진 미션"
+  ],
+  [
+   "썸네일 만들기",
+   "구성원에게 전하는 한 장 메시지"
   ],
   [
    "Bar 포스트잇",
