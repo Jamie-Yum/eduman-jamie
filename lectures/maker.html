@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>강의안·제안서 만들기 · 관리자</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--soft:#e8ecf4;--pale:#aab6cc;--warn:#a4492a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.55;word-break:keep-all}
+.in{max-width:1120px;margin:0 auto;padding:0 24px}
+.top{background:var(--accent);color:#fff;padding:22px 0 0}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}.bar a{color:#dfe5f0;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;font-size:13px}
+.bar .home{border:0;padding:0;font-weight:700;font-size:15px;color:#fff;margin-right:auto}
+.top small{display:block;margin-top:26px;color:var(--pale);letter-spacing:.08em;font-size:12.5px}.top h1{margin:2px 0 4px;font-size:30px}.top p{margin:0 0 18px;color:#c9d2e3;font-size:14px}
+.tabs{display:flex;gap:4px}.tabs button{font:inherit;font-size:15px;font-weight:600;border:0;background:rgba(255,255,255,.12);color:#dfe5f0;padding:12px 22px;border-radius:12px 12px 0 0;cursor:pointer}.tabs button.on{background:var(--bg);color:var(--accent)}
+.pane{display:none;padding:22px 0 80px}.pane.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.btn.sm{font-size:12.5px;padding:5px 10px;border-radius:8px}.btn.warn{color:#b42318}
+select,input,textarea{font:inherit;font-size:14.5px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;width:100%}
+textarea{min-height:76px;resize:vertical;line-height:1.55}textarea.tall{min-height:120px}
+.f{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:0 0 14px}
+.f h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}.f h2 small{font-weight:400;color:var(--sub);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px}
+.g.two{grid-template-columns:1fr 1fr}.g .w{grid-column:1/-1}
+label{display:block;font-size:12.5px;color:var(--sub);margin:0 0 4px;font-weight:600}
+label i{font-style:normal;font-weight:400}
+.sess{border:1px dashed var(--pale);border-radius:12px;padding:14px 16px;margin:10px 0}
+.sess h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}.sess h3 span{flex:1}
+.hint{font-size:12.5px;color:var(--sub);margin:-2px 0 10px}
+.list{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+.list .r{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.list .r:last-child{border:0}
+.list .r b{flex:1}.list .r small{color:var(--sub)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:14px}.sum b{color:var(--accent)}
+.banner{background:#f7f1dc;border:1px solid #e6d9a8;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13.5px}
+#lpToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000}#lpToast.show{opacity:1}#lpToast.bad{background:#b42318}
+@media(max-width:700px){.g.two{grid-template-columns:1fr}.sum{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app" hidden>
+<header class="top"><div class="in">
+  <div class="bar"><a class="home" href="../admin.html">교육맨 제이미 · 관리자</a><a href="../admin.html">← 관리자 홈</a><a href="../archive.html">강의 히스토리</a><a href="import.html">기본 강의안 가져오기</a><a href="../opp/index.html">원페이지 기획서</a></div>
+  <small>LECTURE PLAN & PROPOSAL MAKER</small><h1>강의안 · 제안서 만들기</h1>
+  <p>양식을 채우면 강의안(발표·수정 가능한 HTML)과 교육 제안서(A4 인쇄용)를 만듭니다. 기본 강의안이나 DB의 강의안에서 복제해 시작할 수 있습니다.</p>
+  <div class="tabs"><button class="on" data-t="lec">강의안 만들기</button><button data-t="prop">강의 제안서 만들기</button><button data-t="docs">저장한 제안서</button></div>
+</div></header>
+
+<!-- ============ 강의안 ============ -->
+<main class="pane on in" id="lec">
+  <div class="row">
+    <label style="margin:0">시작하기</label>
+    <select id="lSrc" style="width:auto;min-width:260px"><option value="">빈 양식</option></select>
+    <button class="btn" id="lLoad">불러오기</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="lJsonIn">JSON 불러오기</button><input type="file" id="lFile" accept=".json" hidden>
+    <button class="btn" id="lJsonOut">JSON 내려받기</button>
+    <button class="btn" id="lPrev">미리보기</button>
+    <button class="btn pri" id="lSave">DB에 저장</button>
+  </div>
+  <div class="banner" id="lWarn" hidden></div>
+  <div class="f"><h2>기본 정보</h2>
+    <div class="g">
+      <div><label>주소용 이름 <i>(영문 소문자·숫자·하이픈)</i></label><input id="l_id" placeholder="예: ai-practice"></div>
+      <div><label>강의 제목</label><input id="l_title"></div>
+      <div><label>영문 부제</label><input id="l_en" placeholder="예: PRESENTATION SKILL"></div>
+      <div><label>분야</label><input id="l_category" list="cats" placeholder="예: 프레젠테이션·PPT"><datalist id="cats"></datalist></div>
+      <div><label>대상</label><input id="l_audience"></div>
+      <div><label>시간·회차</label><input id="l_duration"></div>
+      <div><label>강의 구분</label><input id="l_kind" placeholder="예: 기업 출강 / 공개 강의"></div>
+      <div><label>상태</label><select id="l_status"><option value="dev">개발 중 (비공개)</option><option value="live">운영 중 (공개)</option><option value="done">종료 (공개)</option></select></div>
+      <div><label>키워드 <i>(쉼표)</i></label><input id="l_tags"></div>
+      <div><label>첫 화면 대표 강의</label><select id="l_featured"><option value="">아니오</option><option value="1">예</option></select></div>
+      <div class="w"><label>한 줄 소개</label><input id="l_summary"></div>
+      <div class="w"><label>제안서용 소개 <i>(제안서·메일에 그대로 붙이는 문단)</i></label><textarea id="l_intro"></textarea></div>
+    </div>
+  </div>
+  <div class="f"><h2>학습 목표 <small>한 줄에 하나</small></h2><textarea id="l_goals"></textarea></div>
+  <div class="f"><h2>전체 구성 <small>한 줄에 하나 · 시간 | 주제 | 핵심 내용 | 산출물</small></h2><textarea id="l_modules" class="tall" placeholder="1H | 기획의 기본 | 기획의 의미 · 마인드셋 | 체크리스트"></textarea></div>
+  <div class="f"><h2>차시별 강의안 <small>차시마다 블록 하나</small> <span style="flex:1"></span><button class="btn sm" id="lAddS">+ 차시 추가</button></h2><div id="lSess"></div></div>
+  <div class="f"><h2>활용 도구 · 활동 <small>한 줄에 하나 · 이름 | 설명</small></h2><textarea id="l_activities"></textarea></div>
+  <div class="g two">
+    <div class="f"><h2>실습 자료 <small>한 줄에 하나</small></h2><textarea id="l_materials"></textarea></div>
+    <div class="f"><h2>사전 준비 체크리스트 <small>한 줄에 하나</small></h2><textarea id="l_prep"></textarea></div>
+    <div class="f"><h2>만족도 설문 문항 <small>한 줄에 하나</small></h2><textarea id="l_survey"></textarea></div>
+    <div class="f"><h2>배경 이론 · 참고 <small>한 줄에 하나</small></h2><textarea id="l_refs"></textarea></div>
+    <div class="f"><h2>모집·안내문</h2><textarea id="l_recruit" class="tall"></textarea></div>
+    <div class="f"><h2>담당자용 소개문</h2><textarea id="l_hr" class="tall"></textarea></div>
+    <div class="f"><h2>진행 이력 <small>한 줄에 하나 · 날짜 | 기관 | 내용 | 횟수</small></h2><textarea id="l_history" class="tall"></textarea></div>
+    <div class="f"><h2>참가자 후기 <small>한 줄에 하나</small></h2><textarea id="l_reviews"></textarea></div>
+  </div>
+</main>
+
+<!-- ============ 제안서 ============ -->
+<main class="pane in" id="prop">
+  <div class="row">
+    <label style="margin:0">강의안에서 가져오기</label>
+    <select id="pSrc" style="width:auto;min-width:260px"><option value="">선택 안 함</option></select>
+    <button class="btn" id="pFill">채우기</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="pNew">새 제안서</button>
+    <button class="btn" id="pPrev">미리보기 · 인쇄</button>
+    <button class="btn" id="pHtml">HTML 내려받기</button>
+    <button class="btn pri" id="pSave">저장</button>
+  </div>
+  <div class="banner" id="pWarn" hidden></div>
+  <div class="f"><h2>수신 · 발신</h2>
+    <div class="g">
+      <div><label>수신 기관</label><input id="p_client" placeholder="예: OO그룹 인재개발원"></div>
+      <div><label>담당자 <i>(부서·직급·성명)</i></label><input id="p_contact"></div>
+      <div><label>제안일</label><input id="p_date" type="date"></div>
+      <div><label>문서 종류</label><select id="p_doctype"><option>교육 제안서</option><option>교육 소개서</option><option>강의 계획서</option><option>커리큘럼</option></select></div>
+      <div><label>발신 이름</label><input id="p_from" placeholder="염제명"></div>
+      <div><label>발신 소속·직함</label><input id="p_fromOrg" placeholder="교육맨 제이미 / 강사"></div>
+      <div><label>연락처</label><input id="p_fromTel" placeholder="(선택)"></div>
+      <div><label>이메일·웹</label><input id="p_fromMail" placeholder="eduman-jamie.kr"></div>
+    </div>
+  </div>
+  <div class="f"><h2>교육 개요</h2>
+    <div class="g">
+      <div class="w"><label>과정명</label><input id="p_title"></div>
+      <div class="w"><label>부제 · 한 줄 소개</label><input id="p_sub"></div>
+      <div class="w"><label>교육 목적 <i>(여러 줄 가능)</i></label><textarea id="p_purpose"></textarea></div>
+      <div><label>대상</label><input id="p_audience"></div>
+      <div><label>인원</label><input id="p_size" placeholder="예: 20~30명"></div>
+      <div><label>일정</label><input id="p_when" placeholder="예: 2027년 3월 중 (협의)"></div>
+      <div><label>장소</label><input id="p_where" placeholder="예: 귀사 교육장"></div>
+      <div><label>시간</label><input id="p_hours" placeholder="예: 8H (1일)"></div>
+      <div><label>방법</label><input id="p_method" placeholder="예: 강의, 실습, 토론, 발표, 피드백"></div>
+    </div>
+  </div>
+  <div class="f"><h2>교육 목표 <small>한 줄에 하나</small></h2><textarea id="p_goals"></textarea></div>
+  <div class="f"><h2>세부 시간표 <small>한 줄에 하나 · 시간 | 주제 | 세부 내용 | 방법</small></h2><textarea id="p_schedule" class="tall" placeholder="1H | 기획의 기본 | 기획의 의미 · 마인드셋 · 일잘러의 특징 | 강의·토론"></textarea></div>
+  <div class="g two">
+    <div class="f"><h2>기대 효과 <small>한 줄에 하나</small></h2><textarea id="p_effects"></textarea></div>
+    <div class="f"><h2>차별성 <small>한 줄에 하나</small></h2><textarea id="p_diff"></textarea></div>
+    <div class="f"><h2>사전 제안 · 확인 사항 <small>한 줄에 하나</small></h2><textarea id="p_pre" placeholder="예: 사전 니즈 설문 / 회사 지정 템플릿 / 주차"></textarea></div>
+    <div class="f"><h2>비고</h2><textarea id="p_note">세부 내용과 시간은 협의 후 변경될 수 있습니다.</textarea></div>
+  </div>
+  <div class="f"><h2>강사 소개</h2><textarea id="p_profile" class="tall"></textarea></div>
+  <div class="f"><h2>견적 <small>비워 두면 견적 표를 넣지 않습니다</small></h2>
+    <div class="g">
+      <div><label>시간당 강의료 (원)</label><input id="p_rate" type="number" min="0" step="10000"></div>
+      <div><label>시간 (H)</label><input id="p_qh" type="number" min="0" step="0.5"></div>
+      <div><label>차수</label><input id="p_qn" type="number" min="1" value="1"></div>
+      <div><label>기타 비용 (원) <i>(교재·진단·교통 등)</i></label><input id="p_etc" type="number" min="0" step="10000"></div>
+      <div><label>기타 비용 내역</label><input id="p_etcNote"></div>
+      <div><label>부가세</label><select id="p_vat"><option value="1">별도 (10% 추가 표시)</option><option value="0">포함</option></select></div>
+    </div>
+    <div class="sum" id="pSum" style="margin-top:10px"></div>
+  </div>
+</main>
+
+<!-- ============ 저장한 제안서 ============ -->
+<main class="pane in" id="docs">
+  <div class="banner" id="dWarn" hidden></div>
+  <div class="list" id="dList"><div class="r"><small>불러오는 중...</small></div></div>
+</main>
+</div>
+<script src="../room/lp.js"></script>
+<script src="../admin-gate.js"></script>
+<script src="lecgen.js"></script>
+<script>
+(async () => {
+  const { rpc, esc, toast } = LP, $ = id => document.getElementById(id);
+  const lines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const rows = (t, n) => lines(t).map(l => { const a = l.split('|').map(s => s.trim()); while (a.length < n) a.push(''); return a.slice(0, n); });
+  const joinRows = r => (r || []).map(a => (a || []).join(' | ')).join('\n');
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  let db = await AdminGate.require(p => rpc('lec_admin_list', { p_admin: p }), { cancel: false });
+  $('app').hidden = false;
+  const seeds = await (await fetch('seed/index.json')).json().catch(() => []);
+  const tplP = fetch('../_template/lecture-template.html').then(r => r.text());
+  // 탭
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.t)); if (b.dataset.t === 'docs') listDocs(); });
+  // 출처 목록
+  const srcOpts = () => `<option value="">빈 양식</option><optgroup label="기본 강의안 (seed)">${seeds.map(s => `<option value="seed:${esc(s.id)}">${esc(s.title)}</option>`).join('')}</optgroup><optgroup label="DB 강의안">${db.map(d => `<option value="db:${esc(d.id)}">${esc(d.title)} (${d.status})</option>`).join('')}</optgroup>`;
+  $('lSrc').innerHTML = srcOpts(); $('pSrc').innerHTML = srcOpts().replace('빈 양식', '선택 안 함');
+  $('cats').innerHTML = [...new Set([...seeds.map(s => s.category), ...db.map(d => d.category)])].filter(Boolean).map(c => `<option value="${esc(c)}">`).join('');
+  async function loadSpec(v) {
+    if (!v) return LecGen.blank();
+    const [kind, id] = v.split(':');
+    if (kind === 'seed') return await (await fetch('seed/' + id + '.json')).json();
+    const d = await rpc('lec_get', { p_admin: LP.admin.get(), p_id: id });
+    const spec = LecGen.extract(d.html);
+    if (!spec) { $('lWarn').hidden = false; $('lWarn').textContent = '이 강의안은 양식으로 만든 것이 아니라(또는 본문을 직접 수정해) 내용을 양식으로 되돌릴 수 없습니다. 기본 정보만 불러왔습니다. 본문은 강의 히스토리에서 직접 수정하세요.'; return Object.assign(LecGen.blank(), { id: d.id, title: d.title, summary: d.summary, category: d.category, audience: d.audience, duration: d.duration, tags: d.tags, status: d.status, featured: d.featured }); }
+    spec.status = d.status; spec.featured = d.featured; return spec;
+  }
+  // ---------- 강의안 양식 ----------
+  function sessBlock(x, i) {
+    const el = document.createElement('div'); el.className = 'sess';
+    el.innerHTML = `<h3>차시 ${i + 1} <span></span><button class="btn sm up">↑</button><button class="btn sm del warn">삭제</button></h3>
+    <div class="g"><div><label>차시 id <i>(영문)</i></label><input class="s_id" value="${esc(x.id || 's' + (i + 1))}"></div><div class="w"><label>차시 제목</label><input class="s_title" value="${esc(x.title)}"></div>
+    <div class="w"><label>한 줄 설명</label><input class="s_lead" value="${esc(x.lead)}"></div><div><label>시간</label><input class="s_time" value="${esc(x.time)}"></div><div><label>준비물</label><input class="s_prep" value="${esc(x.prep)}"></div>
+    <div class="w"><label>목표 <i>(한 줄에 하나)</i></label><textarea class="s_goals">${esc((x.goals || []).join('\n'))}</textarea></div>
+    <div class="w"><label>진행 시간표 <i>(시간 | 제목 | 내용)</i></label><textarea class="s_flow tall">${esc(joinRows(x.flow))}</textarea></div>
+    <div><label>참여 활동 종류 <i>(투표·워드클라우드·Q&A·퀴즈·포스트잇, 비우면 없음)</i></label><input class="s_live0" value="${esc(x.live ? x.live[0] : '')}"></div><div><label>참여 활동 질문</label><input class="s_live1" value="${esc(x.live ? x.live[1] : '')}"></div>
+    <div><label>핵심 슬라이드 제목</label><input class="s_key0" value="${esc(x.key ? x.key[0] : '')}"></div><div><label>핵심 슬라이드 항목 <i>(한 줄에 하나)</i></label><textarea class="s_key1">${esc(x.key ? (x.key[1] || []).join('\n') : '')}</textarea></div>
+    <div class="w"><label>진행 대본 <i>(한 줄에 한 문장)</i></label><textarea class="s_say">${esc((x.say || []).join('\n'))}</textarea></div>
+    <div class="w"><label>실습 지시문</label><textarea class="s_practice">${esc(x.practice)}</textarea></div>
+    <div class="w"><label>막힐 때 이렇게 <i>(상황 | 도움말)</i></label><textarea class="s_stuck">${esc(joinRows(x.stuck))}</textarea></div></div>`;
+    el.querySelector('.del').onclick = () => { el.remove(); renum(); };
+    el.querySelector('.up').onclick = () => { if (el.previousElementSibling) el.parentNode.insertBefore(el, el.previousElementSibling); renum(); };
+    return el;
+  }
+  const renum = () => document.querySelectorAll('#lSess .sess h3').forEach((h, i) => h.firstChild.textContent = '차시 ' + (i + 1) + ' ');
+  function fillLec(s) {
+    $('lWarn').hidden = true;
+    ['id', 'title', 'en', 'category', 'audience', 'duration', 'kind', 'summary', 'intro', 'recruit', 'hr'].forEach(k => $('l_' + k).value = s[k] || '');
+    $('l_status').value = s.status || 'dev'; $('l_featured').value = s.featured ? '1' : ''; $('l_tags').value = (s.tags || []).join(', ');
+    $('l_goals').value = (s.goals || []).join('\n'); $('l_modules').value = joinRows(s.modules); $('l_activities').value = joinRows(s.activities);
+    ['materials', 'prep', 'survey', 'refs', 'reviews'].forEach(k => $('l_' + k).value = (s[k] || []).join('\n'));
+    $('l_history').value = (s.history || []).map(h => [h.d + (h.e ? '~' + h.e : ''), h.org, h.title, h.runs > 1 ? h.runs : ''].join(' | ')).join('\n');
+    $('lSess').innerHTML = ''; (s.sessions || []).forEach((x, i) => $('lSess').appendChild(sessBlock(x, i)));
+  }
+  function readLec() {
+    const s = {};
+    ['id', 'title', 'en', 'category', 'audience', 'duration', 'kind', 'summary', 'intro', 'recruit', 'hr'].forEach(k => s[k] = $('l_' + k).value.trim());
+    s.status = $('l_status').value; s.featured = !!$('l_featured').value; s.tags = $('l_tags').value.split(',').map(t => t.trim()).filter(Boolean);
+    s.goals = lines($('l_goals').value); s.modules = rows($('l_modules').value, 4); s.activities = rows($('l_activities').value, 2);
+    ['materials', 'prep', 'survey', 'refs', 'reviews'].forEach(k => s[k] = lines($('l_' + k).value));
+    s.history = rows($('l_history').value, 4).map(a => { const [d, e] = a[0].split('~'); return { d: d.trim(), e: (e || '').trim(), org: a[1], title: a[2], runs: +a[3] || 1 }; });
+    s.sessions = [...document.querySelectorAll('#lSess .sess')].map((el, i) => { const v = c => (el.querySelector('.' + c) || {}).value || ''; return { id: v('s_id').trim() || 's' + (i + 1), title: v('s_title').trim(), lead: v('s_lead').trim(), time: v('s_time').trim(), prep: v('s_prep').trim(), goals: lines(v('s_goals')), flow: rows(v('s_flow'), 3),
+      live: v('s_live0').trim() ? [v('s_live0').trim(), v('s_live1').trim()] : null, key: v('s_key0').trim() ? [v('s_key0').trim(), lines(v('s_key1'))] : null, say: lines(v('s_say')), practice: v('s_practice').trim(), stuck: rows(v('s_stuck'), 2) }; });
+    s.runs = s.history.reduce((a, h) => a + (h.runs || 1), 0);
+    return s;
+  }
+  $('lLoad').onclick = async () => { try { fillLec(await loadSpec($('lSrc').value)); toast('불러왔습니다'); } catch (e) { toast(e.message, 1); } };
+  $('lAddS').onclick = () => $('lSess').appendChild(sessBlock({ id: 's' + (document.querySelectorAll('#lSess .sess').length + 1), flow: [['0:00~0:15', '도입', ''], ['0:15~', '본론', '']] }, document.querySelectorAll('#lSess .sess').length));
+  $('lPrev').onclick = () => { const s = readLec(); ls.set('lec_maker_preview', JSON.stringify(s)); window.open('preview.html?spec=lec_maker_preview', '_blank'); };
+  $('lJsonOut').onclick = () => { const s = readLec(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' })); a.download = (s.id || 'lecture') + '.json'; a.click(); };
+  $('lJsonIn').onclick = () => $('lFile').click();
+  $('lFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { fillLec(JSON.parse(await f.text())); toast('불러왔습니다'); } catch (x) { toast('JSON을 읽지 못했습니다', 1); } e.target.value = ''; };
+  $('lSave').onclick = async () => {
+    const s = readLec();
+    if (!/^[a-z0-9-]{2,60}$/.test(s.id)) return toast('주소용 이름은 영문 소문자·숫자·하이픈 2~60자', 1);
+    if (!s.title) return toast('강의 제목을 입력해 주세요', 1);
+    if (db.some(d => d.id === s.id) && !confirm(`'${s.id}' 강의안이 이미 있습니다. 본문까지 덮어쓸까요?`)) return;
+    try { const html = LecGen.render(s, await tplP); await rpc('lec_upsert', { p_admin: LP.admin.get(), p_meta: LecGen.meta(s), p_html: html }); db = await rpc('lec_admin_list', { p_admin: LP.admin.get() }); $('lSrc').innerHTML = srcOpts(); $('pSrc').innerHTML = srcOpts().replace('빈 양식', '선택 안 함'); toast('저장했습니다'); if (confirm('강의안을 열어 볼까요?')) location.href = 'v/?id=' + encodeURIComponent(s.id); } catch (e) { toast(e.message, 1); }
+  };
+  // 원페이지 기획서에서 넘어온 경우
+  const hand = ls.get('opp_handoff'); if (hand) { try { const o = JSON.parse(hand); const b = LecGen.blank(); b.title = o.title || ''; b.summary = o.summary || ''; b.audience = o.audience || ''; b.intro = o.purpose || ''; b.goals = o.goals || []; b.modules = o.modules || b.modules; b.sessions[0].title = (o.modules && o.modules[0] && o.modules[0][1]) || ''; fillLec(b); toast('원페이지 기획서 내용을 가져왔습니다'); } catch (e) {} localStorage.removeItem('opp_handoff'); } else fillLec(LecGen.blank());
+
+  // ---------- 제안서 ----------
+  const PROFILE = `염제명 (Jamie) · 교육맨 제이미
+現 제조 기업 교육·고객경험(CX) 담당 / 한국시니어교류협회 청년자문위원
+前 프리뷰 컨설팅 대표 / (주)폴앤마크 전임강사·폴앤마크연구소 선임연구원 / 글래드호텔앤리조트 경영기획팀
+한양대학교 교육공학과 일반대학원 석사과정 / 한양대학교 화학·미디어커뮤니케이션학과
+저서 『나도, 프레젠테이션 잘하고 싶다』(공저, 디지털북스, 2014) / 4MAT System Trainer Certificate (2019, Chicago)
+주요 출강: 삼성전자, 현대자동차그룹, SK그룹, 한화, 하림, 구찌, 롯데케미칼, 국방부, 법원공무원교육원, LH, 국민건강보험공단, 한국저작권위원회, 월드비전, 백석대·한양대·서울여대 등 140여 기관 (2017~)`;
+  let pid = '';
+  const pKeys = ['client', 'contact', 'date', 'doctype', 'from', 'fromOrg', 'fromTel', 'fromMail', 'title', 'sub', 'purpose', 'audience', 'size', 'when', 'where', 'hours', 'method', 'goals', 'schedule', 'effects', 'diff', 'pre', 'note', 'profile', 'rate', 'qh', 'qn', 'etc', 'etcNote', 'vat'];
+  function readProp() { const p = { id: pid }; pKeys.forEach(k => p[k] = $('p_' + k).value); return p; }
+  function fillProp(p) { pid = p.id || ''; pKeys.forEach(k => { if (p[k] !== undefined) $('p_' + k).value = p[k]; }); sum(); }
+  function newProp() { pid = ''; pKeys.forEach(k => $('p_' + k).value = ''); $('p_date').value = new Date().toISOString().slice(0, 10); $('p_doctype').value = '교육 제안서'; $('p_qn').value = 1; $('p_vat').value = '1'; $('p_note').value = '세부 내용과 시간은 협의 후 변경될 수 있습니다.'; $('p_profile').value = PROFILE;
+    const me = JSON.parse(ls.get('proposal_sender') || 'null'); if (me) ['from', 'fromOrg', 'fromTel', 'fromMail'].forEach(k => $('p_' + k).value = me[k] || ''); else { $('p_from').value = '염제명'; $('p_fromOrg').value = '교육맨 제이미 / 강사'; $('p_fromMail').value = 'eduman-jamie.kr'; } sum(); }
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  function quote(p) { const rate = +p.rate || 0, h = +p.qh || 0, n = +p.qn || 1, etc = +p.etc || 0; if (!rate && !etc) return null; const lec = rate * h * n, sub = lec + etc, vat = p.vat === '1' ? sub * 0.1 : 0; return { rate, h, n, lec, etc, sub, vat, total: sub + vat }; }
+  function sum() { const q = quote(readProp()); $('pSum').innerHTML = q ? `<span>강의료 ${won(q.rate)} × ${q.h}H × ${q.n}차수</span><b>${won(q.lec)}</b><span>기타</span><b>${won(q.etc)}</b><span>소계</span><b>${won(q.sub)}</b><span>${q.vat ? '부가세 10%' : '부가세'}</span><b>${q.vat ? won(q.vat) : '포함'}</b><span>합계</span><b>${won(q.total)}</b>` : '<span style="color:var(--sub)">견적 표 없음</span>'; }
+  ['p_rate', 'p_qh', 'p_qn', 'p_etc', 'p_vat'].forEach(k => $(k).oninput = sum);
+  $('pFill').onclick = async () => {
+    try { const s = await loadSpec($('pSrc').value); if (!s.title) return toast('강의안을 선택해 주세요', 1);
+      $('p_title').value = s.title; $('p_sub').value = s.summary || ''; $('p_purpose').value = s.intro || ''; $('p_audience').value = s.audience || ''; $('p_hours').value = s.duration || '';
+      $('p_goals').value = (s.goals || []).join('\n'); $('p_schedule').value = (s.modules || []).map(m => [m[0], m[1], m[2], ''].join(' | ')).join('\n');
+      $('p_effects').value = (s.goals || []).map(g => g.replace(/할 수 있다$/, '할 수 있습니다').replace(/한다$/, '합니다')).join('\n'); $('p_pre').value = (s.prep || []).slice(0, 4).join('\n');
+      if (s.hr) $('p_diff').value = s.hr; toast('채웠습니다. 수신·발신과 일정·견적을 확인하세요'); } catch (e) { toast(e.message, 1); }
+  };
+  function propHtml(p) {
+    const q = quote(p), L = t => lines(t), R = t => rows(t, 4), e = esc;
+    const li = a => a.map(x => `<li>${e(x)}</li>`).join('');
+    return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${e(p.title)} · ${e(p.doctype)}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>@page{size:A4;margin:16mm 14mm}body{margin:0;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;color:#1d1d1f;font-size:11pt;line-height:1.55;background:#eee}
+.sheet{background:#fff;max-width:210mm;margin:16px auto;padding:18mm 16mm;box-shadow:0 4px 30px rgba(0,0,0,.12)}@media print{body{background:#fff}.sheet{margin:0;padding:0;box-shadow:none;max-width:none}.noprint{display:none}}
+.band{border-bottom:3px solid #1b2a4a;padding-bottom:10px;margin-bottom:16px}.band small{display:block;color:#5f6368;letter-spacing:.08em;font-size:9.5pt}.band h1{margin:2px 0 4px;font-size:20pt;color:#1b2a4a}.band p{margin:0;color:#5f6368}
+.to{display:flex;justify-content:space-between;gap:16px;font-size:10pt;color:#5f6368;margin:0 0 14px}.to b{color:#1d1d1f}
+h2{font-size:12.5pt;margin:18px 0 8px;color:#1b2a4a;border-left:4px solid #1b2a4a;padding-left:8px}
+table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #d9d7d0;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f0ec;font-weight:600;white-space:nowrap}
+.ov th{width:18%}ul{margin:4px 0 8px;padding-left:20px}li{margin:2px 0}.box{background:#f7f6f3;border-radius:8px;padding:10px 12px;white-space:pre-wrap;font-size:10pt}
+.q td.r{text-align:right}.q tr.t td{font-weight:700;background:#e8ecf4}.foot{margin-top:18px;font-size:9.5pt;color:#5f6368;border-top:1px solid #d9d7d0;padding-top:8px;display:flex;justify-content:space-between;gap:12px}
+.noprint{position:fixed;top:12px;right:12px;display:flex;gap:6px}.noprint button{font:inherit;padding:8px 14px;border:1px solid #d9d7d0;background:#fff;border-radius:8px;cursor:pointer}</style></head><body>
+<div class="noprint"><button onclick="print()">🖨 인쇄 · PDF</button><button onclick="close()">닫기</button></div>
+<div class="sheet">
+<div class="band"><small>${e(p.doctype).toUpperCase()} · ${e(p.date)}</small><h1>${e(p.title)}</h1>${p.sub ? `<p>${e(p.sub)}</p>` : ''}</div>
+<div class="to"><div>수신: <b>${e(p.client)}</b>${p.contact ? ' · ' + e(p.contact) : ''}</div><div>발신: <b>${e(p.from)}</b> ${e(p.fromOrg)}${p.fromTel ? ' · ' + e(p.fromTel) : ''}${p.fromMail ? ' · ' + e(p.fromMail) : ''}</div></div>
+<h2>교육 개요</h2><table class="ov"><tr><th>목적</th><td>${e(p.purpose).replace(/\n/g, '<br>')}</td></tr><tr><th>대상</th><td>${e(p.audience)}${p.size ? ' (' + e(p.size) + ')' : ''}</td></tr><tr><th>일정 · 장소</th><td>${e(p.when)}${p.where ? ' · ' + e(p.where) : ''}</td></tr><tr><th>시간 · 방법</th><td>${e(p.hours)}${p.method ? ' · ' + e(p.method) : ''}</td></tr></table>
+${L(p.goals).length ? `<h2>교육 목표</h2><ul>${li(L(p.goals))}</ul>` : ''}
+${R(p.schedule).length ? `<h2>세부 시간표</h2><table><tr><th>시간</th><th>주제</th><th>세부 내용</th><th>방법</th></tr>${R(p.schedule).map(r => `<tr><td style="white-space:nowrap">${e(r[0])}</td><td><b>${e(r[1])}</b></td><td>${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</table>` : ''}
+${L(p.effects).length ? `<h2>기대 효과</h2><ul>${li(L(p.effects))}</ul>` : ''}
+${L(p.diff).length ? `<h2>차별성</h2><ul>${li(L(p.diff))}</ul>` : ''}
+${L(p.pre).length ? `<h2>사전 제안 · 확인 사항</h2><ul>${li(L(p.pre))}</ul>` : ''}
+${p.profile ? `<h2>강사 소개</h2><div class="box">${e(p.profile)}</div>` : ''}
+${q ? `<h2>견적</h2><table class="q"><tr><th>구분</th><th>내역</th><th class="r">금액</th></tr><tr><td>강의료</td><td>${won(q.rate)} × ${q.h}H × ${q.n}차수</td><td class="r">${won(q.lec)}</td></tr>${q.etc ? `<tr><td>기타</td><td>${e(p.etcNote)}</td><td class="r">${won(q.etc)}</td></tr>` : ''}<tr><td>소계</td><td></td><td class="r">${won(q.sub)}</td></tr><tr><td>부가세</td><td>${q.vat ? '10%' : '포함'}</td><td class="r">${q.vat ? won(q.vat) : '-'}</td></tr><tr class="t"><td>합계</td><td>${q.vat ? '부가세 포함' : ''}</td><td class="r">${won(q.total)}</td></tr></table>` : ''}
+${p.note ? `<p style="color:#5f6368;font-size:10pt;margin-top:12px">※ ${e(p.note)}</p>` : ''}
+<div class="foot"><span>${e(p.fromOrg)} · ${e(p.from)}</span><span>${e(p.date)}</span></div>
+</div></body></html>`;
+  }
+  const saveSender = () => ls.set('proposal_sender', JSON.stringify({ from: $('p_from').value, fromOrg: $('p_fromOrg').value, fromTel: $('p_fromTel').value, fromMail: $('p_fromMail').value }));
+  $('pPrev').onclick = () => { saveSender(); const w = window.open('', '_blank'); w.document.open(); w.document.write(propHtml(readProp())); w.document.close(); };
+  $('pHtml').onclick = () => { const p = readProp(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([propHtml(p)], { type: 'text/html' })); a.download = `제안서_${p.client || '기관'}_${p.title || '과정'}.html`; a.click(); };
+  $('pNew').onclick = () => { newProp(); toast('새 제안서'); };
+  // 저장: DB(ldoc_admin) → 없으면 브라우저
+  let dbDocs = true;
+  const docs = async (op, data) => { if (dbDocs) { try { return await rpc('ldoc_admin', { p_admin: LP.admin.get(), p_op: op, p_data: data || {} }); } catch (e) { if (/ldoc_admin|function|schema cache|404/i.test(e.message) || e.message.includes('오류 404')) { dbDocs = false; } else throw e; } }
+    // 브라우저 저장소
+    const all = JSON.parse(ls.get('proposals') || '[]');
+    if (op === 'list') return all.map(x => ({ id: x.id, kind: 'proposal', title: x.title, client: x.client, updated_at: x.updated_at }));
+    if (op === 'get') return all.find(x => x.id === data.id);
+    if (op === 'save') { const id = data.id || ('p' + Date.now()); const i = all.findIndex(x => x.id === id); const rec = { id, title: data.title, client: data.client, spec: data.spec, updated_at: new Date().toISOString() }; if (i >= 0) all[i] = rec; else all.unshift(rec); ls.set('proposals', JSON.stringify(all)); return id; }
+    if (op === 'delete') { ls.set('proposals', JSON.stringify(all.filter(x => x.id !== data.id))); return true; } };
+  const warnLocal = () => { if (!dbDocs) { ['pWarn', 'dWarn'].forEach(k => { $(k).hidden = false; $(k).innerHTML = '제안서 DB 함수(<code>ldoc_admin</code>)가 아직 설치되지 않아 <b>이 브라우저에만</b> 저장됩니다. Supabase SQL Editor에서 <code>room/lec_docs_setup.sql</code>을 실행하면 어디서나 열 수 있습니다.'; }); } };
+  $('pSave').onclick = async () => { const p = readProp(); if (!p.title) return toast('과정명을 입력해 주세요', 1); saveSender(); try { pid = await docs('save', { id: pid, kind: 'proposal', title: p.title, client: p.client, spec: p, html: propHtml(p) }); warnLocal(); toast('저장했습니다'); } catch (e) { toast(e.message, 1); } };
+  async function listDocs() { try { const L = await docs('list', { kind: 'proposal' }); warnLocal(); $('dList').innerHTML = L.length ? L.map(d => `<div class="r"><b>${esc(d.title)}</b><small>${esc(d.client)} · ${new Date(d.updated_at).toLocaleDateString('ko-KR')}</small><button class="btn sm" data-a="open" data-id="${d.id}">열기</button><button class="btn sm" data-a="print" data-id="${d.id}">인쇄</button><button class="btn sm warn" data-a="del" data-id="${d.id}">삭제</button></div>`).join('') : '<div class="r"><small>저장한 제안서가 없습니다. "강의 제안서 만들기"에서 저장하세요.</small></div>'; } catch (e) { $('dList').innerHTML = `<div class="r"><small>${esc(e.message)}</small></div>`; } }
+  $('dList').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const d = await docs('get', { id: b.dataset.id }); if (!d) return;
+    if (b.dataset.a === 'open') { fillProp(Object.assign({}, d.spec, { id: d.id })); document.querySelector('.tabs button[data-t=prop]').click(); }
+    else if (b.dataset.a === 'print') { const w = window.open('', '_blank'); w.document.open(); w.document.write(propHtml(d.spec)); w.document.close(); }
+    else if (b.dataset.a === 'del' && confirm(`'${d.title}' 제안서를 지울까요?`)) { await docs('delete', { id: d.id }); listDocs(); } };
+  newProp();
+})();
+</script>
+</body>
+</html>

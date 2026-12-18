@@ -105,6 +105,21 @@ dialog::backdrop{background:rgba(15,22,40,.5)}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .drow{display:flex;gap:8px;margin-top:6px}.err{color:#c33;font-size:13px;min-height:18px}
 #lpToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1b2a4a;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000}#lpToast.show{opacity:1}#lpToast.bad{background:#c33}
+.tl{margin-top:44px}
+.tl .small{font-size:13px;color:var(--sub);letter-spacing:.04em}
+.tl h2{font-size:26px;margin:2px 0 4px}
+.tl .sub2{color:var(--sub);margin:0 0 16px;font-size:15px}
+.tlfilters{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.tlfilters span{display:flex;gap:6px;flex-wrap:wrap}
+.year{margin:22px 0 8px;display:flex;align-items:baseline;gap:10px}
+.year b{font-size:22px;color:var(--accent)}.year span{font-size:13px;color:var(--sub)}
+.tlrow{display:grid;grid-template-columns:96px 1fr auto;gap:6px 14px;align-items:baseline;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:6px;font-size:14.5px}
+.tlrow .d{color:var(--sub);font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+.tlrow .o{font-weight:700}.tlrow .t{color:var(--sub);display:block;font-size:14px}
+.tlrow .c{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--sub);white-space:nowrap}
+.tlrow .n{font-size:12px;color:var(--accent);font-weight:600;margin-left:6px}
+.card .yrs{font-size:12px;color:var(--sub)}
+@media (max-width:600px){.tlrow{grid-template-columns:1fr;gap:2px}.tlrow .c{justify-self:start}}
 </style>
 </head>
 <body>
@@ -116,7 +131,7 @@ dialog::backdrop{background:rgba(15,22,40,.5)}
   <p class="lead" id="lead">기업과 기관에서 진행한 강의를 모았습니다.</p>
 <div id="adminBar" class="adminbar" hidden>
   <b>관리자 모드</b><span>개발 중인 강의안까지 모두 보입니다. 카드를 누르면 강의안을 열어 수정·발표할 수 있습니다.</span>
-  <span class="acts"><button class="btn sm pri" id="bNew">+ 강의안 올리기</button><a class="btn sm" href="admin.html">관리자 홈</a><button class="btn sm" id="bOut">나가기</button></span>
+  <span class="acts"><button class="btn sm pri" id="bNew">+ 강의안 올리기</button><a class="btn sm" href="lectures/maker.html">강의안·제안서 만들기</a><a class="btn sm" href="lectures/import.html">기본 강의안 가져오기</a><a class="btn sm" href="admin.html">관리자 홈</a><button class="btn sm" id="bOut">나가기</button></span>
 </div>
 <div class="stats" id="stats"></div>
 <div class="filters" id="filters">
@@ -125,6 +140,13 @@ dialog::backdrop{background:rgba(15,22,40,.5)}
 </div>
 <div class="grid" id="list"></div>
 </header>
+<section class="tl" id="tl" hidden>
+  <div class="small">YEAR BY YEAR</div>
+  <h2>연도별 강의 이력</h2>
+  <p class="sub2">기업·공공기관·대학·커뮤니티에서 진행한 강의를 연도별로 모았습니다. 위 검색창으로 기관·주제를 찾을 수 있습니다.</p>
+  <div class="tlfilters"><span id="tlYears"></span><span id="tlCats"></span></div>
+  <div id="tlList"></div>
+</section>
 <footer><a class="admin-btn" href="#" id="bAdmin">관리자 모드</a></footer>
 </div>
 
@@ -149,24 +171,26 @@ dialog::backdrop{background:rgba(15,22,40,.5)}
 (function(){
   const ST={dev:['개발 중','dev'],live:['운영 중','live'],done:['종료','done']};
   const $=id=>document.getElementById(id), esc=LP.esc;
-  let data=[], isAdmin=false, on=null;
+  let data=[], isAdmin=false, on=null, hist=null, seedIdx=[], onYear='', onCat='';
 
   async function load(){
     isAdmin=false;
+    if(!hist){ try{ hist=await (await fetch('lectures/history.json')).json(); seedIdx=(hist.programs||[]); }catch(e){ hist=null; } }
     if(LP.admin.get()){ try{ data=await LP.rpc('lec_admin_list',{p_admin:LP.admin.get()}); isAdmin=true; }catch(e){ LP.admin.set(''); } }
-    if(!isAdmin){ try{ data=await LP.rpc('lec_public_list'); }catch(e){ data=[]; } }
+    if(!isAdmin){ try{ data=await LP.rpc('lec_public_list'); }catch(e){ data=[]; } if(!data.length) data=seedIdx.filter(d=>d.status!=='dev'); }
     render();
   }
   function render(){
     $('adminBar').hidden=!isAdmin; $('bAdmin').hidden=isAdmin;
-    $('lead').textContent=isAdmin?'강의안 전체 목록 (관리자)':'기업과 기관에서 진행한 강의를 모았습니다.';
+    $('lead').textContent=isAdmin?'강의안 전체 목록 (관리자)':'기업과 기관에서 진행한 강의 프로그램과 연도별 이력을 모았습니다.';
     const runs=data.reduce((a,b)=>a+(b.runs||0),0);
     $('stats').innerHTML=isAdmin?`<div class="stat"><b>${data.length}</b><span>강의안</span></div><div class="stat"><b>${data.filter(d=>d.status==='live').length}</b><span>운영 중</span></div><div class="stat"><b>${runs}</b><span>누적 진행 횟수</span></div>`
-      :(data.length&&runs?`<div class="stat"><b>${data.length}</b><span>강의</span></div><div class="stat"><b>${runs}</b><span>누적 진행 횟수</span></div>`:'');
-    const tags=[...new Set(data.flatMap(d=>d.tags||[]))];
+      :(hist?`<div class="stat"><b>${data.length}</b><span>강의 프로그램</span></div><div class="stat"><b>${hist.stats.runs}</b><span>누적 진행 횟수</span></div><div class="stat"><b>${hist.stats.orgs}</b><span>함께한 기관</span></div><div class="stat"><b>${hist.stats.years}</b><span>강의 기간</span></div>`
+      :(data.length&&runs?`<div class="stat"><b>${data.length}</b><span>강의</span></div><div class="stat"><b>${runs}</b><span>누적 진행 횟수</span></div>`:''));
+    const tags=isAdmin?[...new Set(data.flatMap(d=>d.tags||[]))]:[...new Set(data.map(d=>d.category).filter(Boolean))];
     $('tags').innerHTML=tags.map(t=>`<button class="tag" data-t="${esc(t)}">${esc(t)}</button>`).join(' ');
-    $('filters').hidden=data.length<4&&!isAdmin;
-    draw();
+    $('filters').hidden=data.length<4&&!isAdmin&&!hist;
+    drawTl(); draw();
   }
   $('tags').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;on=on===b.dataset.t?null:b.dataset.t;document.querySelectorAll('.tag').forEach(x=>x.classList.toggle('on',x.dataset.t===on));draw()};
   $('q').oninput=draw;
@@ -174,13 +198,14 @@ dialog::backdrop{background:rgba(15,22,40,.5)}
     const s=ST[d.status]||ST.dev;
     const inner=`<div class="top"><span>${esc(d.category)}${isAdmin?' · '+esc(d.updated):''}</span>${isAdmin?`<span class="badge ${s[1]}">${s[0]}</span>`:''}</div>
       <h2>${esc(d.title)}</h2><p>${esc(d.summary)}</p>
-      <div class="chips">${d.audience?`<span>${esc(d.audience)}</span>`:''}${d.duration?`<span>${esc(d.duration)}</span>`:''}${d.runs?`<span>진행 ${d.runs}회</span>`:''}${isAdmin&&d.featured?'<span>대표 강의</span>':''}</div>`;
+      <div class="chips">${d.audience?`<span>${esc(d.audience)}</span>`:''}${d.duration?`<span>${esc(d.duration)}</span>`:''}${d.runs?`<span>진행 ${d.runs}회</span>`:''}${d.years?`<span>${esc(d.years)}</span>`:''}${isAdmin&&d.featured?'<span>대표 강의</span>':''}</div>`;
     return isAdmin?`<div class="card adm"><a class="open" href="lectures/v/?id=${encodeURIComponent(d.id)}">${inner}</a><button class="edit" data-id="${esc(d.id)}">정보 수정</button></div>`
       :`<a class="card" href="contact.html?topic=${encodeURIComponent(d.category||'')}">${inner}<span class="ask">이 강의 문의하기 →</span></a>`;
   }
   function draw(){
     const q=$('q').value.trim().toLowerCase();
-    const rows=data.filter(d=>(!on||(d.tags||[]).includes(on))&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+    const rows=data.filter(d=>(!on||(d.tags||[]).includes(on)||d.category===on)&&(!q||JSON.stringify(d).toLowerCase().includes(q)));
+    drawTlList(q);
     $('list').innerHTML=rows.length?rows.map(card).join(''):(data.length?'<div class="empty">조건에 맞는 강의가 없습니다</div>'
       :`<div class="empty">강의 이력을 정리하고 있습니다.<br>강의가 궁금하시면 <a href="contact.html">강의 문의</a>로 연락 주세요.</div>`);
   }
@@ -218,6 +243,26 @@ dialog::backdrop{background:rgba(15,22,40,.5)}
     const id=f.elements.id.value; if(!confirm(`'${f.elements.title.value}' 강의안을 삭제할까요? 되돌릴 수 없습니다.`)) return;
     try{ await LP.rpc('lec_delete',{p_admin:LP.admin.get(),p_id:id}); dlg.close(); LP.toast('삭제했습니다'); load(); }catch(e){ $('dErr').textContent=e.message; }
   };
+  // 연도별 강의 이력 (lectures/history.json)
+  function drawTl(){
+    if(!hist||isAdmin&&false){ $('tl').hidden=!hist; if(!hist) return; }
+    $('tl').hidden=false;
+    const years=[...new Set(hist.items.map(h=>h.d.slice(0,4)))].sort().reverse();
+    $('tlYears').innerHTML=`<button class="tag ${onYear===''?'on':''}" data-y="">전체</button>`+years.map(y=>`<button class="tag ${onYear===y?'on':''}" data-y="${y}">${y}</button>`).join('');
+    $('tlCats').innerHTML=Object.entries(hist.cats).map(([k,v])=>`<button class="tag ${onCat===k?'on':''}" data-c="${k}">${esc(v)}</button>`).join('');
+  }
+  function drawTlList(q){
+    if(!hist) return;
+    const fmt=d=>d.length>=10?d.slice(0,4)+'.'+d.slice(5,7)+'.'+d.slice(8,10):d.length>=7?d.slice(0,4)+'.'+d.slice(5,7):d;
+    const rows=hist.items.filter(h=>(!onYear||h.d.startsWith(onYear))&&(!onCat||h.cat===onCat)&&(!q||(h.org+' '+h.title+' '+(hist.cats[h.cat]||'')).toLowerCase().includes(q)));
+    const byYear={}; rows.forEach(h=>{(byYear[h.d.slice(0,4)]=byYear[h.d.slice(0,4)]||[]).push(h)});
+    const years=Object.keys(byYear).sort().reverse();
+    $('tlList').innerHTML=years.length?years.map(y=>{const L=byYear[y].slice().sort((a,b)=>b.d.localeCompare(a.d));const n=L.reduce((a,b)=>a+(b.runs||1),0);
+      return `<div class="year"><b>${y}</b><span>${L.length}건 · ${n}회</span></div>`+L.map(h=>`<div class="tlrow"><span class="d">${fmt(h.d)}${h.e&&h.e.slice(0,4)!==h.d.slice(0,4)?' ~ '+fmt(h.e):''}</span><span><span class="o">${esc(h.org)}</span>${h.runs>1?`<span class="n">${h.runs}회</span>`:''}<span class="t">${esc(h.title)}</span></span><span class="c">${esc(hist.cats[h.cat]||h.cat)}</span></div>`).join('')}).join('')
+      :'<div class="empty">조건에 맞는 이력이 없습니다</div>';
+  }
+  $('tlYears').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;onYear=b.dataset.y;drawTl();drawTlList($('q').value.trim().toLowerCase())};
+  $('tlCats').onclick=e=>{const b=e.target.closest('.tag');if(!b)return;onCat=onCat===b.dataset.c?'':b.dataset.c;drawTl();drawTlList($('q').value.trim().toLowerCase())};
   load();
 })();
 </script>
