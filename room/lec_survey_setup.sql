@@ -130,8 +130,17 @@ end $$;
 create or replace function sv_admin_results(p_admin text, p_id uuid) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 begin
   if not lp__admin_ok(p_admin) then raise exception 'not admin' using errcode = '42501'; end if;
-  return (select coalesce(jsonb_agg(jsonb_build_object('a', answers, 't', created_at) order by id), '[]') from sv_responses where survey_id = p_id);
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'a', answers, 't', created_at) order by id), '[]') from sv_responses where survey_id = p_id);
 end $$;
+
+create or replace function sv_admin_resp_delete(p_admin text, p_id uuid, p_ids bigint[] default null) returns integer language plpgsql security definer set search_path = public, extensions as $$
+declare n integer;
+begin
+  if not lp__admin_ok(p_admin) then raise exception 'not admin' using errcode = '42501'; end if;
+  delete from sv_responses where survey_id = p_id and (p_ids is null or id = any(p_ids));
+  get diagnostics n = row_count; return n;
+end $$;
+grant execute on function sv_admin_resp_delete(text,uuid,bigint[]) to anon, authenticated;
 
 revoke execute on function lec__meta(lec_plans) from public, anon, authenticated;
 grant execute on function lec_public_list(), lec_admin_list(text), lec_get(text,text), lec_save(text,text,text), lec_upsert(text,jsonb,text), lec_delete(text,text),
