@@ -223,6 +223,134 @@
      "발표 전 \"모두가 포함된 의견인가\" 체크"
     ]
    ]
+  },
+  {
+   "id": "s4",
+   "title": "국제 포럼 팀빌딩 · 영어 진행 버전 (세종 국제청소년포럼 2023, 90분)",
+   "lead": "Team building / Manifesto Ideation — 3일을 함께할 12개 조가 서로를 알고 기대를 맞춘다",
+   "time": "1.5H (16:00~17:30, 한·영 혼용)",
+   "prep": "조 편성표(12조 × 4~8명) · Padlet 보드 · Visual Talk 사진 세트(PW) · 종이·펜 · Photo Quiz 슬라이드",
+   "goals": [
+    "조원 전원이 이름·관심사·참가 이유를 말하고 들었다",
+    "3S·Positivity Tagging으로 서로의 좋은 점을 언어화한다",
+    "꿈꾸는 세상(What kind of world do you dream of?)을 사진과 글로 공유해 Manifesto 아이디어의 씨앗을 만든다"
+   ],
+   "flow": [
+    [
+     "0:00~0:10",
+     "How Are You? · Condition Thermometer",
+     "채팅/종이에 몇 점? 이유는?(Emotion + Body). 줄바꿈 Shift+Enter(윈도우)·Fn+Enter(맥). 주석 Annotate 안내"
+    ],
+    [
+     "0:10~0:25",
+     "소회의실 대화",
+     "1:1 How are you Today? → 전체 Introduce each other(Name·Interests·The reason) → Expectations(What I expect for 3 days) → 기분을 전환시키는 나만의 방법"
+    ],
+    [
+     "0:25~0:40",
+     "3S · Tell me something",
+     "Secret·Strength·Similarity — \"제가 모르는 것 하나만\", \"제 좋은 점 하나만\", \"우리 공통점은?\" / Tell me something I do not know about you · You like about me · We have in common"
+    ],
+    [
+     "0:40~0:55",
+     "Positivity Tagging",
+     "종이 상단에 이름 쓰고 접기 → 다른 테이블 5명을 만나 서로 소개 → 종이 교환해 긍정적인 한마디 → 5개 모으면 자리로(아직 보지 않기) → \"I\" Message로 소개: I am Jamie and I have ______!"
+    ],
+    [
+     "0:55~1:15",
+     "Visual Talk → Padlet",
+     "연습: First love → 본 주제: What kind of world do you dream of? 사진 고르고 이유 → Padlet에 올려 전체 공유. 3G(G렇구나·G럴 수도 있지·G리고 또?)"
+    ],
+    [
+     "1:15~1:30",
+     "Follow me · Photo Quiz · 얼굴 그리기",
+     "가장 좋아하는 영화·맛집·음악 장르·책·나라·앱… / 인생 이불킥·사랑·이별·전성기·롤모델. Photo Quiz(음식·인물·동네). 얼굴 그리기 5단계(이름 → 머리·어깨 → 눈·눈썹·코·입 → 어울리는 장소 → 웃으세요 사진) → 디브리프: 시간이 제한되어 있다 / 생각처럼 안 된다 / 사람의 눈을 오래 바라보니 어떠세요?"
+    ]
+   ],
+   "live": [
+    "패들렛",
+    "What kind of world do you dream of?"
+   ],
+   "key": [
+    "영어 진행 팁",
+    [
+     "지시문은 슬라이드에 영어 전문을 써 두고 말은 짧게 — 번호 매긴 단계(1~6)",
+     "한국어 참가자가 섞이면 활동명만 영어로 두고 설명은 양쪽 모두",
+     "I Message 형식을 문장 틀로 준다: I am ___ and I have ___!",
+     "사진·그림 활동(Visual Talk·Photo Quiz·얼굴 그리기)은 언어 장벽을 낮춘다"
+    ]
+   ],
+   "say": [
+    "Please do not look at the contents yet — 칭찬은 모은 뒤에 한꺼번에 읽어야 효과가 큽니다."
+   ],
+   "practice": "Positivity Tagging 5개 중 3개를 골라 영어 한 문장 자기소개 → 조별로 \"우리 조가 꿈꾸는 세상\" 한 줄",
+   "stuck": [
+    [
+     "영어가 불편한 참가자가 침묵한다",
+     "1:1 단계에서 한국어 허용, 전체 공유는 사진 한 장 + 키워드 1개로"
+    ],
+    [
+     "조 인원 편차(4명 vs 8명)",
+     "8명 조는 2개 소그룹으로 쪼개 Follow me를 돌리고 마지막에 합친다"
+    ]
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "디브리핑 설계 · 활동을 학습으로 바꾸는 질문",
+   "lead": "Debriefing — 실습이나 이벤트 후 일어난 일을 리뷰하는 구조화된 프로세스",
+   "time": "모든 세션 공통 (활동당 5~15분)",
+   "prep": "4F 질문 카드(Fact·Finding·Feel·Future) · 디브리프 양식(기억나는 순간·이유·적용)",
+   "goals": [
+    "활동마다 디브리핑 4요소(적극적 참여·발전적 의도·구체적 사건·다양한 소스)를 갖춘 질문을 준비한다",
+    "4F(사실·생각·느낌·적용)로 참가자의 성찰을 순서대로 끌어낼 수 있다",
+    "에너자이저와 학습 활동을 구분하고 디브리프 유무를 결정할 수 있다"
+   ],
+   "flow": [
+    [
+     "개념",
+     "디브리핑이란",
+     "\"어떤 일이 일어났는지 이야기하는 것\" — 규칙·목표와 비교해 리뷰하고, 정보와 상황의 문맥·성과 측정 기준을 전달받는 과정. 성찰을 유도하고 소통을 장려할 뿐 아니라 참가자의 감정을 탐색한다. 유형: 군사(Historical Group Debriefing·CISD·Process Debriefing)·경험적·심리학적"
+    ],
+    [
+     "4요소",
+     "좋은 디브리핑의 조건",
+     "① 형식적 피드백 쪽지가 아닌 적극적 참여 ② 학습과 개선에 중점을 둔 발전적 의도 ③ 구체적 상황에 대한 토론 ④ 다양한 소스로부터의 인풋"
+    ],
+    [
+     "4F",
+     "질문의 순서",
+     "Fact 관찰한 사실(기억에 남는 순간은?) → Finding 생각(그것에 대해 어떻게 생각하나?) → Feel 느낌(그때 어떤 느낌이었나?) → Future 적용(어떻게 적용할 것인가?). 끝은 항상 \"기억나는 순간 / 배운 점 / 그 이유 / 어떻게 적용해 볼까\""
+    ],
+    [
+     "예시",
+     "얼굴 그리기 디브리프",
+     "시간이 제한되어 있다 · 잘 그리고 싶어도 생각처럼 안 된다 · 내가 이렇게 웃기게 생겼구나 · 음악이 잘 안 들리더라 · 내 생각대로 그리기 쉽지 않다 → \"사람의 눈을, 얼굴을 오랫동안 바라보니 어떠세요?\""
+    ],
+    [
+     "구분",
+     "에너자이저 vs 학습 활동",
+     "손바닥 톡톡·엄지 척·전기게임·돌려돌려 펜 릴레이·미 가라사대·Up & Down·Look Up/Down·그림으로 말해요·안숨은그림찾기·영화 명탐정(번개·부엉이·지팡이 → 해리포터)·마게마게 얼마게(1~1.7초 금액 보기)는 에너지 전환용 — 디브리프 없이 넘어가도 된다. 아이템 카드 게임(땅의 갑옷·얼음 방패·바람의 신발·빛의 투구·불의 검·철의 벨트, 1점 25%~6점 10% 확률로 20점 만들기)은 의사결정 디브리프 가능"
+    ]
+   ],
+   "key": [
+    "디브리프 3문장 틀",
+    [
+     "기억나는 순간 / 배운 점",
+     "그 이유",
+     "어떻게 적용해 볼 수 있을까?"
+    ]
+   ],
+   "say": [
+    "활동은 재미로 끝나도 되지만, 학습으로 남기려면 5분의 디브리프가 필요합니다."
+   ],
+   "practice": "내 팀빌딩 활동 3개에 각각 4F 질문 1세트(4문장) 쓰기 → 하나는 디브리프 없이 넘어갈 에너자이저로 분류",
+   "stuck": [
+    [
+     "디브리프에서 아무도 말하지 않는다",
+     "Fact 질문(\"무슨 일이 있었죠?\")부터 전원 한마디, 느낌은 숫자(1~10)로 먼저"
+    ]
+   ]
   }
  ],
  "activities": [
@@ -269,6 +397,30 @@
   [
    "조하리의 창",
    "아는 나·모르는 나"
+  ],
+  [
+   "Positivity Tagging(영문)",
+   "I am ___ and I have ___! — 5명 칭찬 받아 I 메시지로 소개"
+  ],
+  [
+   "Visual Talk → Padlet",
+   "What kind of world do you dream of? 사진 고르고 패들렛에 공유"
+  ],
+  [
+   "얼굴 그리기 5단계",
+   "이름 → 머리·어깨 → 눈코입 → 어울리는 장소 → 웃고 사진"
+  ],
+  [
+   "에너자이저 묶음",
+   "손바닥 톡톡·엄지 척·전기게임·돌려돌려 펜 릴레이·미 가라사대·Up&Down·Look Up/Down·안숨은그림찾기·영화 명탐정·마게마게 얼마게"
+  ],
+  [
+   "아이템 카드 게임",
+   "땅의 갑옷·얼음 방패·바람의 신발·빛의 투구·불의 검·철의 벨트 — 확률 카드로 20점 만들기"
+  ],
+  [
+   "4F 디브리프",
+   "Fact·Finding·Feel·Future"
   ]
  ],
  "materials": [
@@ -276,7 +428,10 @@
   "사막에서 살아남기 시트·전문가 분석표",
   "키워드 보드",
   "Follow Me·진진가·롤러코스터 활동 설명서",
-  "디브리프·사후관리 메모"
+  "디브리프·사후관리 메모",
+  "팀빌딩 영문 진행 슬라이드(Condition Thermometer·3S·Positivity Tagging·Visual Talk·Photo Quiz)",
+  "디브리핑 Debriefing 정리 문서(정의·모델·유형·4요소)",
+  "영화 명탐정·마게마게 얼마게·아이템 카드 슬라이드"
  ],
  "prep": [
   "조 편성(4~6명)과 조별 테이블",
@@ -296,7 +451,10 @@
  "refs": [
   "Amy Edmondson, The Fearless Organization",
   "Center for Creative Leadership, Visual Explorer",
-  "Desert Survival Situation(Human Synergistics)"
+  "Desert Survival Situation(Human Synergistics)",
+  "Debriefing — 구조화된 리뷰 프로세스(Historical Group Debriefing · CISD · Process Debriefing)",
+  "Kolb 경험학습 사이클 · 4F(Fact·Finding·Feel·Future) 리뷰",
+  "Bruce Tuckman 팀 개발 모델"
  ],
  "reviews": [],
  "runs": 8,
