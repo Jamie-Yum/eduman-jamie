@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /materials.html
 Disallow: /room/
 Disallow: /survey/
 Disallow: /lectures/
