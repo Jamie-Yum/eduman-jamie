@@ -35,15 +35,15 @@ revoke all on lec_fees from anon, authenticated;
 
 create or replace function fee_admin(p_admin text, p_op text, p_data jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare j jsonb := p_data; v_id uuid; r lec_fees; x jsonb; n int := 0;
+declare j jsonb := p_data; v_id uuid; x jsonb; n int := 0;
 begin
   if not lp__admin_ok(p_admin) then raise exception 'not admin' using errcode = '42501'; end if;
   if p_op = 'list' then
     return coalesce((select jsonb_agg(to_jsonb(f) order by f.d desc, f.created_at desc) from lec_fees f
       where coalesce((j->>'year')::int, 0) = 0 or f.year = (j->>'year')::int), '[]');
   elsif p_op = 'years' then
-    return coalesce((select jsonb_agg(jsonb_build_object('year', y.year, 'n', y.n, 'sum', y.s, 'paid', y.p) order by y.year desc)
-      from (select year, count(*) n, coalesce(sum(amount) filter (where status <> 'cancelled'), 0) s,
+    return coalesce((select jsonb_agg(jsonb_build_object('year', y.year, 'n', y.cnt, 'sum', y.s, 'paid', y.p) order by y.year desc)
+      from (select year, count(*) cnt, coalesce(sum(amount) filter (where status <> 'cancelled'), 0) s,
                    coalesce(sum(amount) filter (where paid and status <> 'cancelled'), 0) p from lec_fees group by year) y), '[]');
   elsif p_op = 'save' then
     if coalesce(j->>'id', '') = '' then insert into lec_fees default values returning id into v_id; else v_id := (j->>'id')::uuid; end if;
