@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>강의비 장부 · 교육맨 제이미</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a;--soft:#e8ecf4;--pale:#aab6cc;--ok:#1f7a4d;--warn:#c2410c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;line-height:1.5;word-break:keep-all;font-size:14px}
+.in{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{background:var(--accent);color:#fff;padding:18px 0 22px}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
+.bar a,.bar button{color:#dfe5f0;text-decoration:none;background:none;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.bar a:hover,.bar button:hover{color:#fff;border-color:#fff}
+.bar .home{border:0;padding:0;font-weight:700;font-size:15px;color:#fff;margin-right:auto}
+.top small{display:block;margin-top:18px;color:var(--pale);letter-spacing:.08em;font-size:12.5px}
+.top h1{margin:2px 0 0;font-size:26px}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:10px 14px;font-size:13px;margin:16px 0 0}
+.note code{background:#fff;padding:1px 5px;border-radius:4px}
+.years{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
+.years button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.years button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sum{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sum span{display:block;font-size:12px;color:var(--sub)}.sum b{font-size:19px;font-weight:800;color:var(--accent)}
+.sum .warn b{color:var(--warn)}
+.months{display:flex;gap:4px;align-items:flex-end;height:84px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px 22px;margin-bottom:14px;position:relative}
+.months div{flex:1;background:var(--soft);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.months div i{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--sub)}
+.months div b{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--sub);font-weight:600;white-space:nowrap}
+.months div.hot{background:var(--accent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input,.tools select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff}
+.tools input[type=search]{min-width:220px}
+.btn{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.sm{padding:3px 8px;font-size:12px;font-weight:500}
+.btn.danger{color:#b91c1c}
+.spacer{flex:1}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#faf9f6;color:var(--sub);font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer;user-select:none}
+th.on::after{content:' ▾';color:var(--accent)}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.d{white-space:nowrap;color:var(--sub)}
+td .t{font-weight:600}td .s{display:block;color:var(--sub);font-size:12px}
+tr.cancel td{opacity:.5;text-decoration:line-through}
+tr.plan td{background:#fbfdff}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.tag.ok{background:#e6f4ec;color:var(--ok)}.tag.no{background:#fff1e6;color:var(--warn)}
+tfoot td{font-weight:700;background:#faf9f6}
+.empty{padding:30px;text-align:center;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:12px}
+/* modal */
+.bg{position:fixed;inset:0;background:rgba(15,22,40,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.box{background:#fff;border-radius:16px;width:100%;max-width:820px;max-height:92vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.box h3{margin:0 0 14px;font-size:18px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.g label{display:block;font-size:12px;color:var(--sub);margin-bottom:3px}
+.g input,.g select,.g textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff}
+.g .w2{grid-column:span 2}.g .w4{grid-column:span 4}
+.g textarea{min-height:56px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:16px;align-items:center}
+.hint{font-size:12px;color:var(--sub)}
+.log{white-space:pre-wrap;background:#faf9f6;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;max-height:200px;overflow:auto;margin-top:10px}
+#lpToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.2s;z-index:99;pointer-events:none}
+#lpToast.show{opacity:1;transform:translateX(-50%)}#lpToast.bad{background:#b91c1c}
+@media(max-width:900px){.sum{grid-template-columns:repeat(3,1fr)}.g{grid-template-columns:1fr 1fr}.g .w4{grid-column:span 2}}
+@media print{.top,.tools,.years,.months,.note,td:last-child,th:last-child{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="app" hidden>
+<div class="top"><div class="in">
+  <div class="bar"><a class="home" href="../admin.html">교육맨 제이미 · 관리자</a><a href="../admin.html">← 관리자 홈</a><a href="../archive.html">강의 히스토리</a><a href="maker.html">강의안·제안서</a></div>
+  <small>LEDGER</small><h1>강의비 장부</h1>
+</div></div>
+<div class="in">
+  <div class="note" id="warn" hidden></div>
+  <div class="years" id="years"></div>
+  <div class="sum" id="sum"></div>
+  <div class="months" id="months"></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="검색: 요약·조직·컨텐츠·담당자">
+    <select id="fRole"><option value="">역할 전체</option></select>
+    <select id="fPaid"><option value="">정산 전체</option><option value="1">정산 완료</option><option value="0">미정산</option></select>
+    <select id="fStatus"><option value="">상태 전체</option><option value="done">진행</option><option value="planned">예정</option><option value="cancelled">불발</option></select>
+    <span class="spacer"></span>
+    <button class="btn" id="bImport">장부 가져오기</button>
+    <button class="btn" id="bCsv">CSV 내보내기</button>
+    <button class="btn" id="bPrint">인쇄</button>
+    <button class="btn pri" id="bNew">+ 새 기록</button>
+  </div>
+  <div id="list"></div>
+  <p class="hint" style="margin:14px 0 40px">금액은 정산 금액(입금액) 기준입니다. 불발 건은 합계에서 제외됩니다. "이력 복사"는 강의 히스토리(<code>lectures/_build/data_history.py</code>)에 붙여 넣을 한 줄을 복사합니다.</p>
+</div>
+</div>
+
+<div class="bg" id="dlg" hidden><div class="box">
+  <h3 id="dTitle">새 기록</h3>
+  <div class="g">
+    <div><label>시작일 (YYYY-MM-DD)</label><input id="f_d" placeholder="2026-03-12"></div>
+    <div><label>종료일 (여러 날일 때)</label><input id="f_d_end" placeholder=""></div>
+    <div><label>년도</label><input id="f_year" type="number" min="2010" max="2100"></div>
+    <div><label>상태</label><select id="f_status"><option value="done">진행</option><option value="planned">예정</option><option value="cancelled">불발</option></select></div>
+    <div class="w2"><label>요약 (강의명)</label><input id="f_title"></div>
+    <div class="w2"><label>조직 (고객사)</label><input id="f_org"></div>
+    <div><label>에이전시</label><input id="f_agency"></div>
+    <div><label>담당자</label><input id="f_contact"></div>
+    <div><label>연락처</label><input id="f_tel"></div>
+    <div><label>역할</label><input id="f_role" list="roles" placeholder="강사"><datalist id="roles"><option>강사</option><option>보조강사</option><option>FT</option><option>코치</option><option>심사위원</option><option>운영</option><option>PM</option><option>MC</option></datalist></div>
+    <div class="w2"><label>대상</label><input id="f_audience"></div>
+    <div class="w2"><label>장소</label><input id="f_place"></div>
+    <div class="w2"><label>컨텐츠</label><input id="f_content"></div>
+    <div><label>메인강사</label><input id="f_main"></div>
+    <div><label>시간 (예: 10:00~17:00)</label><input id="f_time_text"></div>
+    <div><label>부여 시간 (H)</label><input id="f_hours" type="number" step="0.5"></div>
+    <div><label>실제 시간 (H)</label><input id="f_hours_actual" type="number" step="0.5"></div>
+    <div><label>정산 금액 (원)</label><input id="f_amount" type="number" step="1000"></div>
+    <div><label>1회당 (원)</label><input id="f_per_run" type="number" step="1000"></div>
+    <div><label>정산일</label><input id="f_pay_date" placeholder="2026-04-10"></div>
+    <div><label>정산 여부</label><select id="f_paid"><option value="false">미정산</option><option value="true">정산 완료</option></select></div>
+    <div class="w2"><label>비고</label><input id="f_note"></div>
+    <div class="w4"><label>날짜 원문 (장부에 적힌 그대로, 선택)</label><input id="f_date_text"></div>
+  </div>
+  <div class="row"><span class="hint" id="dHint"></span><span class="spacer"></span><button class="btn danger" id="dDel" hidden>삭제</button><button class="btn" id="dNo">취소</button><button class="btn pri" id="dOk">저장</button></div>
+</div></div>
+
+<div class="bg" id="imp" hidden><div class="box">
+  <h3>장부 가져오기</h3>
+  <p class="hint">① <b>JSON</b>: 강의비 장부(xlsx)를 변환한 <code>_private/fees_seed.json</code> 파일을 고르세요. ② <b>CSV</b>: 엑셀에서 "CSV UTF-8"로 저장한 파일. 첫 줄이 제목 줄이어야 하며 <code>날짜, 요약, 조직(또는 업체), 에이전시, 담당자, 대상, 장소, 컨텐츠, 역할, 메인강사, 시간, 부여시간, 실제시간, 정산날, 유무, 정산 금액, 비고</code> 열을 알아봅니다. 년도 열이 없으면 아래 년도를 씁니다.<br>같은 날짜·요약·조직이 이미 있으면 건너뜁니다.</p>
+  <div class="row" style="margin-top:8px"><input type="file" id="iFile" accept=".json,.csv,text/csv,application/json"><label class="hint">년도(CSV에 년도 열이 없을 때) <input id="iYear" type="number" style="width:90px;padding:5px 8px;border:1px solid var(--line);border-radius:8px"></label></div>
+  <div class="log" id="iLog" hidden></div>
+  <div class="row"><span class="spacer"></span><button class="btn" id="iNo">닫기</button><button class="btn pri" id="iOk" disabled>가져오기</button></div>
+</div></div>
+
+<script src="../room/lp.js"></script>
+<script src="../admin-gate.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id), esc = LP.esc, toast = LP.toast, rpc = LP.rpc;
+  const won = n => (n == null || n === '') ? '' : '₩' + Number(n).toLocaleString('ko-KR');
+  const FIELDS = ['d', 'd_end', 'date_text', 'year', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'amount', 'per_run', 'pay_date', 'paid', 'note', 'status'];
+
+  // ---- 저장소: DB(fee_admin) → 없으면 브라우저(localStorage)
+  let db = true;
+  const LS = 'lec_fees_local';
+  const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
+  const lsSet = a => { try { localStorage.setItem(LS, JSON.stringify(a)); } catch (e) {} };
+  const uid = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function localApi(op, data) {
+    let a = lsGet();
+    if (op === 'list') return a.filter(r => !data.year || r.year === data.year).sort((x, y) => (y.d || '').localeCompare(x.d || ''));
+    if (op === 'years') { const m = {}; a.forEach(r => { const y = m[r.year] || (m[r.year] = { year: r.year, n: 0, sum: 0, paid: 0 }); y.n++; if (r.status !== 'cancelled') { y.sum += +r.amount || 0; if (r.paid) y.paid += +r.amount || 0; } }); return Object.values(m).sort((x, y) => y.year - x.year); }
+    if (op === 'save') { const r = Object.assign({}, data); if (!r.id) { r.id = uid(); a.push(r); } else { const i = a.findIndex(x => x.id === r.id); if (i < 0) a.push(r); else a[i] = Object.assign(a[i], r); } r.updated_at = new Date().toISOString(); lsSet(a); return r.id; }
+    if (op === 'delete') { lsSet(a.filter(x => x.id !== data.id)); return true; }
+    if (op === 'import') { let n = 0; (data.rows || []).forEach(r => { if (!a.some(x => x.d === (r.d || '') && x.title === (r.title || '') && x.org === (r.org || ''))) { a.push(Object.assign({ id: uid() }, r)); n++; } }); lsSet(a); return n; }
+  }
+  async function api(op, data) {
+    data = data || {};
+    if (db) {
+      try { return await rpc('fee_admin', { p_admin: LP.admin.get(), p_op: op, p_data: data }); }
+      catch (e) { if (/fee_admin|function|schema cache|404/i.test(e.message)) { db = false; warn(); } else throw e; }
+    }
+    return localApi(op, data);
+  }
+  function warn() { $('warn').hidden = false; $('warn').innerHTML = '장부 DB 함수(<code>fee_admin</code>)가 아직 설치되지 않아 <b>이 브라우저에만</b> 저장됩니다. Supabase SQL Editor에서 <code>room/lec_fees_setup.sql</code>을 실행한 뒤 새로고침하면 어디서나 열 수 있습니다. 그때 "장부 가져오기"로 이 브라우저의 기록을 옮길 수 있도록 CSV 내보내기를 먼저 해 두세요.'; }
+
+  // ---- 입장
+  const first = await AdminGate.require(async p => { try { return await rpc('fee_admin', { p_admin: p, p_op: 'years' }); } catch (e) { if (/fee_admin|function|schema cache|404/i.test(e.message)) { await rpc('lp_admin', { p_admin: p, p_op: 'list', p_data: {} }); db = false; return null; } throw e; } }, { cancel: false, msg: '강의비 장부는 관리자만 볼 수 있습니다' });
+  $('app').hidden = false; if (!db) warn();
+
+  // ---- 상태
+  let years = [], rows = [], year = 0, sortKey = 'd', sortDir = -1;
+  const thisYear = new Date().getFullYear();
+  async function load(keepYear) {
+    years = await api('years') || [];
+    if (!keepYear) { year = years.length ? (years.some(y => y.year === thisYear) ? thisYear : years[0].year) : thisYear; }
+    rows = await api('list', { year }) || [];
+    drawYears(); drawSum(); drawMonths(); drawRoles(); draw();
+  }
+  function drawYears() {
+    const ys = years.map(y => y.year); if (!ys.includes(thisYear)) ys.unshift(thisYear); if (!ys.includes(year)) ys.push(year); ys.sort((a, b) => b - a);
+    $('years').innerHTML = ys.map(y => { const s = years.find(v => v.year === y); return `<button data-y="${y}" class="${y === year ? 'on' : ''}">${y}${s ? ` <small>· ${s.n}건</small>` : ''}</button>`; }).join('') + `<button data-y="0" class="${year === 0 ? 'on' : ''}">전체</button>`;
+    $('years').querySelectorAll('button').forEach(b => b.onclick = async () => { year = +b.dataset.y; rows = await api('list', { year }) || []; drawYears(); drawSum(); drawMonths(); drawRoles(); draw(); });
+  }
+  const live = r => r.status !== 'cancelled';
+  function drawSum() {
+    const v = filtered(), a = v.filter(live), sum = a.reduce((s, r) => s + (+r.amount || 0), 0), paid = a.filter(r => r.paid).reduce((s, r) => s + (+r.amount || 0), 0);
+    const hrs = a.reduce((s, r) => s + (+r.hours || 0), 0), hrsAmt = a.filter(r => r.hours && r.amount).reduce((s, r) => s + (+r.amount), 0), hrsH = a.filter(r => r.hours && r.amount).reduce((s, r) => s + (+r.hours), 0);
+    $('sum').innerHTML = `<div><span>${year || '전체'} 건수</span><b>${a.length}</b> <small>${v.length - a.length ? `불발 ${v.length - a.length}` : ''}</small></div>
+      <div><span>합계 (정산 금액)</span><b>${won(sum) || '₩0'}</b></div>
+      <div><span>정산 완료</span><b>${won(paid) || '₩0'}</b></div>
+      <div class="${sum - paid ? 'warn' : ''}"><span>미정산</span><b>${won(sum - paid) || '₩0'}</b> <small>${a.filter(r => !r.paid && r.amount).length}건</small></div>
+      <div><span>시간 합계</span><b>${hrs ? hrs.toFixed(1) + 'H' : '-'}</b></div>
+      <div><span>시간당 평균</span><b>${hrsH ? won(Math.round(hrsAmt / hrsH)) : '-'}</b></div>`;
+  }
+  function drawMonths() {
+    if (!year) { $('months').hidden = true; return; } $('months').hidden = false;
+    const m = Array(12).fill(0); filtered().filter(live).forEach(r => { const mo = +(r.d || '').slice(5, 7); if (mo) m[mo - 1] += +r.amount || 0; });
+    const mx = Math.max(...m, 1), now = new Date();
+    $('months').innerHTML = m.map((v, i) => `<div class="${year === now.getFullYear() && i === now.getMonth() ? 'hot' : ''}" style="height:${Math.max(2, Math.round(v / mx * 100))}%"><b>${v ? Math.round(v / 10000) + '만' : ''}</b><i>${i + 1}월</i></div>`).join('');
+  }
+  function drawRoles() { const cur = $('fRole').value, rs = [...new Set(rows.map(r => r.role).filter(Boolean))].sort(); $('fRole').innerHTML = '<option value="">역할 전체</option>' + rs.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join(''); }
+  function filtered() {
+    const q = $('q').value.trim().toLowerCase(), role = $('fRole').value, paid = $('fPaid').value, st = $('fStatus').value;
+    return rows.filter(r => (!q || [r.title, r.org, r.content, r.contact, r.agency, r.place, r.note].join(' ').toLowerCase().includes(q)) && (!role || r.role === role) && (paid === '' || String(!!r.paid) === (paid === '1' ? 'true' : 'false')) && (!st || r.status === st));
+  }
+  function draw() {
+    const v = filtered().slice().sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ko')) * sortDir; });
+    if (!v.length) { $('list').innerHTML = '<div class="empty">기록이 없습니다. "+ 새 기록"으로 추가하거나 "장부 가져오기"로 엑셀 장부를 넣으세요.</div>'; return; }
+    const th = (k, t, cls = '') => `<th data-k="${k}" class="${cls} ${sortKey === k ? 'on' : ''}">${t}</th>`;
+    const a = v.filter(live), sum = a.reduce((s, r) => s + (+r.amount || 0), 0), hrs = a.reduce((s, r) => s + (+r.hours || 0), 0);
+    $('list').innerHTML = `<table><thead><tr>${th('d', '날짜')}${th('title', '요약')}${th('org', '조직')}${th('content', '컨텐츠')}${th('role', '역할')}${th('hours', '시간', 'r')}${th('amount', '금액', 'r')}${th('paid', '정산')}<th></th></tr></thead><tbody>
+      ${v.map(r => `<tr class="${r.status === 'cancelled' ? 'cancel' : r.status === 'planned' ? 'plan' : ''}" data-id="${esc(r.id)}">
+        <td class="d">${esc(fmtDate(r))}</td>
+        <td><span class="t">${esc(r.title)}</span>${r.audience || r.place ? `<span class="s">${esc([r.audience, r.place].filter(Boolean).join(' · '))}</span>` : ''}</td>
+        <td>${esc(r.org)}${r.agency ? `<span class="s">via ${esc(r.agency)}</span>` : ''}${r.contact ? `<span class="s">${esc(r.contact)}</span>` : ''}</td>
+        <td>${esc(r.content)}${r.note ? `<span class="s">${esc(r.note)}</span>` : ''}</td>
+        <td><span class="tag">${esc(r.role || '강사')}</span>${r.main && r.main !== '염제명' ? `<span class="s">메인 ${esc(r.main)}</span>` : ''}</td>
+        <td class="r">${r.hours ? (+r.hours) + 'H' : ''}${r.time_text ? `<span class="s">${esc(r.time_text)}</span>` : ''}</td>
+        <td class="r">${won(r.amount)}${r.per_run ? `<span class="s">1회 ${won(r.per_run)}</span>` : ''}</td>
+        <td>${r.status === 'cancelled' ? '<span class="tag">불발</span>' : r.paid ? `<span class="tag ok">완료${r.pay_date ? ' ' + esc(r.pay_date) : ''}</span>` : (r.amount ? '<span class="tag no">미정산</span>' : '')}</td>
+        <td class="r"><button class="btn sm" data-act="edit">수정</button> <button class="btn sm" data-act="hist" title="강의 히스토리 한 줄 복사">이력 복사</button></td></tr>`).join('')}
+      </tbody><tfoot><tr><td colspan="5">${a.length}건${v.length - a.length ? ` (불발 ${v.length - a.length} 제외)` : ''}</td><td class="r">${hrs ? hrs.toFixed(1) + 'H' : ''}</td><td class="r">${won(sum)}</td><td colspan="2"></td></tr></tfoot></table>`;
+    $('list').querySelectorAll('th[data-k]').forEach(h => h.onclick = () => { const k = h.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'd' ? -1 : 1; } draw(); });
+    $('list').querySelectorAll('button[data-act]').forEach(b => b.onclick = e => { const id = e.target.closest('tr').dataset.id, r = rows.find(x => String(x.id) === id); if (b.dataset.act === 'edit') openForm(r); else copyHist(r); });
+  }
+  function fmtDate(r) { let s = r.d || ''; if (s.length === 10) s = s.slice(5).replace('-', '/'); else if (s.length === 7) s = +s.slice(5) + '월'; if (r.d_end && r.d_end.length === 10) s += '~' + r.d_end.slice(5).replace('-', '/'); if (!year) s = (r.d || '').slice(0, 4) + ' ' + s; return s || r.date_text || '-'; }
+  ['q', 'fRole', 'fPaid', 'fStatus'].forEach(k => $(k).oninput = () => { drawSum(); drawMonths(); draw(); });
+
+  // ---- 입력 폼
+  let cur = null;
+  function openForm(r) {
+    cur = r || null; $('dTitle').textContent = r ? '기록 수정' : '새 기록'; $('dDel').hidden = !r; $('dHint').textContent = r && r.updated_at ? '수정 ' + LP.date(r.updated_at) : '';
+    FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; const v = r ? r[k] : ''; el.value = (k === 'paid') ? String(!!v) : (v == null ? '' : v); });
+    if (!r) { $('f_year').value = year || thisYear; $('f_status').value = 'done'; $('f_role').value = '강사'; $('f_main').value = '염제명'; }
+    $('dlg').hidden = false; $('f_d').focus();
+  }
+  function readForm() {
+    const o = {}; FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; let v = el.value.trim(); if (k === 'paid') v = v === 'true'; else if (['hours', 'hours_actual', 'amount', 'per_run', 'year'].includes(k)) v = v === '' ? null : +v; o[k] = v; });
+    if (!o.year) o.year = +(o.d || '').slice(0, 4) || year || thisYear;
+    if (o.d && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(o.d)) throw new Error('시작일은 2026-03-12 또는 2026-03 형식으로 적어 주세요');
+    if (!o.title) throw new Error('요약(강의명)을 적어 주세요');
+    if (cur) o.id = cur.id; return o;
+  }
+  $('dOk').onclick = async () => { try { const o = readForm(); $('dOk').disabled = true; await api('save', o); $('dlg').hidden = true; toast('저장했습니다'); if (o.year !== year && year) { year = o.year; } await load(true); } catch (e) { toast(e.message, 1); } $('dOk').disabled = false; };
+  $('dNo').onclick = () => $('dlg').hidden = true;
+  $('dDel').onclick = async () => { if (!cur || !confirm(`"${cur.title}" 기록을 삭제할까요? 되돌릴 수 없습니다.`)) return; try { await api('delete', { id: cur.id }); $('dlg').hidden = true; toast('삭제했습니다'); await load(true); } catch (e) { toast(e.message, 1); } };
+  $('bNew').onclick = () => openForm(null);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('dlg').hidden = true; $('imp').hidden = true; } });
+
+  // ---- 이력 한 줄 복사 (data_history.py 용)
+  function copyHist(r) {
+    const q = s => "'" + String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+    const t = r.title + (r.hours ? ` (${+r.hours}H)` : '');
+    const line = ` dict(d=${q(r.d)},${r.d_end ? ` e=${q(r.d_end)},` : ''} org=${q(r.org)}, title=${q(t)}, cat='', prog=''),  # ${r.content || ''} · ${r.role || ''}`;
+    navigator.clipboard.writeText(line).then(() => toast('이력 한 줄을 복사했습니다. cat·prog를 채워 data_history.py에 붙여 넣으세요'), () => prompt('복사해 쓰세요', line));
+  }
+
+  // ---- CSV 내보내기 / 인쇄
+  $('bCsv').onclick = () => {
+    const v = filtered(), H = ['년도', '날짜', '종료일', '요약', '조직', '에이전시', '담당자', '연락처', '대상', '장소', '컨텐츠', '역할', '메인강사', '시간', '부여시간', '실제시간', '정산날', '유무', '정산 금액', '1회당', '비고', '상태'];
+    const K = ['year', 'd', 'd_end', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'pay_date', 'paid', 'amount', 'per_run', 'note', 'status'];
+    const c = s => { s = s == null ? '' : String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '﻿' + [H.join(',')].concat(v.map(r => K.map(k => c(k === 'paid' ? (r.paid ? 'O' : '') : r[k])).join(','))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `강의비_${year || '전체'}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  };
+  $('bPrint').onclick = () => print();
+
+  // ---- 가져오기
+  let impRows = null;
+  $('bImport').onclick = () => { impRows = null; $('iFile').value = ''; $('iLog').hidden = true; $('iOk').disabled = true; $('iYear').value = year || thisYear; $('imp').hidden = false; };
+  $('iNo').onclick = () => $('imp').hidden = true;
+  $('iFile').onchange = async () => {
+    const f = $('iFile').files[0]; if (!f) return; const txt = await f.text(); let out = [];
+    try {
+      if (f.name.endsWith('.json') || txt.trim().startsWith('[')) out = JSON.parse(txt);
+      else out = csvRows(txt);
+    } catch (e) { $('iLog').hidden = false; $('iLog').textContent = '파일을 읽지 못했습니다: ' + e.message; return; }
+    impRows = out.filter(r => r && r.title);
+    const ys = {}; impRows.forEach(r => { ys[r.year] = (ys[r.year] || 0) + 1; });
+    $('iLog').hidden = false; $('iLog').textContent = `${impRows.length}건 읽음 · 년도별: ${Object.entries(ys).map(([y, n]) => `${y} ${n}건`).join(', ')}\n예: ${impRows.slice(0, 3).map(r => `${r.d} ${r.title} / ${r.org} / ${won(r.amount)}`).join('\n    ')}`;
+    $('iOk').disabled = !impRows.length;
+  };
+  function csvRows(txt) {
+    const lines = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < txt.length; i++) { const ch = txt[i]; if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cell); lines.push(row); row = []; cell = ''; } else cell += ch; }
+    if (cell || row.length) { row.push(cell); lines.push(row); }
+    const hdr = (lines.shift() || []).map(s => s.replace(/^﻿/, '').trim());
+    const idx = (...names) => { for (const n of names) { const i = hdr.indexOf(n); if (i >= 0) return i; } for (const n of names) { const i = hdr.findIndex(h => h.includes(n)); if (i >= 0) return i; } return -1; };
+    const C = { year: idx('년도'), d: idx('날짜'), d_end: idx('종료일'), title: idx('요약'), org: idx('조직', '업체'), agency: idx('에이전시'), contact: idx('담당자'), tel: idx('연락처'), audience: idx('대상'), place: idx('장소'), content: idx('컨텐츠'), role: idx('역할'), main: idx('메인강사'), time_text: idx('시간'), hours: idx('부여시간'), hours_actual: idx('실제시간'), pay_date: idx('정산날', '정산 날짜'), paid: idx('유무', '정산 유무'), amount: idx('정산 금액', '금액'), per_run: idx('1회당'), note: idx('비고'), status: idx('상태'), mon: idx('월') };
+    const num = s => { s = String(s || '').replace(/[^\d.\-]/g, ''); return s === '' ? null : +s; };
+    const hrs = s => { if (!s) return null; const m = String(s).match(/(\d+(?:\.\d+)?)\s*[hH시]/); return m ? +m[1] : num(s); };
+    const defY = +$('iYear').value || thisYear;
+    return lines.filter(l => l.length > 1 && l[C.title] && l[C.title].trim()).map(l => {
+      const g = k => C[k] >= 0 ? (l[C[k]] || '').trim() : '';
+      const yr = +g('year') || defY; let d = g('d'), de = g('d_end');
+      if (!/^\d{4}-/.test(d)) { const m = d.match(/(\d{1,2})\s*\/\s*(\d{1,2})/); if (m) d = `${yr}-${String(+m[1]).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`; else { const mo = (g('mon').match(/\d{1,2}/) || [])[0]; d = mo ? `${yr}-${String(+mo).padStart(2, '0')}` : String(yr); } }
+      const note = g('note'), st = g('status') || (/불발|취소/.test(note) ? 'cancelled' : 'done');
+      return { year: yr, d, d_end: de, date_text: g('d'), title: g('title'), org: g('org'), agency: g('agency').replace(/^-$/, ''), contact: g('contact'), tel: g('tel'), audience: g('audience'), place: g('place'), content: g('content'), role: g('role') || '강사', main: g('main'), time_text: g('time_text'), hours: hrs(g('hours')), hours_actual: hrs(g('hours_actual')), pay_date: g('pay_date'), paid: /O|완료|true/i.test(g('paid')), amount: num(g('amount')), per_run: num(g('per_run')), note, status: ['done', 'planned', 'cancelled'].includes(st) ? st : 'done' };
+    });
+  }
+  $('iOk').onclick = async () => {
+    if (!impRows) return; $('iOk').disabled = true; let n = 0;
+    try { for (let i = 0; i < impRows.length; i += 60) { n += +(await api('import', { rows: impRows.slice(i, i + 60) })) || 0; $('iLog').textContent = `가져오는 중... ${Math.min(i + 60, impRows.length)}/${impRows.length}`; } $('iLog').textContent += `\n완료: ${n}건 추가 (${impRows.length - n}건은 이미 있어 건너뜀)`; toast(`${n}건 가져왔습니다`); await load(); }
+    catch (e) { $('iLog').textContent += '\n오류: ' + e.message; toast(e.message, 1); }
+    $('iOk').disabled = false;
+  };
+
+  await load();
+})();
+</script>
+</body>
+</html>

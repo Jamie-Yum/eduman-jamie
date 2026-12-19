@@ -20,3 +20,4 @@
 
 ## 제안서 저장 (선택)
 제안서를 어느 기기에서나 열려면 Supabase SQL Editor에서 `room/lec_docs_setup.sql`을 한 번 실행한다. 실행 전에는 브라우저 저장소에만 저장된다.
+| `fees.html` | 강의비 장부(관리자). 연도별 정산 기록·합계·미정산·월별 그래프, 엑셀 장부(JSON/CSV) 가져오기, CSV 내보내기. DB 함수 `fee_admin`(`room/lec_fees_setup.sql`) 없으면 브라우저 저장. |
