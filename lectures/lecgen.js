@@ -84,6 +84,7 @@ ${stuck ? `<h3>막힐 때 이렇게</h3><table><tr><th>상황</th><th>도움말<
   }
 
   function render(spec, tpl) {
+    if (!/<div id="doc">[\s\S]*?<\/div><!-- \/doc -->/.test(tpl || '')) throw new Error('강의안 템플릿(_template/lecture-template.html)을 불러오지 못했습니다. 저장을 중단합니다.');
     const inner = body(spec);
     let html = tpl.replace(/<div id="doc">[\s\S]*?<\/div><!-- \/doc -->/, () => `<div id="doc">\n${inner}\n</div><!-- /doc -->`);
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(spec.title)} · 강의안</title>`);
