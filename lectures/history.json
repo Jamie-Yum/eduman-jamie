@@ -34,8 +34,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 23,
-"orgs": 14,
+"runs": 27,
+"orgs": 18,
 "years": "2018~2026",
 "kind": "기업 출강 · 폴앤마크 파트너 강사"
 },
@@ -58,8 +58,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 18,
-"orgs": 14,
+"runs": 20,
+"orgs": 16,
 "years": "2018~2025",
 "kind": "기업 출강 · 공개 강의"
 },
@@ -83,8 +83,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 18,
-"orgs": 11,
+"runs": 27,
+"orgs": 17,
 "years": "2014~2023",
 "kind": "기업·기관 출강 · 대학 특강 · 경진대회 코칭"
 },
@@ -133,9 +133,9 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 13,
-"orgs": 10,
-"years": "2017~2023",
+"runs": 19,
+"orgs": 13,
+"years": "2017~2024",
 "kind": "기업·공공기관 출강"
 },
 {
@@ -157,8 +157,8 @@
 ],
 "status": "done",
 "featured": false,
-"runs": 9,
-"orgs": 7,
+"runs": 12,
+"orgs": 8,
 "years": "2020~2022",
 "kind": "공공기관·협회·도서관 출강 (2020~2022)"
 },
@@ -181,9 +181,9 @@
 ],
 "status": "live",
 "featured": false,
-"runs": 9,
-"orgs": 9,
-"years": "2019~2021",
+"runs": 20,
+"orgs": 16,
+"years": "2019~2022",
 "kind": "대학 교수학습센터 · 기업·재단 출강"
 },
 {
@@ -206,8 +206,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 44,
-"orgs": 10,
+"runs": 55,
+"orgs": 12,
 "years": "2019~2024",
 "kind": "대학 CTL · 기업 신입 과정"
 },
@@ -232,8 +232,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 38,
-"orgs": 13,
+"runs": 39,
+"orgs": 12,
 "years": "2019~2026",
 "kind": "기업·공공기관 출강 · 지역 커뮤니티"
 },
@@ -257,8 +257,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 8,
-"orgs": 8,
+"runs": 9,
+"orgs": 7,
 "years": "2019~2026",
 "kind": "기업·기관 출강"
 },
@@ -284,9 +284,9 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 10,
-"orgs": 5,
-"years": "2022~2024",
+"runs": 11,
+"orgs": 6,
+"years": "2019~2024",
 "kind": "기업 워크숍·컨설팅"
 },
 {
@@ -309,9 +309,9 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 22,
-"orgs": 4,
-"years": "2014~2023",
+"runs": 34,
+"orgs": 5,
+"years": "2014~2024",
 "kind": "기업 출강·과정 개발 (하림그룹 2021~2024)"
 },
 {
@@ -359,9 +359,9 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 10,
-"orgs": 6,
-"years": "2020~2024",
+"runs": 32,
+"orgs": 10,
+"years": "2019~2024",
 "kind": "기업 신입 과정 · 대학·지역사회"
 },
 {
@@ -384,7 +384,7 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 18,
+"runs": 21,
 "orgs": 10,
 "years": "2020~2025",
 "kind": "자체 기획 공개과정(배라스쿨) · 기관 출강 · 포럼 퍼실리테이션"
@@ -457,7 +457,7 @@
 ],
 "status": "live",
 "featured": false,
-"runs": 20,
+"runs": 22,
 "orgs": 13,
 "years": "2021~2024",
 "kind": "대학·기관 출강 · 심사위원"
@@ -531,16 +531,16 @@
 ],
 "status": "live",
 "featured": false,
-"runs": 10,
-"orgs": 8,
+"runs": 18,
+"orgs": 11,
 "years": "2018~2024",
 "kind": "학교·청소년 기관·도서관 출강"
 }
 ],
 "stats": {
-"entries": 197,
-"runs": 311,
-"orgs": 141,
+"entries": 243,
+"runs": 407,
+"orgs": 170,
 "years": "2014~2026"
 },
 "items": [
@@ -716,6 +716,33 @@
 "runs": 18
 },
 {
+"d": "2019-05",
+"e": "",
+"org": "엘카코리아",
+"title": "4MAT 워크숍 (보조강사, 3회)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 3
+},
+{
+"d": "2019-05-08",
+"e": "2019-05-22",
+"org": "한국기술교육대학교",
+"title": "DT 과정 팀리더 (3회)",
+"cat": "solve",
+"prog": "design-thinking",
+"runs": 3
+},
+{
+"d": "2019-05-28",
+"e": "",
+"org": "순천 사회적경제공동체일자리센터",
+"title": "4MAT 워크숍 (보조강사)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
+},
+{
 "d": "2019-06-02",
 "e": "",
 "org": "SMPT 네트워킹데이",
@@ -743,12 +770,39 @@
 "runs": 1
 },
 {
+"d": "2019-06-14",
+"e": "",
+"org": "세정",
+"title": "프레젠테이션 코칭",
+"cat": "ppt",
+"prog": "presentation-skill",
+"runs": 1
+},
+{
 "d": "2019-06-19",
 "e": "",
 "org": "세바시",
 "title": "마켓플레이스 경영 시뮬레이션",
 "cat": "biz",
 "prog": "marketplace",
+"runs": 1
+},
+{
+"d": "2019-06-21",
+"e": "2019-06-22",
+"org": "성결대학교",
+"title": "리더십 캠프 팀리더 (1박 2일)",
+"cat": "biz",
+"prog": "marketplace",
+"runs": 1
+},
+{
+"d": "2019-06-24",
+"e": "2019-06-26",
+"org": "한국기술교육대학교·한국산업기술대학교",
+"title": "창의리더십 캠프 팀리더 (2박 3일)",
+"cat": "solve",
+"prog": "design-thinking",
 "runs": 1
 },
 {
@@ -770,6 +824,51 @@
 "runs": 1
 },
 {
+"d": "2019-07-25",
+"e": "",
+"org": "CJ Fast",
+"title": "디자인씽킹 워크숍 (보조강사)",
+"cat": "solve",
+"prog": "design-thinking",
+"runs": 1
+},
+{
+"d": "2019-07-28",
+"e": "2019-07-31",
+"org": "세바시 청소년캠프",
+"title": "시니어 팀리더 (3박 4일)",
+"cat": "youth",
+"prog": "youth-lecture",
+"runs": 1
+},
+{
+"d": "2019-08-02",
+"e": "2019-08-06",
+"org": "LINK",
+"title": "스피치 강의 코칭 · 4MAT (3회)",
+"cat": "ppt",
+"prog": "presentation-skill",
+"runs": 3
+},
+{
+"d": "2019-08-12",
+"e": "2019-08-19",
+"org": "삼성전자",
+"title": "신입사원 Creative Workshop · 디자인씽킹 (보조강사, 3일)",
+"cat": "solve",
+"prog": "design-thinking",
+"runs": 3
+},
+{
+"d": "2019-08-23",
+"e": "",
+"org": "삼성전자",
+"title": "리더십 컨설팅 워크숍 · 4MAT·컬처맵 (보조강사)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
+},
+{
 "d": "2019-08-26",
 "e": "",
 "org": "리치몬트코리아",
@@ -781,8 +880,8 @@
 {
 "d": "2019-09-20",
 "e": "",
-"org": "아름다운재단",
-"title": "4MAT 학습 유형 워크숍",
+"org": "아름다운가게",
+"title": "팀빌딩 · 4MAT 학습 유형 워크숍",
 "cat": "learn",
 "prog": "4mat",
 "runs": 1
@@ -797,6 +896,15 @@
 "runs": 1
 },
 {
+"d": "2019-10-02",
+"e": "2019-10-24",
+"org": "문경대학교",
+"title": "자기주도학습 1:1 코칭 (2회, 14명)",
+"cat": "goal",
+"prog": "goal-self-leadership",
+"runs": 2
+},
+{
 "d": "2019-10-11",
 "e": "",
 "org": "UniTED",
@@ -806,13 +914,49 @@
 "runs": 1
 },
 {
-"d": "2019-11-05",
+"d": "2019-10-17",
 "e": "",
+"org": "바로 써먹는 PPT 공개과정",
+"title": "PPT 공개과정 (보조강사)",
+"cat": "ppt",
+"prog": "ppt-skill",
+"runs": 1
+},
+{
+"d": "2019-10-19",
+"e": "",
+"org": "세경고등학교",
+"title": "학습법 캠프 (보조강사)",
+"cat": "youth",
+"prog": "youth-lecture",
+"runs": 1
+},
+{
+"d": "2019-10-21",
+"e": "2019-10-24",
+"org": "문경대학교",
+"title": "기초학습 프로그램 운영·강의 (4일)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
+},
+{
+"d": "2019-11-05",
+"e": "2019-11-08",
 "org": "한양대학교",
-"title": "학습법 특강 · 시간관리 및 목표설정",
+"title": "학습법 특강 · 시간관리 및 목표설정 (2회)",
 "cat": "goal",
 "prog": "goal-self-leadership",
-"runs": 1
+"runs": 2
+},
+{
+"d": "2019-11-14",
+"e": "2019-12-05",
+"org": "한국산업기술대학교",
+"title": "DT 과정 (보조강사, 4회, 시흥시 청년스테이션)",
+"cat": "solve",
+"prog": "design-thinking",
+"runs": 4
 },
 {
 "d": "2019-11-15",
@@ -824,6 +968,15 @@
 "runs": 2
 },
 {
+"d": "2019-12-05",
+"e": "",
+"org": "프루덴셜생명",
+"title": "New comer's IDI 워크숍 (보조강사)",
+"cat": "org",
+"prog": "org-culture",
+"runs": 1
+},
+{
 "d": "2019-12-13",
 "e": "2019-12-31",
 "org": "국민건강보험공단",
@@ -833,12 +986,48 @@
 "runs": 4
 },
 {
+"d": "2019-12-18",
+"e": "",
+"org": "삼성전자 DS",
+"title": "시간관리 (보조강사)",
+"cat": "goal",
+"prog": "goal-self-leadership",
+"runs": 1
+},
+{
 "d": "2019-12-20",
 "e": "",
 "org": "폴앤마크 ACT 가속교수법 과정",
 "title": "가속교수법 과정 종강 강의",
 "cat": "ttt",
 "prog": "ttt",
+"runs": 1
+},
+{
+"d": "2019-12-20",
+"e": "2019-12-21",
+"org": "잡코리아·강원대학교",
+"title": "International Youth Camp 리더십 (보조강사)",
+"cat": "youth",
+"prog": "youth-lecture",
+"runs": 1
+},
+{
+"d": "2019-12-23",
+"e": "2019-12-24",
+"org": "동의대학교",
+"title": "캠프 팀리더 (2일)",
+"cat": "biz",
+"prog": "marketplace",
+"runs": 1
+},
+{
+"d": "2020-01-09",
+"e": "2020-01-10",
+"org": "경북대학교",
+"title": "스피치 캠프 · PPT 코칭·강의 (2일)",
+"cat": "ppt",
+"prog": "presentation-skill",
 "runs": 1
 },
 {
@@ -851,6 +1040,33 @@
 "runs": 1
 },
 {
+"d": "2020-01-17",
+"e": "",
+"org": "KDB산업은행",
+"title": "신입행원 마켓플레이스 (비즈니스 코치)",
+"cat": "biz",
+"prog": "marketplace",
+"runs": 1
+},
+{
+"d": "2020-01-20",
+"e": "2020-01-21",
+"org": "동원대학교",
+"title": "교수 워크숍 · 교수법·4MAT (보조강사, 2일)",
+"cat": "ttt",
+"prog": "ttt",
+"runs": 1
+},
+{
+"d": "2020-01-30",
+"e": "",
+"org": "숨고 (브레이브모바일)",
+"title": "Vision Alignment 워크숍 (보조강사, 6H)",
+"cat": "org",
+"prog": "vision-values",
+"runs": 1
+},
+{
 "d": "2020-02-21",
 "e": "",
 "org": "목원대학교",
@@ -858,6 +1074,24 @@
 "cat": "goal",
 "prog": "goal-self-leadership",
 "runs": 1
+},
+{
+"d": "2020-04-16",
+"e": "",
+"org": "띵스플로우",
+"title": "4MAT 워크숍 (보조강사, 온라인)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
+},
+{
+"d": "2020-04-24",
+"e": "2020-04-29",
+"org": "동원대학교",
+"title": "신입생 학습법 · 시간관리·목표설정 (4개 학과, 온라인)",
+"cat": "goal",
+"prog": "goal-self-leadership",
+"runs": 4
 },
 {
 "d": "2020-04-26",
@@ -878,13 +1112,13 @@
 "runs": 1
 },
 {
-"d": "2020-04-28",
-"e": "",
-"org": "동원대학교",
-"title": "시간관리·목표설정 특강",
-"cat": "goal",
-"prog": "goal-self-leadership",
-"runs": 1
+"d": "2020-05-30",
+"e": "2020-06-12",
+"org": "행복나눔재단",
+"title": "스피치·PPT 코칭 (2회)",
+"cat": "ppt",
+"prog": "presentation-skill",
+"runs": 2
 },
 {
 "d": "2020-06-02",
@@ -911,6 +1145,15 @@
 "title": "교수 동료 컨설팅 · 수업 질 관리 코칭",
 "cat": "ttt",
 "prog": "ttt",
+"runs": 1
+},
+{
+"d": "2020-07-04",
+"e": "",
+"org": "세경고등학교",
+"title": "학습법·리더십 캠프 (보조강사)",
+"cat": "youth",
+"prog": "youth-lecture",
 "runs": 1
 },
 {
@@ -942,12 +1185,12 @@
 },
 {
 "d": "2020-07-23",
-"e": "",
+"e": "2020-08-13",
 "org": "국민건강보험공단",
-"title": "신입직원 커뮤니케이션",
+"title": "신입직원 세대공감 (3일 × 2회)",
 "cat": "comm",
 "prog": "respect-communication",
-"runs": 1
+"runs": 3
 },
 {
 "d": "2020-08-10",
@@ -957,6 +1200,15 @@
 "cat": "biz",
 "prog": "marketplace",
 "runs": 3
+},
+{
+"d": "2020-08-14",
+"e": "",
+"org": "서울대학교 EMBA 학생회",
+"title": "워크숍 · 4MAT (보조강사, 60명)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
 },
 {
 "d": "2020-08-20",
@@ -971,10 +1223,10 @@
 "d": "2020-08-24",
 "e": "2020-09-03",
 "org": "삼성전자",
-"title": "신입사원 Creative Workshop · Design Thinking (온라인 6.5H)",
+"title": "신입사원 Creative Workshop · Design Thinking (온라인 6.5H × 6일, 보조강사)",
 "cat": "solve",
 "prog": "design-thinking",
-"runs": 1
+"runs": 6
 },
 {
 "d": "2020-09-04",
@@ -1004,6 +1256,15 @@
 "runs": 1
 },
 {
+"d": "2020-10-20",
+"e": "",
+"org": "구찌 코리아",
+"title": "스토어 매니저 셀프리더십 · 4MAT·Self-Assertiveness (보조강사)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
+},
+{
 "d": "2020-10-24",
 "e": "",
 "org": "한국저작권위원회",
@@ -1022,12 +1283,30 @@
 "runs": 1
 },
 {
+"d": "2020-10-31",
+"e": "",
+"org": "한림대학교 (잡코리아 좋은일컴퍼니)",
+"title": "마켓플레이스 (8H, 40명)",
+"cat": "biz",
+"prog": "marketplace",
+"runs": 1
+},
+{
 "d": "2020-11-04",
 "e": "",
 "org": "경성대학교",
 "title": "학습법 특강 · 4MAT",
 "cat": "learn",
 "prog": "4mat",
+"runs": 1
+},
+{
+"d": "2020-11-06",
+"e": "2020-11-07",
+"org": "한동대학교",
+"title": "마이라이프 캠프 팀리더 (2일)",
+"cat": "goal",
+"prog": "goal-self-leadership",
 "runs": 1
 },
 {
@@ -1064,6 +1343,15 @@
 "title": "비대면 서비스를 위한 Zoom 활용법 (전문인력 보수교육)",
 "cat": "digital",
 "prog": "zoom-teaching",
+"runs": 1
+},
+{
+"d": "2020-11-23",
+"e": "",
+"org": "한국건설기술연구원",
+"title": "신입사원 교육 · 4MAT·문제해결 (보조강사)",
+"cat": "learn",
+"prog": "4mat",
 "runs": 1
 },
 {
@@ -1158,12 +1446,12 @@
 },
 {
 "d": "2021-03-18",
-"e": "",
+"e": "2021-04-16",
 "org": "삼성전자",
-"title": "상반기 Creative Workshop · Design Thinking",
+"title": "수퍼루키 Creative Workshop · Design Thinking 코치 (5차수, 온라인)",
 "cat": "solve",
 "prog": "design-thinking",
-"runs": 1
+"runs": 5
 },
 {
 "d": "2021-03-18",
@@ -1211,6 +1499,15 @@
 "runs": 2
 },
 {
+"d": "2021-06-01",
+"e": "2021-07-24",
+"org": "KCA 사장학교",
+"title": "줌·PPT 1:1 과외 (2회)",
+"cat": "digital",
+"prog": "zoom-teaching",
+"runs": 2
+},
+{
 "d": "2021-06-22",
 "e": "2021-06-25",
 "org": "유니브피티 23기",
@@ -1220,10 +1517,10 @@
 "runs": 2
 },
 {
-"d": "2021-07-13",
+"d": "2021-07-15",
 "e": "",
 "org": "청주농업고등학교",
-"title": "인문학 강의",
+"title": "1학년 인문학 강의 · 관계와 대화 (5H)",
 "cat": "youth",
 "prog": "youth-lecture",
 "runs": 1
@@ -1247,10 +1544,10 @@
 "runs": 1
 },
 {
-"d": "2021-08-11",
+"d": "2021-08-12",
 "e": "",
-"org": "꿈이룸학교",
-"title": "PPT 슬라이드 제작 특강",
+"org": "꿈이룸학교 (사랑의 힘)",
+"title": "선생님 대상 PPT 디자인 강의 (4H)",
 "cat": "ppt",
 "prog": "ppt-skill",
 "runs": 1
@@ -1284,12 +1581,12 @@
 },
 {
 "d": "2021-08-27",
-"e": "",
+"e": "2021-11-26",
 "org": "한국장애인개발원",
-"title": "줌 강의 심화",
+"title": "비대면 서비스를 위한 줌 실무 활용법 (협의체 담당자, 2회)",
 "cat": "digital",
 "prog": "zoom-teaching",
-"runs": 1
+"runs": 2
 },
 {
 "d": "2021-09-02",
@@ -1325,6 +1622,24 @@
 "title": "데이터 분석 취업 트렌드 세미나",
 "cat": "career",
 "prog": "startup-career",
+"runs": 1
+},
+{
+"d": "2021-09-27",
+"e": "2021-11-30",
+"org": "문경대학교",
+"title": "자기주도학습 프로그램 (10주, 온라인)",
+"cat": "goal",
+"prog": "goal-self-leadership",
+"runs": 1
+},
+{
+"d": "2021-10-01",
+"e": "",
+"org": "KCA 사장학교",
+"title": "교수법 (8H)",
+"cat": "ttt",
+"prog": "ttt",
 "runs": 1
 },
 {
@@ -1427,13 +1742,13 @@
 "runs": 20
 },
 {
-"d": "2022-01",
-"e": "2022-07",
+"d": "2021-12-30",
+"e": "",
 "org": "필더필",
-"title": "타운홀 미팅 퍼실리테이션 · 브레인컬러 진단 · VMV(비전·미션·핵심가치) 워크숍 (5회)",
-"cat": "org",
-"prog": "vision-values",
-"runs": 5
+"title": "종무식 팀빌딩 · 봄여름가을겨울",
+"cat": "faci",
+"prog": "teambuilding",
+"runs": 1
 },
 {
 "d": "2022-01-11",
@@ -1452,6 +1767,15 @@
 "cat": "comm",
 "prog": "respect-communication",
 "runs": 1
+},
+{
+"d": "2022-01-20",
+"e": "2022-12-29",
+"org": "필더필",
+"title": "월례 타운홀 미팅 퍼실리테이션 · Wheel of Life·OKR·브레인컬러·VMV(비전·미션·핵심가치)·발표회 (10회)",
+"cat": "org",
+"prog": "vision-values",
+"runs": 10
 },
 {
 "d": "2022-02",
@@ -1481,15 +1805,6 @@
 "runs": 5
 },
 {
-"d": "2022-03-14",
-"e": "",
-"org": "파주시 마을교육활동가 (인업)",
-"title": "마을교육활동가 소통 교육",
-"cat": "comm",
-"prog": "respect-communication",
-"runs": 1
-},
-{
 "d": "2022-03-25",
 "e": "",
 "org": "한국장애인개발원",
@@ -1514,6 +1829,15 @@
 "title": "퍼실리테이션 기초 1기",
 "cat": "faci",
 "prog": "facilitation",
+"runs": 1
+},
+{
+"d": "2022-04-14",
+"e": "",
+"org": "파주시 혁신교육포털 (인업)",
+"title": "마을 강사 교육 · 교수설계·교안 설계·콘텐츠 기획 (150명, 온라인)",
+"cat": "ttt",
+"prog": "ttt",
 "runs": 1
 },
 {
@@ -1559,6 +1883,15 @@
 "title": "퍼실리테이션 기초 2기",
 "cat": "faci",
 "prog": "facilitation",
+"runs": 1
+},
+{
+"d": "2022-05-02",
+"e": "",
+"org": "한국능률협회",
+"title": "호텔 메이커 프로젝트 · PPT 강의 영상 촬영",
+"cat": "ppt",
+"prog": "ppt-skill",
 "runs": 1
 },
 {
@@ -1661,6 +1994,15 @@
 "runs": 1
 },
 {
+"d": "2022-08-16",
+"e": "",
+"org": "크리앙트레",
+"title": "스타트업 챌린지 · 스피치 (안산 청년큐브)",
+"cat": "ppt",
+"prog": "presentation-skill",
+"runs": 1
+},
+{
 "d": "2022-08-23",
 "e": "",
 "org": "인덕대학교",
@@ -1694,15 +2036,6 @@
 "title": "나를 움직이는 목표설정",
 "cat": "goal",
 "prog": "goal-self-leadership",
-"runs": 1
-},
-{
-"d": "2022-09-21",
-"e": "",
-"org": "의정부청소년단기쉼터",
-"title": "퍼실리테이션 교육",
-"cat": "faci",
-"prog": "facilitation",
 "runs": 1
 },
 {
@@ -1742,6 +2075,24 @@
 "runs": 1
 },
 {
+"d": "2022-11-03",
+"e": "",
+"org": "부천문화재단",
+"title": "문화도시 마을사업 라운드테이블 퍼실리테이션",
+"cat": "faci",
+"prog": "facilitation",
+"runs": 1
+},
+{
+"d": "2022-11-11",
+"e": "",
+"org": "유니브피티",
+"title": "스피치 코칭 (6H)",
+"cat": "ppt",
+"prog": "presentation-skill",
+"runs": 1
+},
+{
 "d": "2022-11-16",
 "e": "",
 "org": "LH 한국토지주택공사",
@@ -1751,12 +2102,30 @@
 "runs": 1
 },
 {
+"d": "2022-11-18",
+"e": "",
+"org": "문경대학교",
+"title": "기초학습능력 향상 프로그램 · 국어·영어·수학 (LMS 운영)",
+"cat": "learn",
+"prog": "4mat",
+"runs": 1
+},
+{
 "d": "2022-12-01",
 "e": "",
 "org": "CJ INNO100",
 "title": "IR 프로그램 · 피칭 스피치",
 "cat": "career",
 "prog": "startup-career",
+"runs": 1
+},
+{
+"d": "2022-12-07",
+"e": "",
+"org": "의정부여자청소년단기쉼터",
+"title": "선생님·청소년 퍼실리테이션 교육",
+"cat": "faci",
+"prog": "facilitation",
 "runs": 1
 },
 {
@@ -1806,20 +2175,20 @@
 },
 {
 "d": "2023-03-08",
-"e": "",
+"e": "2023-12-06",
 "org": "한솔종합사회복지관",
-"title": "팀빌딩 (감정 온도계·3S·Visual Explorer)",
+"title": "한솔에봄 참여자 팀빌딩 (감정 온도계·3S·Visual Explorer, 2회)",
 "cat": "faci",
 "prog": "teambuilding",
-"runs": 1
+"runs": 2
 },
 {
 "d": "2023-03-24",
 "e": "",
 "org": "사회복무연수원",
-"title": "사회복무요원 소통·팀빌딩 특강",
-"cat": "faci",
-"prog": "teambuilding",
+"title": "공무원 스트레스 관리법 특강",
+"cat": "comm",
+"prog": "respect-communication",
 "runs": 1
 },
 {
@@ -1829,6 +2198,33 @@
 "title": "조직문화 활성화 워크숍 · 브레인컬러 4F 진단 + Enclose·Empathy·Expectations",
 "cat": "org",
 "prog": "org-culture",
+"runs": 1
+},
+{
+"d": "2023-04-03",
+"e": "2023-04-04",
+"org": "문경대학교",
+"title": "자기주도학습 프로그램 · 목표설정·시험전략 (2일)",
+"cat": "goal",
+"prog": "goal-self-leadership",
+"runs": 2
+},
+{
+"d": "2023-04-07",
+"e": "",
+"org": "유한대학교 (내일컴퍼니)",
+"title": "창업동아리 교육 · 사업계획서·유튜브 (영상 강의)",
+"cat": "career",
+"prog": "startup-career",
+"runs": 1
+},
+{
+"d": "2023-04-27",
+"e": "",
+"org": "인덕대학교",
+"title": "창업 심사위원",
+"cat": "career",
+"prog": "startup-career",
 "runs": 1
 },
 {
@@ -1942,10 +2338,10 @@
 {
 "d": "2023-07-10",
 "e": "",
-"org": "에스테티아",
-"title": "팀빌딩 워크숍",
-"cat": "faci",
-"prog": "teambuilding",
+"org": "에스테티아 (CEB 그룹)",
+"title": "디자인씽킹 기법을 활용한 문제해결 워크숍",
+"cat": "solve",
+"prog": "design-thinking",
 "runs": 1
 },
 {
@@ -1969,8 +2365,8 @@
 {
 "d": "2023-07-18",
 "e": "",
-"org": "에스테티아",
-"title": "소통 워크숍",
+"org": "에스테티아 (CEB 그룹)",
+"title": "즐거운 업무를 위한 존중 대화법",
 "cat": "comm",
 "prog": "respect-communication",
 "runs": 1
@@ -1986,12 +2382,12 @@
 },
 {
 "d": "2023-08-01",
-"e": "",
+"e": "2023-09-05",
 "org": "영등포구청소년상담복지센터 꿈드림",
-"title": "어나더-e클래스 '친구따라 꿈(Dream) 찾기'",
+"title": "어나더-e클래스 '친구따라 꿈(Dream) 찾기' (디자인씽킹 활용, 5회)",
 "cat": "youth",
 "prog": "youth-lecture",
-"runs": 1
+"runs": 5
 },
 {
 "d": "2023-08-20",
@@ -2104,8 +2500,8 @@
 {
 "d": "2023-12-15",
 "e": "",
-"org": "교육담당자 양성과정",
-"title": "HRD 기초와 최신 트렌드",
+"org": "윈윈긍정변화컨설팅 HRDer 양성과정",
+"title": "HRD 용어 및 최신 트렌드 (2H)",
 "cat": "ttt",
 "prog": "ttt",
 "runs": 1
@@ -2120,6 +2516,15 @@
 "runs": 1
 },
 {
+"d": "2024-01-05",
+"e": "2024-01-24",
+"org": "중앙경찰학교",
+"title": "교수 대상 교수법 강의 (3회, 15H)",
+"cat": "ttt",
+"prog": "ttt",
+"runs": 3
+},
+{
 "d": "2024-01-08",
 "e": "",
 "org": "SK그룹",
@@ -2127,6 +2532,15 @@
 "cat": "biz",
 "prog": "marketplace",
 "runs": 1
+},
+{
+"d": "2024-02-20",
+"e": "2024-05-08",
+"org": "하림그룹",
+"title": "2024 신규입사자 핵심가치 내재화 (3회) · 승격자 대리·과장 (3회)",
+"cat": "org",
+"prog": "vision-values",
+"runs": 6
 },
 {
 "d": "2024-02-21",
@@ -2237,13 +2651,13 @@
 "runs": 1
 },
 {
-"d": "2025-02-18",
-"e": "",
-"org": "청소년 쉼터",
-"title": "퍼실리테이션 교육",
+"d": "2025-02-24",
+"e": "2025-06-17",
+"org": "의정부여자청소년단기쉼터",
+"title": "쉼터 청소년 회의법 · 퍼실리테이션 (3회)",
 "cat": "faci",
 "prog": "facilitation",
-"runs": 1
+"runs": 3
 },
 {
 "d": "2025-05-24",
@@ -2257,17 +2671,17 @@
 {
 "d": "2025-11-24",
 "e": "",
-"org": "한솔사회복지관",
-"title": "즐거운 업무를 위한 존중 대화법",
-"cat": "comm",
-"prog": "respect-communication",
+"org": "한솔종합사회복지관",
+"title": "한솔에봄 참여자 팀빌딩",
+"cat": "faci",
+"prog": "teambuilding",
 "runs": 1
 },
 {
-"d": "2026-01-07",
+"d": "2026-01-08",
 "e": "",
-"org": "농심",
-"title": "신입사원 입문교육 · 세대 간 커뮤니케이션",
+"org": "농심그룹 (코어리더십센터)",
+"title": "신입사원 입문교육 · 세대 간 커뮤니케이션 (4H)",
 "cat": "comm",
 "prog": "respect-communication",
 "runs": 1

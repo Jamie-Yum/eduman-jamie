@@ -17,8 +17,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 23,
-  "orgs": 14,
+  "runs": 27,
+  "orgs": 18,
   "years": "2018~2026",
   "kind": "기업 출강 · 폴앤마크 파트너 강사"
  },
@@ -41,8 +41,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 18,
-  "orgs": 14,
+  "runs": 20,
+  "orgs": 16,
   "years": "2018~2025",
   "kind": "기업 출강 · 공개 강의"
  },
@@ -66,8 +66,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 18,
-  "orgs": 11,
+  "runs": 27,
+  "orgs": 17,
   "years": "2014~2023",
   "kind": "기업·기관 출강 · 대학 특강 · 경진대회 코칭"
  },
@@ -116,9 +116,9 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 13,
-  "orgs": 10,
-  "years": "2017~2023",
+  "runs": 19,
+  "orgs": 13,
+  "years": "2017~2024",
   "kind": "기업·공공기관 출강"
  },
  {
@@ -140,8 +140,8 @@
   ],
   "status": "done",
   "featured": false,
-  "runs": 9,
-  "orgs": 7,
+  "runs": 12,
+  "orgs": 8,
   "years": "2020~2022",
   "kind": "공공기관·협회·도서관 출강 (2020~2022)"
  },
@@ -164,9 +164,9 @@
   ],
   "status": "live",
   "featured": false,
-  "runs": 9,
-  "orgs": 9,
-  "years": "2019~2021",
+  "runs": 20,
+  "orgs": 16,
+  "years": "2019~2022",
   "kind": "대학 교수학습센터 · 기업·재단 출강"
  },
  {
@@ -189,8 +189,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 44,
-  "orgs": 10,
+  "runs": 55,
+  "orgs": 12,
   "years": "2019~2024",
   "kind": "대학 CTL · 기업 신입 과정"
  },
@@ -215,8 +215,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 38,
-  "orgs": 13,
+  "runs": 39,
+  "orgs": 12,
   "years": "2019~2026",
   "kind": "기업·공공기관 출강 · 지역 커뮤니티"
  },
@@ -240,8 +240,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 8,
-  "orgs": 8,
+  "runs": 9,
+  "orgs": 7,
   "years": "2019~2026",
   "kind": "기업·기관 출강"
  },
@@ -267,9 +267,9 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 10,
-  "orgs": 5,
-  "years": "2022~2024",
+  "runs": 11,
+  "orgs": 6,
+  "years": "2019~2024",
   "kind": "기업 워크숍·컨설팅"
  },
  {
@@ -292,9 +292,9 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 22,
-  "orgs": 4,
-  "years": "2014~2023",
+  "runs": 34,
+  "orgs": 5,
+  "years": "2014~2024",
   "kind": "기업 출강·과정 개발 (하림그룹 2021~2024)"
  },
  {
@@ -342,9 +342,9 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 10,
-  "orgs": 6,
-  "years": "2020~2024",
+  "runs": 32,
+  "orgs": 10,
+  "years": "2019~2024",
   "kind": "기업 신입 과정 · 대학·지역사회"
  },
  {
@@ -367,7 +367,7 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 18,
+  "runs": 21,
   "orgs": 10,
   "years": "2020~2025",
   "kind": "자체 기획 공개과정(배라스쿨) · 기관 출강 · 포럼 퍼실리테이션"
@@ -440,7 +440,7 @@
   ],
   "status": "live",
   "featured": false,
-  "runs": 20,
+  "runs": 22,
   "orgs": 13,
   "years": "2021~2024",
   "kind": "대학·기관 출강 · 심사위원"
@@ -514,8 +514,8 @@
   ],
   "status": "live",
   "featured": false,
-  "runs": 10,
-  "orgs": 8,
+  "runs": 18,
+  "orgs": 11,
   "years": "2018~2024",
   "kind": "학교·청소년 기관·도서관 출강"
  }

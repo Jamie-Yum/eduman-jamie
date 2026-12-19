@@ -448,8 +448,15 @@
   "USDA After Action Review"
  ],
  "reviews": [],
- "runs": 10,
+ "runs": 11,
  "history": [
+  {
+   "d": "2019-12-05",
+   "e": "",
+   "org": "프루덴셜생명",
+   "title": "New comer's IDI 워크숍 (보조강사)",
+   "runs": 1
+  },
   {
    "d": "2022-10",
    "e": "2022-12",
@@ -486,6 +493,6 @@
    "runs": 1
   }
  ],
- "years": "2022~2024",
- "orgs": 5
+ "years": "2019~2024",
+ "orgs": 6
 }

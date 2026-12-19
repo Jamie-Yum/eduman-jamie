@@ -39,6 +39,7 @@ label i{font-style:normal;font-weight:400}
 .banner{background:#f7f1dc;border:1px solid #e6d9a8;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13.5px}
 #lpToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000}#lpToast.show{opacity:1}#lpToast.bad{background:#b42318}
 @media(max-width:700px){.g.two{grid-template-columns:1fr}.sum{grid-template-columns:1fr}}
+.rates{display:flex;gap:6px;margin-top:6px}.rates button{padding:4px 9px;font-size:12px;border:1px solid var(--line,#e4e2dc);border-radius:8px;background:#f7f6f3;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -144,7 +145,7 @@ label i{font-style:normal;font-weight:400}
   <div class="f"><h2>강사 소개</h2><textarea id="p_profile" class="tall"></textarea></div>
   <div class="f"><h2>견적 <small>비워 두면 견적 표를 넣지 않습니다</small></h2>
     <div class="g">
-      <div><label>시간당 강의료 (원)</label><input id="p_rate" type="number" min="0" step="10000"></div>
+      <div><label>시간당 강의료 (원) <i>기준: 기업 20만 · 학교/기관 15만</i></label><input id="p_rate" type="number" min="0" step="10000"><div class="rates"><button type="button" data-rate="200000">기업 20만</button><button type="button" data-rate="150000">학교·기관 15만</button></div></div>
       <div><label>시간 (H)</label><input id="p_qh" type="number" min="0" step="0.5"></div>
       <div><label>차수</label><input id="p_qn" type="number" min="1" value="1"></div>
       <div><label>기타 비용 (원) <i>(교재·진단·교통 등)</i></label><input id="p_etc" type="number" min="0" step="10000"></div>
@@ -263,6 +264,7 @@ label i{font-style:normal;font-weight:400}
   function quote(p) { const rate = +p.rate || 0, h = +p.qh || 0, n = +p.qn || 1, etc = +p.etc || 0; if (!rate && !etc) return null; const lec = rate * h * n, sub = lec + etc, vat = p.vat === '1' ? sub * 0.1 : 0; return { rate, h, n, lec, etc, sub, vat, total: sub + vat }; }
   function sum() { const q = quote(readProp()); $('pSum').innerHTML = q ? `<span>강의료 ${won(q.rate)} × ${q.h}H × ${q.n}차수</span><b>${won(q.lec)}</b><span>기타</span><b>${won(q.etc)}</b><span>소계</span><b>${won(q.sub)}</b><span>${q.vat ? '부가세 10%' : '부가세'}</span><b>${q.vat ? won(q.vat) : '포함'}</b><span>합계</span><b>${won(q.total)}</b>` : '<span style="color:var(--sub)">견적 표 없음</span>'; }
   ['p_rate', 'p_qh', 'p_qn', 'p_etc', 'p_vat'].forEach(k => $(k).oninput = sum);
+  document.querySelectorAll('.rates button').forEach(b => b.onclick = () => { $('p_rate').value = b.dataset.rate; sum(); });
   $('pFill').onclick = async () => {
     try { const s = await loadSpec($('pSrc').value); if (!s.title) return toast('강의안을 선택해 주세요', 1);
       $('p_title').value = s.title; $('p_sub').value = s.summary || ''; $('p_purpose').value = s.intro || ''; $('p_audience').value = s.audience || ''; $('p_hours').value = s.duration || '';
