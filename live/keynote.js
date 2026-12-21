@@ -38,20 +38,20 @@
 .kn .quote h1{font-size:108px;font-weight:800;line-height:1.25;margin:40px 0 0}
 .kn .quote p{font-size:40px;color:var(--kn-dim);margin:60px 0 0}
 .kn .hd{font-size:60px;font-weight:800;margin:0 0 70px}
-.kn .vs .row{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+.kn .vs .kn-row{display:grid;grid-template-columns:1fr 1fr;gap:60px}
 .kn .vs .c{background:var(--kn-card);border-radius:36px;padding:60px 70px}
 .kn .vs .c b{display:block;font-size:260px;font-weight:800;line-height:1;color:var(--kn-dim);font-variant-numeric:tabular-nums}
 .kn .vs .c.hi b{color:var(--kn-ac)}
 .kn .vs .c h2{font-size:56px;margin:30px 0 0}.kn .vs .c p{font-size:36px;color:var(--kn-dim);margin:18px 0 0;line-height:1.45}
-.kn .cnt .row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:50px}
+.kn .cnt .kn-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:50px}
 .kn .cnt .c{min-width:0}.kn .cnt .c b{font-size:190px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--kn-ac)}
 .kn .cnt .c small{font-size:60px;font-weight:700;margin-left:10px}
 .kn .cnt .c p{font-size:44px;font-weight:600;margin:24px 0 0;color:var(--kn-dim)}
-.kn .stp .row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:46px}
+.kn .stp .kn-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:46px}
 .kn .stp .c{border-top:6px solid var(--kn-ac);padding-top:40px}
 .kn .stp .c i{font-style:normal;font-size:110px;font-weight:200;color:var(--kn-ac);line-height:1}
 .kn .stp .c h2{font-size:76px;font-weight:800;margin:24px 0 0}
-.kn .stp .row[style*='--n:4'] h2,.kn .stp .row[style*='--n:5'] h2{font-size:58px}.kn .stp .row[style*='--n:5'] .c i{font-size:84px}
+.kn .stp .kn-row[style*='--n:4'] h2,.kn .stp .kn-row[style*='--n:5'] h2{font-size:58px}.kn .stp .kn-row[style*='--n:5'] .c i{font-size:84px}
 .kn .stp .c p{font-size:36px;color:var(--kn-dim);margin:20px 0 0;line-height:1.45}
 .kn .whl{flex-direction:row;align-items:center;gap:110px}
 .kn .whl .w{position:relative;width:620px;height:620px;flex:none}
@@ -81,11 +81,11 @@
     if (mode === 'part') return `<div class="sc part"><div class="eb">PART</div><div class="n z" ${d()}>${esc(lines[0] || '')}</div><h1 class="a" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'quote') return `<div class="sc quote"><div class="m f" ${d()}>“</div><h1 class="a" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'vs') { const r = lines.slice(0, 2).map(parts);
-      return `<div class="sc vs">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row">${r.map((c, k) => `<div class="c ${k ? 'hi' : ''} a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><h2>${em(c[1] || '')}</h2><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
+      return `<div class="sc vs">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row">${r.map((c, k) => `<div class="c ${k ? 'hi' : ''} a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><h2>${em(c[1] || '')}</h2><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
     if (mode === 'count') { const r = lines.map(parts);
-      return `<div class="sc cnt">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><small>${esc(c[1] || '')}</small><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
+      return `<div class="sc cnt">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><small>${esc(c[1] || '')}</small><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
     if (mode === 'steps') { const r = lines.map(parts);
-      return `<div class="sc stp">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row" style="--n:${r.length}">${r.map((c, k) => `<div class="c a" ${d()}><i>${k + 1}</i><h2>${em(c[0])}</h2><p>${em(c[1] || '')}</p></div>`).join('')}</div></div>`; }
+      return `<div class="sc stp">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${r.length}">${r.map((c, k) => `<div class="c a" ${d()}><i>${k + 1}</i><h2>${em(c[0])}</h2><p>${em(c[1] || '')}</p></div>`).join('')}</div></div>`; }
     if (mode === 'cloud') {
       const sz = [150, 96, 120, 84, 132, 104, 90, 116, 80, 140], col = ['var(--kn-fg)', 'var(--kn-dim)', 'var(--kn-ac)'];
       const order = lines.map((l, k) => k).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
