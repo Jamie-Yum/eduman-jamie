@@ -101,6 +101,8 @@
   }
   // el 안에 무대를 만들고 장표를 그린다. opts.tone: navy|black, opts.still: 애니메이션 없이, opts.progress: 0~1
   function render(el, s, opts = {}) {
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.style.overflow = 'hidden';
     el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage">${html(s)}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
