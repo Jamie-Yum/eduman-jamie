@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVE · 송출</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--accent:#1b2a4a}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow:hidden;cursor:none;word-break:keep-all}
+body:hover{cursor:default}
+#st{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#st canvas{display:block}
+.pv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7vh 8vw;box-sizing:border-box;text-align:center;background:#fff;color:#1d1d1f}
+.pv h1{font-size:6vh;margin:0 0 3vh;line-height:1.25;color:var(--accent)}.pv p{font-size:3.4vh;line-height:1.6;margin:0;white-space:pre-wrap;text-align:left;max-width:80vw}
+.pv.act{background:var(--accent);color:#fff}.pv.act h1{color:#fff}
+.pv.timer{background:#fff4e5;color:#8a5300}.pv.timer h1{color:#8a5300}.pv .big{font-size:24vh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.join{display:flex;align-items:center;gap:5vw;margin-top:3vh}
+.qbox{background:#fff;border-radius:2vh;padding:2vh;line-height:0}.qbox img,.qbox canvas{width:34vh!important;height:34vh!important}
+.join .c small{display:block;font-size:2.6vh;opacity:.75}.join .c b{font-size:11vh;letter-spacing:.14em;line-height:1.1}.join .c span{font-size:2.4vh;opacity:.75}
+#qr{position:fixed;inset:0;background:rgba(10,16,30,.92);display:flex;align-items:center;justify-content:center;flex-direction:column}
+#qr h1{font-size:5vh;margin:0 0 2vh}
+#hint{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);background:rgba(255,255,255,.12);padding:1vh 2vh;border-radius:1vh;font-size:15px;transition:opacity .4s}
+#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:5vh;background:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="st"></div>
+<div id="qr" hidden><h1>휴대폰으로 참여하세요</h1><div class="join"><div class="qbox" id="qrq"></div><div class="c"><small>참여 코드</small><b id="qrc"></b><br><span id="qru"></span></div></div></div>
+<div id="end" hidden>함께해 주셔서 감사합니다</div>
+<div id="hint">클릭하거나 F를 누르면 전체 화면 · ←/→ 넘기기 · Q 참여 QR</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../room/lp.js"></script>
+<script src="live.js?v=1"></script>
+<script>
+const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
+const $ = id => document.getElementById(id), esc = LP.esc;
+let D = null, idx = -1, at = 0, qrOn = false, tick = null;
+const ch = LV.chan(sid);
+const joinUrl = LV.joinUrl(code);
+function qrInto(el, size) { el.innerHTML = ''; new QRCode(el, { text: joinUrl, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); }
+function joinBlock() { return `<div class="join"><div class="qbox" data-q></div><div class="c"><small>참여 코드</small><b>${esc(code)}</b><br><span>${esc(joinUrl.replace(/^https?:\/\//, ''))}</span></div></div>`; }
+
+async function render() {
+  const s = D && D.slides[idx], st = $('st'); clearInterval(tick); st.innerHTML = '';
+  if (!s) return;
+  if (s.k === 'pdf') {
+    const pdf = await LV.doc(did).catch(() => null);
+    if (!pdf) { st.innerHTML = `<div class="pv"><h1>PDF ${esc(s.p)}쪽</h1><p>이 PC에 PDF가 없습니다. 진행자 화면의 편집에서 같은 PDF를 올려 주세요.</p></div>`; return; }
+    const c = document.createElement('canvas'); st.appendChild(c);
+    await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
+  } else if (s.k === 'text') st.innerHTML = `<div class="pv"><h1>${esc(s.title)}</h1><p>${esc(s.body)}</p></div>`;
+  else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
+  else {
+    st.innerHTML = `<div class="pv timer"><h1>${esc(s.label || '타이머')}</h1><div class="big" id="tm"></div></div>`;
+    const end = at + (+s.min) * 60000, f = () => { const left = (end - Date.now()) / 1000; $('tm').textContent = left > 0 ? LV.mmss(left) : '시간 종료'; };
+    f(); tick = setInterval(f, 250);
+  }
+}
+function apply(m) {
+  if (m.t === 'end') { $('end').hidden = false; return; }
+  if (m.t !== 'go') return;
+  $('end').hidden = true;
+  qrOn = !!m.qr; $('qr').hidden = !qrOn;
+  if (m.idx !== idx) { idx = m.idx; at = m.at || Date.now(); render(); }
+}
+let lastBc = 0;
+ch.onmessage = e => { lastBc = Date.now(); apply(e.data || {}); };
+
+// 송출 창에서 누른 키(프레젠터 리모컨 포함)는 진행자 화면으로 전달
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); ch.postMessage({ t: 'nav', d: 1 }); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ch.postMessage({ t: 'nav', d: -1 }); }
+  else if (e.key === 'f' || e.key === 'F') full();
+  else if (e.key === 'q' || e.key === 'Q') { ch.postMessage({ t: 'qr', on: !qrOn }); apply({ t: 'go', idx, qr: !qrOn, at }); }
+});
+function full() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }
+document.addEventListener('click', full);
+setTimeout(() => $('hint').style.opacity = 0, 5000);
+addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(render, 150); });
+
+(async () => {
+  qrInto($('qrq'), 600); $('qrc').textContent = code; $('qru').textContent = joinUrl.replace(/^https?:\/\//, '');
+  D = await LP.rpc('live_admin', { p_admin: LP.admin.get(), p_op: 'get', p_data: { id: did } }).catch(() => null);
+  if (!D) { $('st').innerHTML = '<div class="pv"><h1>장표를 불러오지 못했습니다</h1><p>진행자 화면에서 송출 창을 다시 열어 주세요.</p></div>'; return; }
+  ch.postMessage({ t: 'hello' });
+  // 다른 기기에서 열었을 때를 대비해 서버 상태도 확인
+  const poll = async () => { const s = await LP.rpc('live_state', { p_code: code }).catch(() => null); if (s && s.idx !== idx && Date.now() - lastBc > 10000) apply({ t: 'go', idx: s.idx, qr: qrOn, at: Date.now() - (new Date(s.now) - new Date(s.at)) }); if (s && !s.on) apply({ t: 'end' }); };
+  poll(); setInterval(poll, 4000);
+})();
+</script>
+</body>
+</html>

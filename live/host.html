@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIVE · 진행자</title>
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon-32.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../vt/vt.css">
+<style>
+.wrap{max-width:1180px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}
+.row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.row .t{flex:1;min-width:0}.row .t b{display:block}.row .t span{font-size:13px;color:var(--sub)}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-weight:700}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--sub);text-align:center;padding:30px 0}
+/* 편집 */
+.ebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.ebar input{flex:1;min-width:220px;font-size:17px;font-weight:700}
+.saved{font-size:13px;color:var(--sub);min-width:70px}
+.pdfbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--sub)}
+.sl{display:grid;grid-template-columns:34px 180px 1fr auto;gap:12px;align-items:start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.sl.on{border-color:var(--accent)}
+.sl .n{font-weight:800;color:var(--sub);text-align:center;padding-top:6px}
+.sl .th{width:180px;aspect-ratio:16/9;background:#eceae5;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12.5px;color:var(--sub);text-align:center;padding:6px}
+.sl .th canvas{max-width:100%;max-height:100%}
+.sl .th.k-act{background:var(--accent);color:#fff;font-weight:700}.sl .th.k-timer{background:#fff4e5;color:#8a5300;font-weight:700}
+.sl .f{display:grid;gap:6px}.sl .f input,.sl .f textarea{font-size:14px;padding:7px 10px}
+.sl .f small{color:var(--sub);font-size:12px}
+.sl .ops{display:flex;flex-direction:column;gap:4px}.sl .ops button{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:30px;height:28px}
+.addbar{display:flex;gap:6px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+/* 진행 */
+.run{display:grid;grid-template-columns:1fr 330px;gap:14px}
+.stage{background:#111;border-radius:14px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;position:relative}
+.stage canvas{display:block}
+.pv{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6%;text-align:center}
+.pv h2{margin:0 0 .4em;font-size:clamp(18px,3vw,38px)}.pv p{margin:0;white-space:pre-wrap;font-size:clamp(13px,1.6vw,20px);opacity:.85;text-align:left}
+.pv.act{background:var(--accent)}.pv.timer{background:#fff4e5;color:#8a5300}.pv .big{font-size:clamp(40px,9vw,110px);font-weight:800}
+.ctl{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.ctl .pos{font-weight:800;font-size:18px;min-width:80px;text-align:center}
+.side{display:grid;gap:12px;align-content:start}
+.side .card{padding:14px}
+.side h4{margin:0 0 8px;font-size:12.5px;color:var(--sub);letter-spacing:.04em}
+.nxt{background:#222;border-radius:10px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-size:13px}
+.note{white-space:pre-wrap;font-size:15px;line-height:1.6;max-height:240px;overflow:auto}
+.codepill{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;cursor:pointer}
+.codepill b{font-size:30px;letter-spacing:.14em;line-height:1}.codepill small{display:block;font-size:11px;opacity:.75;font-weight:700}
+.codepill .q{background:#fff;border-radius:8px;padding:4px;margin-left:auto}.codepill .q img,.codepill .q canvas{display:block;width:60px;height:60px}
+.jump{display:grid;gap:4px;max-height:260px;overflow:auto}
+.jump div{display:flex;gap:8px;font-size:13.5px;padding:5px 8px;border-radius:7px;cursor:pointer}
+.jump div:hover{background:var(--accent-soft)}.jump div.on{background:var(--accent);color:#fff}
+.jump i{font-style:normal;color:inherit;opacity:.6;width:22px}
+.clock{font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:900px){.run{grid-template-columns:1fr}.sl{grid-template-columns:28px 1fr auto}.sl .th{grid-column:2;width:100%}.sl .f{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../admin.html">← 관리자 홈</a><div class="brand" style="margin-top:8px">LIVE · 진행자</div></div>
+
+  <section id="vList" hidden>
+    <h1>라이브 강의</h1>
+    <p class="sub">PDF 장표와 직접 쓴 장표, 활동을 순서대로 묶어 강의 코드 하나로 진행합니다. 참여자는 QR 한 번이면 끝까지 따라옵니다.</p>
+    <div class="ebar"><input id="nTitle" maxlength="100" placeholder="새 강의 제목 (예: 12월 신입사원 커뮤니케이션)"><button class="btn pri" id="bNew">+ 새 강의</button></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="vEdit" hidden>
+    <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
+    <div class="pdfbox"><button class="btn sm" id="ePdfBtn">PDF 장표 올리기</button><input type="file" id="ePdf" accept="application/pdf" hidden><span id="ePdfName"></span></div>
+    <div id="slides"></div>
+    <div class="addbar"><span class="sub" style="align-self:center">선택한 장표 뒤에 추가 →</span><button class="btn sm" data-add="text">+ 글 장표</button><button class="btn sm" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn sm" data-add="timer">+ 타이머</button></div>
+  </section>
+
+  <section id="vRun" hidden>
+    <div class="ebar"><button class="btn sm" id="rBack">← 편집</button><b id="rTitle" style="flex:1;font-size:18px"></b><span class="clock" id="rClock" title="진행 시간"></span><button class="btn" id="rScreen">송출 창 열기</button><button class="btn" id="rEnd">강의 끝내기</button></div>
+    <div class="run">
+      <div>
+        <div class="stage" id="rStage"></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 송출 창에서 F는 전체 화면, Q는 QR</p>
+      </div>
+      <div class="side">
+        <div class="codepill" id="rCode"><div><small>참여 코드</small><b></b></div><div class="q" id="rQ"></div></div>
+        <div class="card"><h4>다음 장표</h4><div class="nxt" id="rNext2"></div></div>
+        <div class="card"><h4>진행 메모</h4><div class="note" id="rNote"></div></div>
+        <div class="card"><h4>전체 장표</h4><div class="jump" id="rJump"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="qrModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.7);display:flex;align-items:center;justify-content:center;z-index:50" onclick="this.hidden=true">
+  <div style="background:#fff;border-radius:24px;padding:28px 32px;text-align:center"><div id="qrBig"></div><div style="font-size:56px;font-weight:800;letter-spacing:.18em;color:var(--accent)" id="qrCode"></div><div class="sub" id="qrUrl"></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../room/lp.js"></script>
+<script src="../admin-gate.js"></script>
+<script src="live.js?v=1"></script>
+<script>
+const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
+const op = (o, d = {}) => rpc('live_admin', { p_admin: admin.get(), p_op: o, p_data: d });
+let D = null, sel = -1, saveT = null, S = null, idx = 0, ch = null, qrOn = false, t0 = 0;
+const show = v => ['vList', 'vEdit', 'vRun'].forEach(x => $(x).hidden = x !== v);
+const kname = { pdf: 'PDF', text: '글', act: '활동', timer: '타이머' };
+
+// ---------- 목록 ----------
+async function list() {
+  show('vList'); history.replaceState(null, '', 'host.html');
+  const L = await op('list');
+  $('list').innerHTML = L.length ? L.map(d => `<div class="row"><div class="t"><b>${esc(d.title) || '(제목 없음)'}</b><span>장표 ${d.count}장${d.pdf_name ? ' · ' + esc(d.pdf_name) : ''} · ${LP.date(d.updated_at)}</span></div>
+    ${d.live ? `<span class="tag">진행 중 ${d.live.code}</span>` : ''}
+    <div class="acts"><button class="btn sm" data-e="${d.id}">편집</button><button class="btn sm pri" data-r="${d.id}">${d.live ? '이어서 진행' : '진행 시작'}</button><button class="btn sm" data-x="${d.id}">삭제</button></div></div>`).join('')
+    : '<div class="empty">아직 강의가 없습니다. 위에서 새 강의를 만들어 보세요.</div>';
+  $('list').querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(b.dataset.e));
+  $('list').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const d = L.find(x => x.id === b.dataset.r); start(d.id, d.live); });
+  $('list').querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
+    if (!confirm('이 강의(장표 구성)를 지울까요? 되돌릴 수 없습니다.')) return;
+    await op('delete', { id: b.dataset.x }); LV.pdfDel(b.dataset.x).catch(() => {}); list();
+  });
+}
+$('bNew').onclick = async () => {
+  const r = await op('save', { title: $('nTitle').value.trim(), slides: [] }); $('nTitle').value = ''; edit(r.id);
+};
+
+// ---------- 편집 ----------
+async function edit(id) {
+  D = await op('get', { id }); if (!D) return list();
+  sel = D.slides.length - 1; show('vEdit'); history.replaceState(null, '', '?d=' + id);
+  $('eTitle').value = D.title; $('eSaved').textContent = '';
+  const f = await LV.pdfGet(id).catch(() => null);
+  $('ePdfName').innerHTML = D.pdf_name ? (f ? `${esc(D.pdf_name)} <span class="tag">이 PC에 있음</span>` : `${esc(D.pdf_name)} <span class="tag" style="background:#fdecea;color:#b3261e">이 PC에 없음 · 같은 PDF를 다시 올려 주세요</span>`) : '아직 PDF 없음 (PPT는 PDF로 내보내서 올리면 됩니다)';
+  drawSlides();
+}
+function slideHtml(s, i) {
+  const th = s.k === 'pdf' ? `<canvas data-p="${s.p}"></canvas>` : s.k === 'text' ? esc(s.title || '(제목 없음)') : s.k === 'act' ? esc(LV.actName(s.url)) : `${esc(s.min)}분 타이머`;
+  const f = s.k === 'pdf' ? `<small>PDF ${s.p}쪽</small>`
+    : s.k === 'text' ? `<input data-f="title" value="${esc(s.title || '')}" maxlength="200" placeholder="제목"><textarea data-f="body" rows="3" maxlength="3000" placeholder="본문 (참여자 휴대폰에도 보입니다)">${esc(s.body || '')}</textarea>`
+    : s.k === 'act' ? `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="활동 이름 (예: 체크인 투표)"><input data-f="url" value="${esc(s.url || '')}" placeholder="도구의 참여 링크를 붙여넣기 (예: …/vt/?c=1234)"><small>${s.url ? '연결됨: ' + esc(s.url) : 'ACTIVELY·VISUAL TALK·FC·BULLETIN에서 만든 세션의 참여 링크를 붙여넣으세요'}</small>`
+    : `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="무엇을 하는 시간인지 (예: 조별 토의)"><input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}" style="width:110px"> <small>분</small>`;
+  return `<div class="sl${i === sel ? ' on' : ''}" data-i="${i}"><div class="n">${i + 1}</div><div class="th k-${s.k}">${th}</div>
+    <div class="f">${f}<textarea data-f="note" rows="1" maxlength="3000" placeholder="진행 메모 (진행자만 보임)">${esc(s.note || '')}</textarea></div>
+    <div class="ops"><button data-o="up" title="위로">↑</button><button data-o="dn" title="아래로">↓</button><button data-o="x" title="삭제">✕</button></div></div>`;
+}
+async function drawSlides() {
+  $('slides').innerHTML = D.slides.length ? D.slides.map(slideHtml).join('') : '<div class="empty">PDF를 올리거나 아래 버튼으로 장표를 추가하세요.</div>';
+  $('slides').querySelectorAll('.sl').forEach(el => {
+    const i = +el.dataset.i;
+    el.onclick = e => { if (e.target.closest('input,textarea,button')) return; sel = i; $('slides').querySelectorAll('.sl').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); };
+    el.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
+      const s = D.slides[i], k = inp.dataset.f;
+      if (k === 'url') { s.url = LV.actUrl(inp.value); inp.nextElementSibling.textContent = s.url ? '연결됨: ' + s.url : '알아볼 수 없는 링크입니다'; }
+      else if (k === 'min') s.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1)));
+      else s[k] = inp.value;
+      dirty();
+    });
+    el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      const o = b.dataset.o, a = D.slides;
+      if (o === 'x') { if (!confirm(`${i + 1}번 장표를 뺄까요?`)) return; a.splice(i, 1); sel = Math.min(sel, a.length - 1); }
+      else { const j = o === 'up' ? i - 1 : i + 1; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; sel = j; }
+      dirty(); drawSlides();
+    });
+  });
+  const pdf = await LV.doc(D.id).catch(() => null);
+  if (pdf) for (const c of $('slides').querySelectorAll('canvas[data-p]')) { const p = +c.dataset.p; if (p <= pdf.numPages) await LV.draw(pdf, p, c, 168, 95).catch(() => {}); else c.replaceWith('PDF에 없는 쪽'); }
+}
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+  const k = b.dataset.add, s = k === 'text' ? { k, title: '', body: '' } : k === 'act' ? { k, label: '', url: '' } : { k, label: '', min: '5' };
+  D.slides.splice(sel + 1, 0, s); sel++; dirty(); drawSlides();
+  setTimeout(() => { const el = $('slides').querySelector('.sl.on'); el && el.scrollIntoView({ block: 'center' }); el && el.querySelector('input')?.focus(); }, 50);
+});
+$('eTitle').oninput = () => { D.title = $('eTitle').value; dirty(); };
+function dirty() { $('eSaved').textContent = '저장 중…'; clearTimeout(saveT); saveT = setTimeout(save, 1000); }
+async function save() {
+  clearTimeout(saveT); saveT = null;
+  try { await op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name, slides: D.slides }); $('eSaved').textContent = '저장됨'; }
+  catch (e) { $('eSaved').textContent = '저장 실패'; toast(e.message, 1); }
+}
+$('ePdfBtn').onclick = () => $('ePdf').click();
+$('ePdf').onchange = async () => {
+  const file = $('ePdf').files[0]; $('ePdf').value = ''; if (!file) return;
+  $('ePdfName').textContent = '읽는 중…';
+  try {
+    const data = await file.arrayBuffer(), pdf = await LV.open(data), N = pdf.numPages;
+    const had = D.slides.some(s => s.k === 'pdf');
+    if (had && !confirm(`새 PDF(${N}쪽)로 바꿉니다. 같은 쪽 번호의 장표는 그 자리에 그대로 두고, 늘어난 쪽은 뒤에 붙이고, 없어진 쪽은 뺍니다. 진행할까요?`)) return edit(D.id);
+    await LV.pdfPut(D.id, file.name, data); LV.drop(D.id);
+    const kept = D.slides.filter(s => s.k !== 'pdf' || +s.p <= N), have = new Set(kept.filter(s => s.k === 'pdf').map(s => +s.p));
+    for (let p = 1; p <= N; p++) if (!have.has(p)) kept.push({ k: 'pdf', p: String(p) });
+    D.slides = kept; D.pdf_name = file.name; await save(); edit(D.id);
+  } catch (e) { toast('PDF를 읽지 못했습니다: ' + e.message, 1); edit(D.id); }
+};
+$('eBack').onclick = async () => { if (saveT) await save(); list(); };
+$('eRun').onclick = async () => { if (saveT) await save(); start(D.id, null); };
+
+// ---------- 진행 ----------
+async function start(id, live) {
+  D = await op('get', { id }); if (!D.slides.length) return toast('장표가 없습니다', 1);
+  S = live || await op('start', { id }); idx = 0; t0 = Date.now();
+  if (live) { const st = await rpc('live_state', { p_code: live.code }).catch(() => null); if (st) idx = st.idx; }
+  history.replaceState(null, '', `?d=${id}&s=${S.id}&c=${S.code}`);
+  show('vRun'); $('rTitle').textContent = D.title || '(제목 없음)';
+  $('rCode').querySelector('b').textContent = S.code; $('rQ').innerHTML = '';
+  new QRCode($('rQ'), { text: LV.joinUrl(S.code), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
+  ch && ch.close(); ch = LV.chan(S.id);
+  ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') go(idx + m.d); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } };
+  go(idx, true);
+}
+const post = () => ch && ch.postMessage({ t: 'go', idx, qr: qrOn, at: Date.now() });
+let sendT = null;
+async function go(i, force) {
+  i = Math.max(0, Math.min(D.slides.length - 1, i)); if (i === idx && !force) return;
+  idx = i; post(); paint();
+  clearTimeout(sendT); $('rSync').textContent = '';
+  sendT = setTimeout(async () => {   // 빠르게 넘길 때는 마지막 장표만 서버에 보냄
+    try { await op('go', { sid: S.id, idx }); $('rSync').textContent = ''; } catch (e) { $('rSync').textContent = '참여자 화면 반영 실패, 다시 시도 중'; setTimeout(() => go(idx, true), 3000); }
+  }, 250);
+}
+async function preview(box, s, small) {
+  box.innerHTML = '';
+  if (!s) { box.textContent = small ? '마지막 장표입니다' : ''; return; }
+  if (s.k === 'pdf') {
+    const pdf = await LV.doc(D.id).catch(() => null);
+    if (!pdf) { box.innerHTML = `<div class="pv"><h2>PDF ${s.p}쪽</h2><p>이 PC에 PDF가 없습니다. 편집에서 다시 올려 주세요.</p></div>`; return; }
+    const c = document.createElement('canvas'); box.appendChild(c);
+    await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
+  } else if (s.k === 'text') box.innerHTML = `<div class="pv"><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p></div>`;
+  else if (s.k === 'act') box.innerHTML = `<div class="pv act"><h2>${esc(s.label || LV.actName(s.url))}</h2><p style="text-align:center">${esc(LV.actName(s.url))} · 참여자 휴대폰이 자동으로 바뀝니다</p></div>`;
+  else box.innerHTML = `<div class="pv timer"><h2>${esc(s.label || '타이머')}</h2><div class="big">${s.min}:00</div></div>`;
+}
+function paint() {
+  const s = D.slides[idx];
+  $('rPos').textContent = `${idx + 1} / ${D.slides.length}`;
+  preview($('rStage'), s); preview($('rNext2'), D.slides[idx + 1], 1);
+  $('rNote').textContent = (s && s.note) || '—';
+  $('rJump').innerHTML = D.slides.map((x, i) => `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표'))}</span></div>`).join('');
+  $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
+  const on = $('rJump').querySelector('.on'); on && on.scrollIntoView({ block: 'nearest' });
+}
+const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
+$('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
+$('rQr').onclick = () => { qrOn = !qrOn; qrBtn(); post(); };
+$('rCode').onclick = () => { const u = LV.joinUrl(S.code); $('qrBig').innerHTML = ''; new QRCode($('qrBig'), { text: u, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M }); $('qrCode').textContent = S.code; $('qrUrl').textContent = u; $('qrModal').hidden = false; };
+$('rScreen').onclick = () => window.open(`screen.html?d=${D.id}&s=${S.id}&c=${S.code}`, 'live-screen', 'width=1280,height=720');
+$('rEnd').onclick = async () => { if (!confirm('강의를 끝낼까요? 참여자 화면에 종료 안내가 뜹니다.')) return; await op('end', { sid: S.id }); ch && ch.postMessage({ t: 'end' }); toast('끝냈습니다'); list(); };
+$('rBack').onclick = () => edit(D.id);
+document.addEventListener('keydown', e => {
+  if ($('vRun').hidden || e.target.closest('input,textarea')) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+  if (e.key === 'q' || e.key === 'Q') $('rQr').click();
+});
+setInterval(() => { if (!$('vRun').hidden) { const s = Math.floor((Date.now() - t0) / 1000); $('rClock').textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; } }, 1000);
+addEventListener('resize', () => { if (!$('vRun').hidden) paint(); });
+
+// ---------- 시작 ----------
+(async () => {
+  await AdminGate.require(p => rpc('live_admin', { p_admin: p, p_op: 'list', p_data: {} }), { cancel: false });
+  const q = new URLSearchParams(location.search);
+  if (q.get('s') && q.get('d')) return start(q.get('d'), { id: q.get('s'), code: q.get('c') });
+  if (q.get('d')) return edit(q.get('d'));
+  list();
+})().catch(e => toast(e.message, 1));
+</script>
+</body>
+</html>

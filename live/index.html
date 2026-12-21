@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIVE · 강의 참여</title>
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f6f3;--ink:#1d1d1f;--sub:#5f6368;--line:#e4e2dc;--accent:#1b2a4a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+header{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--accent);color:#fff;font-size:14px}
+header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header span{opacity:.7;font-variant-numeric:tabular-nums}
+main{height:calc(100% - 46px);overflow:auto}
+.box{max-width:520px;margin:0 auto;padding:28px 20px;text-align:center}
+.wait{padding-top:18vh}.wait .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);margin:0 auto 18px;animation:p 1.6s infinite}
+@keyframes p{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.wait h2{margin:0 0 6px;font-size:21px}.wait p{margin:0;color:var(--sub)}
+.txt{text-align:left}.txt h2{color:var(--accent);font-size:22px;margin:6px 0 12px}.txt p{white-space:pre-wrap;line-height:1.7;font-size:16px;margin:0}
+.tm h2{margin:16vh 0 8px;color:#8a5300}.tm .big{font-size:64px;font-weight:800;color:#8a5300;font-variant-numeric:tabular-nums}
+iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+input{font:inherit;font-size:28px;text-align:center;letter-spacing:.3em;border:1.5px solid var(--line);border-radius:12px;padding:12px;width:200px}
+button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 26px;font-size:16px;margin-top:12px}
+.err{color:#b3261e;min-height:22px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><b id="hT">강의 참여</b><span id="hP"></span></header>
+<main id="m"></main>
+<script src="../room/lp.js"></script>
+<script src="live.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc, m = $('m');
+let code = new URLSearchParams(location.search).get('c') || '', key = '', tick = null, skew = 0, miss = 0;
+
+function ask(err) {
+  key = ''; $('hT').textContent = '강의 참여'; $('hP').textContent = '';
+  m.innerHTML = `<div class="box" style="padding-top:14vh"><h2>참여 코드</h2><p style="color:var(--sub)">앞 화면에 보이는 4자리 숫자</p>
+    <input id="cIn" inputmode="numeric" maxlength="4" value="${esc(code)}"><br><button id="cGo">들어가기</button><div class="err">${esc(err || '')}</div></div>`;
+  $('cGo').onclick = () => { code = $('cIn').value.trim(); history.replaceState(null, '', '?c=' + code); poll(); };
+  $('cIn').onkeydown = e => { if (e.key === 'Enter') $('cGo').click(); };
+}
+function render(st) {
+  const s = st.slide || {}, at = new Date(st.at).getTime() + skew;
+  const k = !st.on ? 'end' : s.k === 'act' && s.url ? 'act:' + s.url : s.k === 'text' ? 'text:' + st.idx + s.title + s.body : s.k === 'timer' ? 'timer:' + st.idx + st.at : 'wait';
+  $('hT').textContent = st.title || '강의'; $('hP').textContent = st.on ? `${st.idx + 1} / ${st.total}` : '';
+  if (k === key) return; key = k; clearInterval(tick);
+  if (k === 'end') m.innerHTML = `<div class="box wait"><h2>강의가 끝났습니다</h2><p>함께해 주셔서 감사합니다.</p></div>`;
+  else if (k.startsWith('act:')) m.innerHTML = `<iframe src="../${esc(s.url)}" allow="camera;clipboard-write" title="활동"></iframe>`;
+  else if (s.k === 'text') m.innerHTML = `<div class="box txt"><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p></div>`;
+  else if (s.k === 'timer') {
+    m.innerHTML = `<div class="box tm"><h2>${esc(s.label || '타이머')}</h2><div class="big" id="tm"></div></div>`;
+    const end = at + (+s.min) * 60000, f = () => { const left = (end - Date.now()) / 1000; $('tm').textContent = left > 0 ? LV.mmss(left) : '시간 종료'; };
+    f(); tick = setInterval(f, 250);
+  } else m.innerHTML = `<div class="box wait"><div class="dot"></div><h2>앞 화면을 봐 주세요</h2><p>활동이 시작되면 이 화면이 자동으로 바뀝니다.</p></div>`;
+}
+async function poll() {
+  if (!/^\d{4}$/.test(code)) return ask(code ? '4자리 숫자를 입력해 주세요' : '');
+  try {
+    const st = await LP.rpc('live_state', { p_code: code }); miss = 0;
+    if (!st) return ask('없는 코드입니다. 앞 화면의 숫자를 다시 확인해 주세요');
+    skew = Date.now() - new Date(st.now).getTime();
+    render(st);
+  } catch (e) { if (++miss === 5 && !key) m.innerHTML = `<div class="box wait"><h2>연결이 불안정합니다</h2><p>잠시 후 자동으로 다시 시도합니다.</p></div>`; }
+}
+setInterval(() => { if (/^\d{4}$/.test(code) && !document.hidden && (key || !m.querySelector('#cIn'))) poll(); }, 2000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && key) poll(); });
+poll();
+</script>
+</body>
+</html>
