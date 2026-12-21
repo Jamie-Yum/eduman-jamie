@@ -109,7 +109,7 @@ H = [
  dict(d='2021-11-15', e='2021-11-17', org='백석대학교 러닝스킬업', title='취업을 위한 지피지기 스피치 특강 (2회)', cat='ppt', prog='presentation-skill', runs=2),
  dict(d='2021-11-27', org='백석문화대학교', title='파워포인트 특강', cat='ppt', prog='ppt-skill'),
  dict(d='2021-11-30', org='롯데케미칼', title='신입사원 실전 PowerPoint (8H)', cat='ppt', prog='ppt-skill'),
- dict(d='2021-12-01', e='2022-07-16', org='부천시 원미동 골목학교', title='소통학교 (20차수)', cat='comm', prog='respect-communication', runs=20),
+ dict(d='2021-12-01', e='2022-10', org='부천시 원미동 골목학교', title='소통학교 (20차수)', cat='comm', prog='respect-communication', runs=20),
  # 2022
  dict(d='2022-01-11', e='2022-01-25', org='문경대학교', title='또래멘토 프로그램 · 공부법·비전설정, 습관관리, 니즈 (4주)', cat='goal', prog='goal-self-leadership', runs=4),
  dict(d='2022-01-18', org='윈윈긍정변화컨설팅', title='『존중의 힘』 출간 기념 특강 진행', cat='comm', prog='respect-communication'),
@@ -151,7 +151,7 @@ H = [
  dict(d='2022-12-20', org='육군 제1기갑여단', title='장병 특강 (폴앤마크 협력)', cat='comm', prog='respect-communication'),
  dict(d='2022-12-27', org='윈윈긍정변화컨설팅', title='2023 교육사업 설명회 세미나 진행', cat='faci', prog='facilitation'),
  # 2023
- dict(d='2023-02-21', e='2023-03-24', org='하림그룹', title='2023 신규입사자 조기전력화 과정 (A·B반) · 승격자 역량개발 과정 (대리·과장·차장·부장)', cat='org', prog='vision-values', runs=6),
+ dict(d='2023-02-21', e='2023-05-16', org='하림그룹', title='2023 신규입사자 조기전력화 과정 (A·B반) · 승격자 역량개발 과정 (대리·과장·차장·부장)', cat='org', prog='vision-values', runs=6),
  dict(d='2023-02-22', org='경복대학교', title='창업 특강', cat='career', prog='startup-career'),
  dict(d='2023-03', e='2023-05', org='백석대학교 CTL', title='리더역량 강화 과정 2023-1학기 (5주)', cat='goal', prog='goal-self-leadership', runs=5),
  dict(d='2023-03-08', e='2023-12-06', org='한솔종합사회복지관', title='한솔에봄 참여자 팀빌딩 (감정 온도계·3S·Visual Explorer, 2회)', cat='faci', prog='teambuilding', runs=2),
@@ -166,7 +166,6 @@ H = [
  dict(d='2023-06-01', org='SK 주재원 교육', title='퍼실리테이션 멘토링 (비대면)', cat='faci', prog='facilitation'),
  dict(d='2023-06-13', org='신한 커리어업 (마이온)', title='V-Job 오퍼레이터 팀빌딩', cat='faci', prog='teambuilding'),
  dict(d='2023-06-14', org='상상Biz 플랫폼', title='콘텐츠 기획법 특강 (4MAT 구조)', cat='plan', prog='planning'),
- dict(d='2023-06-15', e='2023-06-16', org='국세청', title='공직가치 내재화 (2일)', cat='org', prog='vision-values', runs=2),
  dict(d='2023-06-22', e='2023-06-23', org='유한대학교', title='창업캠프 (2일)', cat='career', prog='startup-career', runs=2),
  dict(d='2023-07', org='배라스쿨 (자체 기획)', title='퍼실리테이션 심화 4기 · 기초 5기', cat='faci', prog='facilitation', runs=2),
  dict(d='2023-07-10', org='에스테티아 (CEB 그룹)', title='디자인씽킹 기법을 활용한 문제해결 워크숍', cat='solve', prog='design-thinking'),
@@ -210,7 +209,6 @@ H = [
  # 2026
  dict(d='2026-01-08', org='농심그룹 (코어리더십센터)', title='신입사원 입문교육 · 세대 간 커뮤니케이션 (4H)', cat='comm', prog='respect-communication'),
  dict(d='2026-01-15', org='SK그룹', title='신입구성원 과정 · 마켓플레이스', cat='biz', prog='marketplace'),
- dict(d='2026-01-27', org='풍산', title='신입사원 교육 · 업무능력·성향 진단', cat='learn', prog='brain-color'),
  dict(d='2026-02-05', org='동서식품', title='신입사원 수명과 보고 스킬', cat='plan', prog='report-skill'),
  dict(d='2026-07-13', org='SK그룹 (SKT 인재개발원)', title='신입구성원 과정 · 마켓플레이스', cat='biz', prog='marketplace'),
  dict(d='2026-07-20', org='SK하이닉스', title='신입구성원 팀빌딩 퍼실리테이션', cat='faci', prog='teambuilding'),
@@ -261,6 +259,8 @@ H = [
  dict(d='2023-04-27', org='인덕대학교', title='창업 심사위원', cat='career', prog='startup-career'),
  dict(d='2024-01-05', e='2024-01-24', org='중앙경찰학교', title='교수 대상 교수법 강의 (3회, 15H)', cat='ttt', prog='ttt', runs=3),
  dict(d='2024-02-20', e='2024-05-08', org='하림그룹', title='2024 신규입사자 핵심가치 내재화 (3회) · 승격자 대리·과장 (3회)', cat='org', prog='vision-values', runs=6),
+ dict(d='2022-11-25', org='국민체육진흥공단', title='예술을 통한 소통 향상 과정', cat='comm', prog='respect-communication'),
+ dict(d='2024-04-07', e='2024-05-26', org='백석대학교 CTL', title='리더역량 강화 과정 2024-1학기 (5주)', cat='goal', prog='goal-self-leadership', runs=5),
 ]
 # 폴더에는 있으나 공개 이력에서 제외한 항목
 EXCLUDED = [

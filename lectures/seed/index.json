@@ -189,7 +189,7 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 55,
+  "runs": 60,
   "orgs": 12,
   "years": "2019~2024",
   "kind": "대학 CTL · 기업 신입 과정"
@@ -215,8 +215,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 39,
-  "orgs": 12,
+  "runs": 40,
+  "orgs": 13,
   "years": "2019~2026",
   "kind": "기업·공공기관 출강 · 지역 커뮤니티"
  },
@@ -292,8 +292,8 @@
   ],
   "status": "live",
   "featured": true,
-  "runs": 34,
-  "orgs": 5,
+  "runs": 32,
+  "orgs": 4,
   "years": "2014~2024",
   "kind": "기업 출강·과정 개발 (하림그룹 2021~2024)"
  },
@@ -317,9 +317,9 @@
   ],
   "status": "live",
   "featured": false,
-  "runs": 2,
-  "orgs": 2,
-  "years": "2024~2026",
+  "runs": 1,
+  "orgs": 1,
+  "years": "2024~2024",
   "kind": "기업·기관 출강 (진단 비용 별도)"
  },
  {

@@ -276,7 +276,7 @@ P.append(dict(
  prep=['회사 비전경영 체계·핵심가치 자료 입수 및 사례 교체','사전 과제 발송·회수(강의 1주 전)','차수별 조 편성(신입 A/B반, 승격자 직급별)','구글 시트·Zoom 소회의실 준비','회장 신년사·어록 등 내부 메시지 반영'],
  survey=['회사의 핵심가치를 나의 언어로 설명할 수 있다','가치와 연결된 나의 행동 목표를 세웠다','가장 와닿은 핵심가치와 이유','과정 개선 의견'],
  recruit='핵심가치는 외우는 것이 아니라 내 경험과 연결될 때 살아납니다. 회사의 철학·정신·행동원칙을 나의 사례로 다시 쓰고, 행동 목표 한 줄로 내려오는 반나절.',
- hr='하림그룹 신규입사자 조기전력화 과정 및 승격자 핵심가치 내재화(대리~부장, 2021~2024, 기획·교안 제작·강의), 필더필 타운홀·VMV 워크숍(2022), 국세청 공직가치 내재화(2023), 마이크로소프트·아름다운재단 비전 포트폴리오(2014)를 진행했습니다. 회사 고유의 가치 체계로 교재를 재설계하고 사전 과제·행동원칙 시트·분기 점검까지 설계하는 과정 개발형 프로젝트가 가능합니다.',
+ hr='하림그룹 신규입사자 조기전력화 과정 및 승격자 핵심가치 내재화(대리~부장, 2021~2024, 기획·교안 제작·강의), 필더필 타운홀·VMV 워크숍(2022), 마이크로소프트·아름다운재단 비전 포트폴리오(2014)를 진행했습니다. 회사 고유의 가치 체계로 교재를 재설계하고 사전 과제·행동원칙 시트·분기 점검까지 설계하는 과정 개발형 프로젝트가 가능합니다.',
  refs=['Jim Collins & Jerry Porras, Built to Last','Peter Senge, 『학습하는 조직』','Roger Connors, 『오즈의 원칙』','James Clear core values list','애플·나이키 Mission/Vision/Values','Bruce Tuckman 팀 개발 모델','Shad Helmstetter, Above the Line / Below the Line (Ownership·Accountability·Responsibility vs Blame·Excuses·Denial)','Jamba Juice FIBER · 숨고(Soomgo) Core Values: Responsible·Smart Effective·Kind','5E Usability — Effective·Efficient·Engaging·Error Tolerant·Easy to learn'],
  reviews=[]))
 
