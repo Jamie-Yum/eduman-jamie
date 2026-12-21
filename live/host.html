@@ -329,8 +329,8 @@ async function preview(box, s, small) {
     const c = document.createElement('canvas'); box.appendChild(c);
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
   } else if (s.k === 'text') KN.render(box, s, { still: small });
-  else if (s.k === 'act') box.innerHTML = `<div class="pv act"><h2>${esc(s.label || LV.actName(s.url))}</h2><p style="text-align:center">${esc(LV.actName(s.url))} · 참여자 휴대폰이 자동으로 바뀝니다</p></div>`;
-  else box.innerHTML = `<div class="pv timer"><h2>${esc(s.label || '타이머')}</h2><div class="big">${s.min}:00</div></div>`;
+  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `활동 · ${LV.actName(s.url)}\n참여자 휴대폰이 자동으로 바뀝니다` }, { still: 1 });
+  else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1 });
 }
 function paint() {
   const s = D.slides[idx];
