@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강의 장표</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+#st{position:fixed;inset:0;cursor:pointer}
+#bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(40,40,46,.85);backdrop-filter:blur(8px);border-radius:999px;padding:6px;z-index:5;transition:opacity .4s}
+#bar.hide{opacity:0;pointer-events:none}
+#bar button{border:0;background:transparent;color:#f5f5f7;font:inherit;font-size:15px;min-width:40px;height:36px;border-radius:999px;cursor:pointer;padding:0 12px}
+#bar button:hover{background:rgba(255,255,255,.14)}
+#bar button:disabled{opacity:.3;cursor:default;background:none}
+#pos{font-size:14px;font-variant-numeric:tabular-nums;color:#c7c7cc;padding:0 6px;min-width:64px;text-align:center}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;color:#a1a1a6;line-height:1.7;padding:24px}
+</style>
+</head>
+<body>
+<div id="st" hidden></div>
+<div id="bar" hidden><button id="prev" aria-label="이전">◀</button><span id="pos"></span><button id="next" aria-label="다음">▶</button><button id="fs" aria-label="전체 화면">⛶</button></div>
+<div id="msg">불러오는 중…</div>
+<script src="../room/lp.js"></script>
+<script src="keynote.js?v=12"></script>
+<script>
+const $ = id => document.getElementById(id);
+const token = new URLSearchParams(location.search).get('t') || '';
+let D = null, idx = 0, hideT;
+function slideOf(s) {
+  if (s.k === 'act') return { title: s.label || '활동', body: s.desc || '' };
+  if (s.k === 'timer') return { title: `${s.min}분`, body: s.label || '' };
+  return s;
+}
+function render() {
+  const n = D.slides.length;
+  KN.render($('st'), slideOf(D.slides[idx]), { progress: (idx + 1) / n, page: `${idx + 1} / ${n}` });
+  $('pos').textContent = `${idx + 1} / ${n}`;
+  $('prev').disabled = idx === 0; $('next').disabled = idx === n - 1;
+  history.replaceState(null, '', `#${idx + 1}`);
+  wake();
+}
+function go(i) { if (!D) return; i = Math.max(0, Math.min(D.slides.length - 1, i)); if (i !== idx) { idx = i; render(); } }
+function wake() { $('bar').classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => $('bar').classList.add('hide'), 2500); }
+$('prev').onclick = e => { e.stopPropagation(); go(idx - 1); };
+$('next').onclick = e => { e.stopPropagation(); go(idx + 1); };
+$('fs').onclick = e => { e.stopPropagation(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); };
+$('st').onclick = e => go(idx + (e.clientX < innerWidth / 3 ? -1 : 1));
+document.addEventListener('mousemove', wake);
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(D.slides.length - 1);
+  else if (e.key === 'f') $('fs').click();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 50) { go(idx + (dx < 0 ? 1 : -1)); } }, { passive: true });
+addEventListener('resize', () => D && render());
+(async () => {
+  D = token ? await LP.rpc('live_share', { p_token: token }).catch(() => null) : null;
+  if (!D || !D.slides || !D.slides.length) { $('msg').innerHTML = '공유가 끝났거나 잘못된 링크입니다.<br>링크를 보낸 분께 다시 요청해 주세요.'; return; }
+  document.title = D.title || '강의 장표';
+  $('msg').hidden = true; $('st').hidden = false; $('bar').hidden = false;
+  idx = Math.max(0, Math.min(D.slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  render();
+})();
+</script>
+</body>
+</html>

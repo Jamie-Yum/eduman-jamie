@@ -90,6 +90,7 @@
 @media(max-width:900px){.run{grid-template-columns:1fr}.sl{grid-template-columns:28px 1fr auto}.sl .th{grid-column:2;width:100%}.sl .f{grid-column:2}}
 #printBox{position:fixed;left:-30000px;top:0}#printBox .pp{width:1280px;height:720px;position:relative;overflow:hidden;background:#000}
 @media print{@page{size:1280px 720px;margin:0}html,body{margin:0!important;padding:0!important;background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#printBox){display:none!important}#printBox{position:static}#printBox .pp{break-after:page}}
+#shareBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#shareBox>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}#shareBox h3{margin:0 0 6px;font-size:18px}#shareBox p{margin:0 0 14px;font-size:13px;color:#6e6e73;line-height:1.6}#shareBox input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;font-size:13px;margin-bottom:12px}#shareBox .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -104,7 +105,7 @@
   </section>
 
   <section id="vEdit" hidden>
-    <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
+    <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn sm" id="eShare">공유 링크</button><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
     <div class="pdfbox"><button class="btn sm" id="ePdfBtn">PDF 장표 올리기</button><input type="file" id="ePdf" accept="application/pdf" hidden><span id="ePdfName"></span><button class="btn sm" id="eFromLec" style="margin-left:auto">강의안에서 장표 만들기</button></div>
     <div class="addbar top"><span class="lab">선택한 장표 뒤에 추가</span><button class="btn" data-add="text">+ 글 장표</button><button class="btn" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn" data-add="timer">+ 타이머</button></div>
     <div id="slides"></div>
@@ -117,7 +118,7 @@
       <div>
         <div class="pvlab"><b>진행자 미리보기</b><span>지금 송출 창(빔 화면)에 나가는 장표 · 참여자 휴대폰에는 보이지 않음</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rShare" title="외부인에게 보기 전용 링크로 장표 공유">공유 링크</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <h4 class="gridh">전체 슬라이드 <small style="font-weight:400;color:var(--sub)">누르면 그 장표로 · 마우스를 올리면 편집 버튼(또는 두 번 클릭)으로 고치기·사진 · 끌어서 순서 바꾸기</small></h4><div class="grid" id="rGrid"></div>
@@ -406,6 +407,25 @@ async function savePdf() {
   const t = document.title; document.title = D.title || '슬라이드'; print(); document.title = t; B.innerHTML = '';
 }
 $('rPdf').onclick = savePdf;
+async function shareOpen() {
+  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' }));
+  const call = on => rpc('live_share_admin', { p_admin: admin.get(), p_id: D.id, p_on: on });
+  const draw = t => {
+    const url = t ? new URL('view.html?t=' + t, location.href).href : '';
+    B.innerHTML = `<div><h3>장표 공유 링크</h3><p>${t ? '링크를 받은 사람은 장표를 넘겨 보기만 할 수 있습니다. 진행 메모·활동 참여 링크는 보이지 않고, 편집하면 바로 반영됩니다.' : '외부인에게 보기 전용 링크로 장표를 보여 줄 수 있습니다. 진행 메모·활동 참여 링크는 빠집니다.'}</p>${t ? `<input readonly value="${esc(url)}">` : ''}<div class="r">${t ? '<button class="btn sm" data-a="off">공유 끄기</button><button class="btn sm" data-a="open">열어 보기</button><button class="btn pri" data-a="copy">링크 복사</button>' : '<button class="btn pri" data-a="on">링크 만들기</button>'}<button class="btn sm" data-a="x">닫기</button></div></div>`;
+    B.onclick = async e => {
+      const a = e.target.dataset?.a; if (e.target === B || a === 'x') { B.remove(); return; }
+      try {
+        if (a === 'on') draw(await call(true));
+        else if (a === 'off') { if (confirm('공유를 끄면 지금 링크는 더 이상 열리지 않습니다. 끌까요?')) { await call(false); draw(null); toast('공유를 껐습니다'); } }
+        else if (a === 'copy') { await navigator.clipboard.writeText(url).catch(() => { B.querySelector('input').select(); document.execCommand('copy'); }); toast('링크를 복사했습니다'); }
+        else if (a === 'open') open(url, '_blank');
+      } catch (err) { toast(err.message, 1); }
+    };
+  };
+  try { draw(await call(null)); } catch (err) { toast(err.message, 1); }
+}
+$('rShare').onclick = $('eShare').onclick = shareOpen;
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
 const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
 $('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
