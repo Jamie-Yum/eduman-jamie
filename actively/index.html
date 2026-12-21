@@ -5706,7 +5706,7 @@ async function getStoredPin() {
   try { const r = await _sb.rpc('actv_pin_status'); return r.data ? 'set' : null; } catch (e) { return null; }
 }
 async function _checkPin(pin) {
-  try { const r = await _sb.rpc('actv_check_pin', { p_pin: pin }); if (r.data) { window._adminPin = pin; sessionStorage.setItem('lp_admin', pin); } return !!r.data; } catch (e) { return false; }
+  try { const r = await _sb.rpc('actv_check_pin', { p_pin: pin }); if (r.data) { window._adminPin = pin; localStorage.setItem('lp_admin', pin); } return !!r.data; } catch (e) { return false; }
 }
 
 // PIN 오버레이 열기 (새 세션 만들기 버튼에서 호출)
@@ -5933,12 +5933,12 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
   }
 
-  // 첫 화면 없이 바로 진행자 화면 (Visual Talk·FC와 같은 관리자 비밀번호, 브라우저를 닫을 때까지 유지)
+  // 첫 화면 없이 바로 진행자 화면 (Visual Talk·FC와 같은 관리자 비밀번호, 같은 PC에서는 계속 유지)
   try { localStorage.removeItem('actv_pin'); } catch (e) {}
   if (!joinCode) (async () => {
-    const saved = sessionStorage.getItem('lp_admin');
+    const saved = localStorage.getItem('lp_admin') || sessionStorage.getItem('lp_admin');
     if (saved && await _checkPin(saved)) { _adminVerified = true; startAsHost(ctx || 'edu', 'poll', ''); }
-    else { sessionStorage.removeItem('lp_admin'); createNewSession(); }
+    else { sessionStorage.removeItem('lp_admin'); localStorage.removeItem('lp_admin'); createNewSession(); }
   })();
 
   // 세션 저장 훅 — startAsHost 이후에도 실행되도록 감싸기
@@ -6337,12 +6337,12 @@ window.addEventListener('load', loadAppState);
   document.getElementById('axSurvey').onclick = async () => {
     const box = document.getElementById('axSv'), list = document.getElementById('axSvList');
     box.classList.add('on'); list.textContent = '불러오는 중...';
-    const pw = window._adminPin || sessionStorage.getItem('lp_admin') || localStorage.getItem('actv_pin') || '';
+    const pw = window._adminPin || localStorage.getItem('lp_admin') || sessionStorage.getItem('lp_admin') || localStorage.getItem('actv_pin') || '';
     try {
       const r = await _sb.rpc('sv_admin_list', { p_admin: pw });
       if (r.error) throw r.error;
       const sv = r.data || [];
-      if (pw) sessionStorage.setItem('lp_admin', pw);
+      if (pw) localStorage.setItem('lp_admin', pw);
       list.innerHTML = sv.length ? sv.map(s => `<a href="../survey/admin.html#show/${s.id}" onclick="window.open(this.href,'axsv');return false"><span>${escapeHtml(s.title || '(제목 없음)')}</span><small>응답 ${s.responses}명 →</small></a>`).join('')
         : '아직 만든 설문이 없어요. 관리자 홈 → 니즈 설문에서 만들 수 있어요.';
     } catch (e) { list.textContent = '관리자 비밀번호 확인이 필요해요. 관리자 홈에서 한 번 로그인한 뒤 다시 눌러 주세요.'; }

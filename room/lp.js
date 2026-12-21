@@ -16,7 +16,7 @@ const LP = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const link = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   const date = s => { if (!s) return ''; const d = new Date(s); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  const admin = { get: () => sessionStorage.getItem('lp_admin') || '', set: v => v ? sessionStorage.setItem('lp_admin', v) : sessionStorage.removeItem('lp_admin') };
+  const admin = { get: () => localStorage.getItem('lp_admin') || sessionStorage.getItem('lp_admin') || '', set: v => { sessionStorage.removeItem('lp_admin'); v ? localStorage.setItem('lp_admin', v) : localStorage.removeItem('lp_admin'); } };
   function toast(msg, bad) {
     let t = document.getElementById('lpToast');
     if (!t) { t = document.createElement('div'); t.id = 'lpToast'; document.body.appendChild(t); }
