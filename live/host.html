@@ -110,6 +110,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=1"></script>
+<script src="keynote.js?v=2"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
@@ -149,7 +150,7 @@ async function edit(id) {
 function slideHtml(s, i) {
   const th = s.k === 'pdf' ? `<canvas data-p="${s.p}"></canvas>` : s.k === 'text' ? esc(s.title || '(제목 없음)') : s.k === 'act' ? esc(LV.actName(s.url)) : `${esc(s.min)}분 타이머`;
   const f = s.k === 'pdf' ? `<small>PDF ${s.p}쪽</small>`
-    : s.k === 'text' ? `<input data-f="title" value="${esc(s.title || '')}" maxlength="200" placeholder="제목"><textarea data-f="body" rows="3" maxlength="3000" placeholder="본문 (참여자 휴대폰에도 보입니다)">${esc(s.body || '')}</textarea>`
+    : s.k === 'text' ? `<input data-f="title" value="${esc(s.title || '')}" maxlength="200" placeholder="제목"><textarea data-f="body" rows="3" maxlength="3000" placeholder="본문 · 줄마다 차례로 등장, *강조*, 첫 줄 @vs @count @steps @wheel @quote @cover @part 로 장면">${esc(s.body || '')}</textarea>`
     : s.k === 'act' ? `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="활동 이름 (예: 체크인 투표)"><input data-f="url" value="${esc(s.url || '')}" placeholder="도구의 참여 링크를 붙여넣기 (예: …/vt/?c=1234)"><small>${s.url ? '연결됨: ' + esc(s.url) : 'ACTIVELY·VISUAL TALK·FC·BULLETIN에서 만든 세션의 참여 링크를 붙여넣으세요'}</small>`
     : `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="무엇을 하는 시간인지 (예: 조별 토의)"><input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}" style="width:110px"> <small>분</small>`;
   return `<div class="sl${i === sel ? ' on' : ''}" data-i="${i}"><div class="n">${i + 1}</div><div class="th k-${s.k}">${th}</div>
@@ -166,6 +167,7 @@ async function drawSlides() {
       if (k === 'url') { s.url = LV.actUrl(inp.value); inp.nextElementSibling.textContent = s.url ? '연결됨: ' + s.url : '알아볼 수 없는 링크입니다'; }
       else if (k === 'min') s.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1)));
       else s[k] = inp.value;
+      if (s.k === 'text' && k !== 'note') { clearTimeout(inp._t); inp._t = setTimeout(() => KN.render(el.querySelector('.th'), s, { still: 1 }), 300); }
       dirty();
     });
     el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
@@ -175,6 +177,7 @@ async function drawSlides() {
       dirty(); drawSlides();
     });
   });
+  $('slides').querySelectorAll('.sl').forEach(el => { const s = D.slides[+el.dataset.i]; if (s.k === 'text') { const t = el.querySelector('.th'); t.style.position = 'relative'; t.style.padding = 0; t.style.height = '101px'; KN.render(t, s, { still: 1 }); } });
   const pdf = await LV.doc(D.id).catch(() => null);
   if (pdf) for (const c of $('slides').querySelectorAll('canvas[data-p]')) { const p = +c.dataset.p; if (p <= pdf.numPages) await LV.draw(pdf, p, c, 168, 95).catch(() => {}); else c.replaceWith('PDF에 없는 쪽'); }
 }
@@ -286,7 +289,7 @@ async function preview(box, s, small) {
     if (!pdf) { box.innerHTML = `<div class="pv"><h2>PDF ${s.p}쪽</h2><p>이 PC에 PDF가 없습니다. 편집에서 다시 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); box.appendChild(c);
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
-  } else if (s.k === 'text') box.innerHTML = `<div class="pv"><h2>${esc(s.title)}</h2><p>${esc(s.body)}</p></div>`;
+  } else if (s.k === 'text') KN.render(box, s, { still: small });
   else if (s.k === 'act') box.innerHTML = `<div class="pv act"><h2>${esc(s.label || LV.actName(s.url))}</h2><p style="text-align:center">${esc(LV.actName(s.url))} · 참여자 휴대폰이 자동으로 바뀝니다</p></div>`;
   else box.innerHTML = `<div class="pv timer"><h2>${esc(s.label || '타이머')}</h2><div class="big">${s.min}:00</div></div>`;
 }
@@ -295,7 +298,7 @@ function paint() {
   $('rPos').textContent = `${idx + 1} / ${D.slides.length}`;
   preview($('rStage'), s); preview($('rNext2'), D.slides[idx + 1], 1);
   $('rNote').textContent = (s && s.note) || '—';
-  $('rJump').innerHTML = D.slides.map((x, i) => `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표'))}</span></div>`).join('');
+  $('rJump').innerHTML = D.slides.map((x, i) => `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
   $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
   const on = $('rJump').querySelector('.on'); on && on.scrollIntoView({ block: 'nearest' });
 }

@@ -1,0 +1,120 @@
+/* 키노트 장표: 글 장표(title/body)를 1920×1080 무대에 큰 키워드 + 등장 애니메이션으로 그린다.
+   body 첫 줄이 @로 시작하면 장면:
+   @vs        → 줄마다 "숫자 | 제목 | 설명" 2개 (왼쪽은 흐리게, 오른쪽 강조)
+   @count     → 줄마다 "숫자 | 단위 | 설명" (숫자 카운트업)
+   @steps     → 줄마다 "제목 | 설명" (번호와 함께 차례로)
+   @wheel     → 줄마다 단계 (가운데 회전하는 휠)
+   @quote     → 제목이 인용문, 다음 줄은 출처
+   @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨)
+   @part      → 파트 전환 (첫 줄 번호, 다음 줄 부제)
+   그 외       → 제목은 크게, body 줄은 차례로 등장. *강조* 는 포인트 색 */
+(() => {
+  const css = `
+.kn{position:absolute;inset:0;overflow:hidden;background:var(--kn-bg)}
+.kn-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--kn-fg);font-family:Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;letter-spacing:-.02em}
+.kn[data-tone=navy]{--kn-bg:#1b2a4a;--kn-fg:#fff;--kn-dim:rgba(255,255,255,.55);--kn-ac:#E8A33D;--kn-card:rgba(255,255,255,.07)}
+.kn[data-tone=black]{--kn-bg:#000;--kn-fg:#f5f5f7;--kn-dim:rgba(245,245,247,.5);--kn-ac:#2997ff;--kn-card:rgba(255,255,255,.08)}
+.kn .sc{position:absolute;inset:0;padding:130px 170px;display:flex;flex-direction:column;justify-content:center}
+.kn em{font-style:normal;color:var(--kn-ac)}
+.kn .a{opacity:0;animation:kn-up .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*.38s + .15s)}
+.kn .z{opacity:0;animation:kn-zoom 1.1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*.38s + .1s)}
+.kn .f{opacity:0;animation:kn-fade 1.2s ease forwards;animation-delay:calc(var(--i,0)*.38s + .2s)}
+@keyframes kn-up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes kn-zoom{from{opacity:0;transform:scale(.86);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes kn-fade{to{opacity:1}}
+.kn .key h1{font-size:150px;font-weight:800;line-height:1.12;margin:0}
+.kn .key h1.l{font-size:112px}
+.kn .key p{font-size:46px;line-height:1.5;margin:46px 0 0;color:var(--kn-dim);font-weight:500}
+.kn .key p + p{margin-top:18px}
+.kn .cover .eb,.kn .part .eb{font-size:34px;font-weight:700;letter-spacing:.18em;color:var(--kn-ac)}
+.kn .cover h1{font-size:136px;font-weight:800;line-height:1.12;margin:30px 0 0}
+.kn .cover p{font-size:40px;color:var(--kn-dim);margin:50px 0 0}
+.kn .part .n{font-size:320px;font-weight:200;line-height:1;color:var(--kn-ac);font-variant-numeric:tabular-nums}
+.kn .part h1{font-size:120px;font-weight:800;margin:10px 0 0}
+.kn .part p{font-size:44px;color:var(--kn-dim);margin:30px 0 0}
+.kn .quote{align-items:flex-start}
+.kn .quote .m{font-size:260px;line-height:.6;color:var(--kn-ac);font-weight:800;height:140px}
+.kn .quote h1{font-size:108px;font-weight:800;line-height:1.25;margin:40px 0 0}
+.kn .quote p{font-size:40px;color:var(--kn-dim);margin:60px 0 0}
+.kn .hd{font-size:60px;font-weight:800;margin:0 0 70px}
+.kn .vs .row{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+.kn .vs .c{background:var(--kn-card);border-radius:36px;padding:60px 70px}
+.kn .vs .c b{display:block;font-size:260px;font-weight:800;line-height:1;color:var(--kn-dim);font-variant-numeric:tabular-nums}
+.kn .vs .c.hi b{color:var(--kn-ac)}
+.kn .vs .c h2{font-size:56px;margin:30px 0 0}.kn .vs .c p{font-size:36px;color:var(--kn-dim);margin:18px 0 0;line-height:1.45}
+.kn .cnt .row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:50px}
+.kn .cnt .c{min-width:0}.kn .cnt .c b{font-size:190px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--kn-ac)}
+.kn .cnt .c small{font-size:60px;font-weight:700;margin-left:10px}
+.kn .cnt .c p{font-size:44px;font-weight:600;margin:24px 0 0;color:var(--kn-dim)}
+.kn .stp .row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:46px}
+.kn .stp .c{border-top:6px solid var(--kn-ac);padding-top:40px}
+.kn .stp .c i{font-style:normal;font-size:110px;font-weight:200;color:var(--kn-ac);line-height:1}
+.kn .stp .c h2{font-size:76px;font-weight:800;margin:24px 0 0}
+.kn .stp .row[style*='--n:4'] h2,.kn .stp .row[style*='--n:5'] h2{font-size:58px}.kn .stp .row[style*='--n:5'] .c i{font-size:84px}
+.kn .stp .c p{font-size:36px;color:var(--kn-dim);margin:20px 0 0;line-height:1.45}
+.kn .whl{flex-direction:row;align-items:center;gap:110px}
+.kn .whl .w{position:relative;width:620px;height:620px;flex:none}
+.kn .whl svg{position:absolute;inset:0;animation:kn-spin 14s linear infinite}
+.kn .whl .core{position:absolute;inset:170px;border-radius:50%;background:var(--kn-ac);color:var(--kn-bg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:64px;font-weight:800;line-height:1.1}
+@keyframes kn-spin{to{transform:rotate(360deg)}}
+.kn .whl ol{list-style:none;margin:0;padding:0;flex:1}
+.kn .whl li{display:flex;gap:34px;align-items:baseline;margin:0 0 44px}
+.kn .whl li i{font-style:normal;font-size:64px;font-weight:200;color:var(--kn-ac);width:60px}
+.kn .whl li span{font-size:50px;font-weight:700;line-height:1.3}
+.kn .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--kn-ac);transition:width .6s ease}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const em = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+  const parts = l => l.split('|').map(x => x.trim());
+
+  function html(s) {
+    const lines = String(s.body || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const mode = lines[0] && lines[0][0] === '@' ? lines.shift().slice(1).trim().toLowerCase() : '';
+    const T = em(s.title || '');
+    let i = 0; const d = () => `style="--i:${i++}"`;
+    if (mode === 'cover') return `<div class="sc cover"><div class="eb a" ${d()}>${em(lines[0] || '')}</div><h1 class="z" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
+    if (mode === 'part') return `<div class="sc part"><div class="n z" ${d()}>${esc(lines[0] || '')}</div><h1 class="a" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
+    if (mode === 'quote') return `<div class="sc quote"><div class="m f" ${d()}>“</div><h1 class="a" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
+    if (mode === 'vs') { const r = lines.slice(0, 2).map(parts);
+      return `<div class="sc vs">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row">${r.map((c, k) => `<div class="c ${k ? 'hi' : ''} a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><h2>${em(c[1] || '')}</h2><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
+    if (mode === 'count') { const r = lines.map(parts);
+      return `<div class="sc cnt">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><small>${esc(c[1] || '')}</small><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
+    if (mode === 'steps') { const r = lines.map(parts);
+      return `<div class="sc stp">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row" style="--n:${r.length}">${r.map((c, k) => `<div class="c a" ${d()}><i>${k + 1}</i><h2>${em(c[0])}</h2><p>${em(c[1] || '')}</p></div>`).join('')}</div></div>`; }
+    if (mode === 'wheel') {
+      const seg = [0, 1, 2, 3].map(k => { const a = k * 90 - 90 + 8, b = a + 74, R = 290, r = 230, p = (an, rr) => `${310 + rr * Math.cos(an * Math.PI / 180)},${310 + rr * Math.sin(an * Math.PI / 180)}`;
+        return `<path d="M${p(a, R)} A${R},${R} 0 0 1 ${p(b, R)} L${p(b, r)} A${r},${r} 0 0 0 ${p(a, r)} Z" fill="var(--kn-ac)" opacity="${0.35 + k * 0.2}"/>`; }).join('');
+      return `<div class="sc whl"><div class="w z" ${d()}><svg viewBox="0 0 620 620">${seg}</svg><div class="core">${T}</div></div><ol>${lines.map((l, k) => `<li class="a" ${d()}><i>${k + 1}</i><span>${em(l)}</span></li>`).join('')}</ol></div>`;
+    }
+    const long = (s.title || '').length > 14;
+    return `<div class="sc key"><h1 class="z ${long ? 'l' : ''}" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
+  }
+  function countUp(root) {
+    root.querySelectorAll('.cnt b[data-n], .vs b[data-n]').forEach((b, k) => {
+      const m = /^([^\d]*)(\d+)(.*)$/.exec(b.dataset.n); if (!m) return;
+      const to = +m[2], t0 = performance.now() + 300 + k * 380, dur = 1400;
+      b.textContent = m[1] + '0' + m[3];
+      const f = now => { const p = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - p, 3);
+        b.textContent = m[1] + Math.round(to * e) + m[3]; if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    });
+  }
+  // el 안에 무대를 만들고 장표를 그린다. opts.tone: navy|black, opts.still: 애니메이션 없이, opts.progress: 0~1
+  function render(el, s, opts = {}) {
+    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage">${html(s)}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}</div></div>`;
+    const kn = el.firstChild, stage = kn.firstChild;
+    const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
+      stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
+    fit();
+    if (opts.still) kn.querySelectorAll('.a,.z,.f').forEach(x => { x.style.animation = 'none'; x.style.opacity = 1; });
+    else countUp(kn);
+    return fit;
+  }
+  // 휴대폰용: 장면 표시는 빼고 글만
+  function plain(s) {
+    const lines = String(s.body || '').split('\n').map(x => x.trim()).filter(Boolean);
+    if (lines[0] && lines[0][0] === '@') lines.shift();
+    return { title: String(s.title || '').replace(/\*/g, ''), body: lines.map(l => l.replace(/\*/g, '').split('|').map(x => x.trim()).filter(Boolean).join(' · ')).join('\n') };
+  }
+  window.KN = { render, plain };
+})();

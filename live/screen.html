@@ -34,6 +34,7 @@ body:hover{cursor:default}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=1"></script>
+<script src="keynote.js?v=2"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -51,7 +52,7 @@ async function render() {
     if (!pdf) { st.innerHTML = `<div class="pv"><h1>PDF ${esc(s.p)}쪽</h1><p>이 PC에 PDF가 없습니다. 진행자 화면의 편집에서 같은 PDF를 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
-  } else if (s.k === 'text') st.innerHTML = `<div class="pv"><h1>${esc(s.title)}</h1><p>${esc(s.body)}</p></div>`;
+  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length });
   else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
   else {
     st.innerHTML = `<div class="pv timer"><h1>${esc(s.label || '타이머')}</h1><div class="big" id="tm"></div></div>`;
