@@ -30,6 +30,7 @@ body:hover{cursor:default}
 #qShow{position:fixed;left:6vw;right:6vw;bottom:6vh;z-index:4;background:#f5f5f7;color:#111;border-radius:2.4vh;padding:3.4vh 4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5);animation:qin .5s ease}
 #qShow small{display:block;font-size:2.2vh;font-weight:700;color:#2997ff;letter-spacing:.12em;margin-bottom:1vh}#qShow p{margin:0;font-size:4.6vh;font-weight:700;line-height:1.4;white-space:pre-wrap}#qShow i{display:block;font-style:normal;font-size:2.4vh;color:#666;margin-top:1.2vh}
 @keyframes qin{from{opacity:0}to{opacity:1}}
+body.nopg .kn .pg,body.nopg .pgn{display:none!important}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -83,6 +84,7 @@ function apply(m) {
   if (m.t !== 'go') return;
   $('end').hidden = true;
   qrOn = !!m.qr; $('qr').hidden = !qrOn;
+  if ('pg' in m) document.body.classList.toggle('nopg', !m.pg);
   if (m.idx !== idx) { idx = m.idx; at = m.at || Date.now(); render(); }
 }
 let lastBc = 0;

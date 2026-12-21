@@ -106,7 +106,7 @@
       <div>
         <div class="pvlab"><b>진행자 미리보기</b><span>지금 송출 창(빔 화면)에 나가는 장표 · 참여자 휴대폰에는 보이지 않음</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <h4 class="gridh">전체 슬라이드</h4><div class="grid" id="rGrid"></div>
@@ -314,9 +314,9 @@ async function start(id, live) {
   new QRCode($('rQ'), { text: LV.joinUrl(S.code), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
   ch && ch.close(); ch = LV.chan(S.id);
   ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') go(idx + m.d); if (m.t === 'num') numKey(m.k); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } };
-  filmFor = null; go(idx, true); qaLoad(); filmDraw();
+  pgBtn(); filmFor = null; go(idx, true); qaLoad(); filmDraw();
 }
-const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
+const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
 
 // ---------- 질문 ----------
 const QA = { items: [], qr: false, shown: null, seen: 0, shownQ() { const q = this.items.find(x => x.id === this.shown); return q ? { body: q.body, name: q.name } : null; } };
@@ -373,6 +373,9 @@ function paint() {
   $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
   const on = $('rJump').querySelector('.on'); on && on.scrollIntoView({ block: 'nearest' });
 }
+let pgOn = localStorage.getItem('live_pg') !== '0';
+const pgBtn = () => { $('rPg').textContent = pgOn ? '쪽 번호 끄기' : '쪽 번호 켜기'; $('rPg').classList.toggle('pri', !pgOn); };
+$('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); };
 const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
 $('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
 $('rQr').onclick = () => { qrOn = !qrOn; qrBtn(); post(); };
