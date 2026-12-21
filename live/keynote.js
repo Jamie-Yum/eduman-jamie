@@ -6,7 +6,7 @@
    @wheel     → 줄마다 단계 (가운데 회전하는 휠)
    @cloud     → 줄마다 키워드 하나, 워드클라우드로 하나씩 등장 (*키워드* 는 가장 크게 강조)
    @quote     → 제목이 인용문, 다음 줄은 출처
-   @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨)
+   @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨) · @cover center 는 가운데 정렬
    @part      → 파트 전환 (첫 줄 번호, 다음 줄 부제)
    그 외       → 제목은 크게, body 줄은 차례로 등장. *강조* 는 포인트 색 */
 (() => {
@@ -26,6 +26,7 @@
 .kn .cover .eb,.kn .part .eb{font-size:34px;font-weight:700;letter-spacing:.18em;color:var(--kn-ac)}
 .kn .cover h1{font-size:136px;font-weight:800;line-height:1.12;margin:30px 0 0}
 .kn .cover p{font-size:40px;color:var(--kn-dim);margin:50px 0 0}
+.kn .cover.ctr{align-items:center;justify-content:center;text-align:center}.kn .cover.ctr h1{font-size:180px}
 .kn .part{background:#f5f5f7;color:#111;justify-content:flex-end;padding-bottom:150px}
 .kn .part .eb{font-size:34px;font-weight:700;letter-spacing:.24em;color:#111;opacity:.45;margin-bottom:auto}
 .kn .part .n{font-size:420px;font-weight:800;line-height:.8;color:var(--kn-ac);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -77,7 +78,7 @@
     const mode = lines[0] && lines[0][0] === '@' ? lines.shift().slice(1).trim().toLowerCase() : '';
     const T = em(s.title || '');
     let i = 0; const d = () => `style="--i:${i++}"`;
-    if (mode === 'cover') return `<div class="sc cover"><div class="eb a" ${d()}>${em(lines[0] || '')}</div><h1 class="z" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
+    if (mode === 'cover' || mode === 'cover center') return `<div class="sc cover${mode.endsWith('center') ? ' ctr' : ''}"><div class="eb a" ${d()}>${em(lines[0] || '')}</div><h1 class="z" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'part') return `<div class="sc part"><div class="eb">PART</div><div class="n z" ${d()}>${esc(lines[0] || '')}</div><h1 class="a" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'quote') return `<div class="sc quote"><div class="m f" ${d()}>“</div><h1 class="a" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'vs') { const r = lines.slice(0, 2).map(parts);
