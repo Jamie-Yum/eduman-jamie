@@ -56,7 +56,7 @@
 .fi.on small{color:var(--accent);font-weight:700}
 .pvpg{position:absolute;right:3.6%;bottom:4%;font-size:12px;font-weight:600;color:rgba(255,255,255,.55)}
 .grid .fi{position:relative}.grid .fi.drag{opacity:.35}.grid .fi.over .fb{outline-color:#f5a524}
-.grid .tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;opacity:0;transition:opacity .15s}.grid .fi:hover .tools{opacity:1}
+.grid .tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;z-index:2}
 .grid .tools button{border:0;background:rgba(255,255,255,.92);color:#1b2a4a;border-radius:6px;font-size:12px;font-weight:700;padding:3px 7px;cursor:pointer}.grid .tools button.x{color:#b3261e}
 .grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
 #seModal .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
@@ -118,7 +118,7 @@
         <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
-        <h4 class="gridh">전체 슬라이드</h4><div class="grid" id="rGrid"></div>
+        <h4 class="gridh">전체 슬라이드 <small style="font-weight:400;color:var(--sub)">누르면 그 장표로 · 편집 버튼(또는 두 번 클릭)으로 고치기·사진 · 끌어서 순서 바꾸기</small></h4><div class="grid" id="rGrid"></div>
       </div>
       <div class="side">
         <div class="codepill" id="rCode"><div><small>참여 코드</small><b></b></div><div class="q" id="rQ"></div></div>
@@ -449,6 +449,7 @@ function gridBind() {
     const i = +el.dataset.j;
     el.querySelectorAll('[data-t]').forEach(b => b.onclick = e => { e.stopPropagation(); const t = b.dataset.t;
       if (t === 'e') seOpen(i); else if (t === 'x') delSlide(i); else moveSlide(i, t === 'l' ? i - 1 : i + 1); });
+    el.ondblclick = e => { e.stopPropagation(); seOpen(i); };
     el.ondragstart = e => { from = i; el.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
     el.ondragend = () => { el.classList.remove('drag'); g.querySelectorAll('.over').forEach(x => x.classList.remove('over')); };
     el.ondragover = e => { e.preventDefault(); el.classList.add('over'); };
