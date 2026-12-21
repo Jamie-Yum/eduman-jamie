@@ -257,8 +257,8 @@
 ],
 "status": "live",
 "featured": true,
-"runs": 9,
-"orgs": 7,
+"runs": 13,
+"orgs": 8,
 "years": "2019~2026",
 "kind": "기업·기관 출강"
 },
@@ -538,9 +538,9 @@
 }
 ],
 "stats": {
-"entries": 243,
-"runs": 410,
-"orgs": 169,
+"entries": 247,
+"runs": 414,
+"orgs": 170,
 "years": "2014~2026"
 },
 "items": [
@@ -2651,6 +2651,15 @@
 "runs": 1
 },
 {
+"d": "2025-01-08",
+"e": "",
+"org": "퍼시스그룹",
+"title": "신입사원 입문교육 · 오리엔테이션·자기소개 (공동 진행)",
+"cat": "faci",
+"prog": "teambuilding",
+"runs": 1
+},
+{
 "d": "2025-01-10",
 "e": "",
 "org": "SK그룹",
@@ -2669,12 +2678,30 @@
 "runs": 3
 },
 {
+"d": "2025-05-20",
+"e": "",
+"org": "퍼시스그룹",
+"title": "신입사원 온보딩 팀빌딩",
+"cat": "faci",
+"prog": "teambuilding",
+"runs": 1
+},
+{
 "d": "2025-05-24",
 "e": "",
 "org": "인천가톨릭대학교",
 "title": "Impactful PPT 스킬 · 디자인 기획",
 "cat": "ppt",
 "prog": "ppt-skill",
+"runs": 1
+},
+{
+"d": "2025-07-15",
+"e": "",
+"org": "퍼시스그룹",
+"title": "신입사원 입문교육 · 오리엔테이션 (공동 진행)",
+"cat": "faci",
+"prog": "teambuilding",
 "runs": 1
 },
 {
@@ -2711,6 +2738,15 @@
 "title": "신입사원 수명과 보고 스킬",
 "cat": "plan",
 "prog": "report-skill",
+"runs": 1
+},
+{
+"d": "2026-04-01",
+"e": "",
+"org": "퍼시스그룹",
+"title": "신입사원 입문교육 · 오리엔테이션 (3H)",
+"cat": "faci",
+"prog": "teambuilding",
 "runs": 1
 },
 {
