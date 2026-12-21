@@ -181,18 +181,20 @@ tfoot td{font-weight:700;background:#faf9f6}
   $('app').hidden = false; if (!db) warn();
 
   // ---- 상태
-  let years = [], rows = [], year = 0, sortKey = 'd', sortDir = -1;
+  let years = [], all = [], rows = [], year = 0, sortKey = 'd', sortDir = -1;
   const thisYear = new Date().getFullYear();
   async function load(keepYear) {
-    years = await api('years') || [];
+    all = await api('list', { year: 0 }) || [];
+    const m = {}; all.forEach(r => { const y = m[r.year] || (m[r.year] = { year: r.year, n: 0 }); y.n++; }); years = Object.values(m).sort((a, b) => b.year - a.year);
     if (!keepYear) { year = years.length ? (years.some(y => y.year === thisYear) ? thisYear : years[0].year) : thisYear; }
-    rows = await api('list', { year }) || [];
+    pick();
     drawYears(); drawSum(); drawMonths(); drawRoles(); draw();
   }
+  function pick() { rows = year ? all.filter(r => r.year === year) : all.slice(); }
   function drawYears() {
     const ys = years.map(y => y.year); if (!ys.includes(thisYear)) ys.unshift(thisYear); if (!ys.includes(year)) ys.push(year); ys.sort((a, b) => b - a);
     $('years').innerHTML = ys.map(y => { const s = years.find(v => v.year === y); return `<button data-y="${y}" class="${y === year ? 'on' : ''}">${y}${s ? ` <small>· ${s.n}건</small>` : ''}</button>`; }).join('') + `<button data-y="0" class="${year === 0 ? 'on' : ''}">전체</button>`;
-    $('years').querySelectorAll('button').forEach(b => b.onclick = async () => { year = +b.dataset.y; rows = await api('list', { year }) || []; drawYears(); drawSum(); drawMonths(); drawRoles(); draw(); });
+    $('years').querySelectorAll('button').forEach(b => b.onclick = () => { year = +b.dataset.y; pick(); drawYears(); drawSum(); drawMonths(); drawRoles(); draw(); });
   }
   const live = r => r.status !== 'cancelled';
   const ETC = ['지원금', '세금·환급'];
