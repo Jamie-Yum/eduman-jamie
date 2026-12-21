@@ -35,7 +35,8 @@ a{color:var(--accent)}
 .hero .txt{padding:40px 0 64px}
 .hero .small{font-size:13px;color:var(--pale);letter-spacing:.08em}
 .hero h1{font-size:52px;margin:6px 0 14px;line-height:1.15}.hero h1 .en{font-size:.5em;color:var(--pale);font-weight:500}
-.hero .lead{font-size:18px;color:#e8ecf4;margin:0 0 22px}
+.hero .hook{font-size:24px;font-weight:700;line-height:1.45;margin:0 0 14px;color:#fff;letter-spacing:-.01em}
+.hero .lead{font-size:16.5px;color:#dfe5f0;margin:0 0 22px}
 .hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:26px}
 .hero .tags span{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 13px;font-size:13.5px}
 .hero .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
@@ -77,6 +78,8 @@ a{color:var(--accent)}
 .fld div{position:absolute;left:0;right:0;bottom:0;padding:18px;z-index:1}
 .fld b{display:flex;align-items:center;gap:8px;font-size:18px;margin-bottom:4px}
 .fld span{font-size:13.5px;color:#dfe5f0;line-height:1.5;display:block}
+.fields.big{grid-template-columns:repeat(3,1fr);gap:14px}.fields.big .fld{aspect-ratio:4/3}.fields.big .fld b{font-size:22px}.fields.big .fld span{font-size:15px}
+.fields.mini{grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}.fields.mini .fld{aspect-ratio:1}.fields.mini .fld div{padding:14px}.fields.mini .fld b{font-size:15.5px}.fields.mini .fld span{font-size:12.5px}
 .fld.new::before{content:"NEW";position:absolute;top:12px;left:12px;z-index:1;background:#fff;color:var(--accent);font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
 
 /* 03 대표 강의 */
@@ -92,6 +95,20 @@ a.card small{font-size:12.5px;color:var(--sub)}a.card h3{font-size:18px;margin:2
 .hist div{position:relative;z-index:1;padding:44px 40px;max-width:520px}
 .hist b{display:block;font-size:26px;margin-bottom:8px}.hist span{color:#dfe5f0}
 .hist em{display:inline-block;margin-top:18px;font-style:normal;background:#fff;color:var(--accent);border-radius:10px;padding:9px 18px;font-weight:600}
+
+/* 다시 찾는 강의 */
+.proof{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.proof div{border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;background:var(--bg)}
+.proof b{display:block;font-size:34px;color:var(--accent);line-height:1.1}
+.proof em{display:block;font-style:normal;font-weight:700;font-size:16px;margin:8px 0 4px}
+.proof span{font-size:14px;color:var(--sub);line-height:1.55}
+/* AI × FIELD */
+.sec.ai{background:var(--accent-soft)}
+.ai-in{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.ai .no{display:block;font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--accent);margin-bottom:10px}
+.ai h2{font-size:32px;line-height:1.3;margin:0}
+.ai p{font-size:16px;line-height:1.75;margin:0 0 14px}
+.ai .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
 
 /* 04 저서·커뮤니티 */
 .bc{display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:14px}
@@ -113,6 +130,21 @@ a.card small{font-size:12.5px;color:var(--sub)}a.card h3{font-size:18px;margin:2
 .tl .ic{width:30px;height:30px;stroke-width:1.5;margin-bottom:14px}
 .tl b{display:block;font-size:15px;letter-spacing:.04em}.tl span{font-size:13.5px;color:#c9d2e3}
 
+/* 체험 투표 */
+.demo{margin-top:22px;display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:28px}
+.demo small{display:block;color:var(--pale);font-size:12.5px;letter-spacing:.06em;margin-bottom:6px}
+.demo .dq b{display:block;font-size:22px;margin-bottom:8px}.demo .dq span{font-size:14px;color:#c9d2e3}
+.dopt{display:flex;flex-direction:column;gap:8px}
+.dopt button{position:relative;overflow:hidden;text-align:left;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:12px 16px;cursor:pointer}
+.dopt button:hover{border-color:#fff}
+.dopt button i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.2);transition:width .8s ease}
+.dopt button.me{border-color:#fff}.dopt button.me i{background:rgba(255,255,255,.34)}
+.dopt button em{position:relative;float:right;font-style:normal;font-weight:700}
+.dopt button span{position:relative}
+.dopt.done button{cursor:default}
+.dnote{grid-column:1/-1;margin:0;font-size:13px;color:#c9d2e3}.dnote a{color:#fff}
+@media (max-width:900px){.demo{grid-template-columns:1fr;padding:22px}}
+
 /* 06 경력 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 .dl{list-style:none;padding:0;margin:0}
@@ -120,6 +152,8 @@ a.card small{font-size:12.5px;color:var(--sub)}a.card h3{font-size:18px;margin:2
 .dl b{display:inline-block;min-width:46px;color:var(--accent);font-size:13px}
 .clients{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
 .clients span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--sub)}
+.clients span.top{background:#fff;border-color:var(--accent);color:var(--accent);font-weight:600;font-size:15px;padding:7px 16px}
+.clients .more{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:7px 8px;text-decoration:underline}
 h3.lab{font-size:15px;color:var(--accent);margin:34px 0 0}
 
 /* 문의 */
@@ -133,7 +167,7 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
 
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;min-height:0}.hero .txt{padding:24px 0 0}.hero .pic img{max-height:380px}
-  .fields,.tl{grid-template-columns:repeat(2,1fr)}
+  .fields,.tl,.fields.big,.fields.mini,.proof{grid-template-columns:repeat(2,1fr)}.ai-in{grid-template-columns:1fr;gap:20px}
   .mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}
   .bc{grid-template-columns:repeat(3,1fr)}.bookc{grid-column:1/-1;flex-direction:row;text-align:left}.bookc img{width:110px}
   .stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(2){border-right:0}
@@ -152,10 +186,11 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
   <div class="in">
     <header class="hero">
       <div class="txt">
-        <div class="small">TRAINING &amp; CONSULTING · 성장과 나눔</div>
+        <div class="small">TRAINING &amp; CONSULTING · FIELD INTELLIGENCE</div>
         <h1>염제명 <span class="en">Jamie</span></h1>
-        <p class="lead">사람이 실제로 일하는 방식을 바꾸는 교육.<br>프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
-        <div class="tags"><span>#교육</span><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#AI 실무</span></div>
+        <p class="hook">“끝까지 가 본 사람만<br>AI에게 ‘더’를 요구할 수 있다.”</p>
+        <p class="lead">170여 곳의 현장에서 쌓은 감각(Field Intelligence)으로 사람이 실제로 일하는 방식을 바꿉니다.<br>프레젠테이션·퍼실리테이션·조직 커뮤니케이션, 그리고 비개발자를 위한 AI 실무까지.</p>
+        <div class="tags"><span>#프레젠테이션</span><span>#퍼실리테이션</span><span>#조직커뮤니케이션</span><span>#AI 실무</span></div>
         <div class="cta"><a class="btn pri" href="contact.html">강의 문의</a><a class="btn" href="archive.html">강의 히스토리 보기</a></div>
       </div>
       <div class="pic"><img src="img/profile.webp" alt="염제명 프로필 사진"></div>
@@ -164,8 +199,8 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
   <div class="in stats">
     <div><b>10년</b><span>기업교육 강사 (2017~)</span></div>
     <div><b>170+</b><span>함께한 기업·기관</span></div>
-    <div><b>8</b><span>주요 강의 분야</span></div>
-    <div><b>1</b><span>저서 (공저)</span></div>
+    <div><b>410+</b><span>누적 강의 차수</span></div>
+    <div><b>40+</b><span>다시 찾은 기관</span></div>
   </div>
 </div>
 
@@ -188,12 +223,14 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
 
 <section class="sec" id="fields">
   <div class="in">
-    <div class="head"><div><span class="no">02 · FIELDS</span><h2>주요 강의 분야</h2><p>조직과 사람이 실제로 달라지는 8가지 주제</p></div><a href="contact.html">분야별 문의 →</a></div>
-    <div class="fields">
+    <div class="head"><div><span class="no">02 · FIELDS</span><h2>주요 강의 분야</h2><p>가장 많이 찾는 세 가지, 그리고 함께 다루는 주제들</p></div><a href="contact.html">분야별 문의 →</a></div>
+    <div class="fields big">
       <a class="fld" href="contact.html?topic=프레젠테이션"><img src="img/scene/06.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>프레젠테이션</b><span>프레젠테이션 스킬, PPT 시각화, 연사 코칭</span></div></a>
-      <a class="fld" href="contact.html?topic=교수법"><img src="img/scene/02.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>교수법</b><span>사내강사 양성, 강의 설계·진행</span></div></a>
       <a class="fld" href="contact.html?topic=퍼실리테이션·조직활성화"><img src="img/scene/05.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>퍼실리테이션</b><span>팀빌딩, 커뮤니티 빌딩, 조직활성화</span></div></a>
       <a class="fld" href="contact.html?topic=커뮤니케이션"><img src="img/scene/08.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>커뮤니케이션</b><span>조직 커뮤니케이션, 비폭력대화</span></div></a>
+    </div>
+    <div class="fields mini">
+      <a class="fld" href="contact.html?topic=교수법"><img src="img/scene/02.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>교수법</b><span>사내강사 양성, 강의 설계·진행</span></div></a>
       <a class="fld" href="contact.html?topic=비전·가치·목표"><img src="vt/photos/t/43.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg>비전·가치</b><span>비전 내재화, 핵심가치 수립</span></div></a>
       <a class="fld" href="contact.html?topic=비전·가치·목표"><img src="vt/photos/t/63.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>목표·성과</b><span>OKR 목표설정, 시간관리</span></div></a>
       <a class="fld" href="contact.html?topic=문제해결"><img src="vt/photos/t/11.webp" alt="" loading="lazy"><div><b><svg class="ic" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>문제해결</b><span>Design Thinking, 문제해결</span></div></a>
@@ -202,16 +239,39 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
   </div>
 </section>
 
-<section class="sec white" id="featured">
+<section class="sec white" id="proof">
   <div class="in">
-    <div class="head"><div><span class="no">03 · LECTURES</span><h2>대표 강의</h2><p>기업과 기관에서 진행한 강의</p></div><a href="archive.html">전체 보기 →</a></div>
+    <div class="head"><div><span class="no">03 · PROOF</span><h2>다시 찾는 강의</h2><p>한 번으로 끝나지 않고, 해마다 다시 불러 주신 현장들</p></div><a href="archive.html">강의 히스토리 →</a></div>
+    <div class="proof">
+      <div><b>4년</b><em>하림그룹</em><span>신규입사자·승격자 핵심가치 내재화 · 2021~2024 · 22차수</span></div>
+      <div><b>6학기</b><em>백석대학교 CTL</em><span>리더역량 강화 과정 · 2021~2024 · 학기마다 5주</span></div>
+      <div><b>23차수</b><em>삼성전자</em><span>신입 Creative Workshop · 기획과 프레젠테이션 · 사내강사 양성 · 2019~2022</span></div>
+      <div><b>18차수</b><em>현대자동차그룹</em><span>미래인재 마인드 교육 · 2022년 R&amp;D 조직문화 컨설팅으로 이어짐</span></div>
+      <div><b>10회</b><em>필더필</em><span>월례 타운홀 미팅 퍼실리테이션 · 2022년 한 해 동안</span></div>
+      <div><b>3년</b><em>SK그룹</em><span>신입구성원 과정 마켓플레이스 · 2024~2026</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec ai" id="ai">
+  <div class="in ai-in">
+    <div><span class="no">04 · AI × FIELD</span><h2>이 홈페이지도,<br>강의 도구 7종도<br>개발자 없이 만들었습니다.</h2></div>
+    <div><p>코드를 배우지 않은 강사가 AI와 대화만으로 실시간 투표, 사진 대화 카드, 설문, 프롬프터를 직접 만들고 강의장에서 씁니다. 현업에서도 대시보드와 업무 도구를 같은 방식으로 만들어 운영하고 있습니다.</p>
+    <p>AI 실무 강의는 이 과정을 그대로 보여 드립니다. 도구보다 먼저, <b>내 일을 끝까지 들여다본 경험(Field Intelligence)</b>이 좋은 결과를 만든다는 것까지.</p>
+    <div class="cta"><a class="btn pri" href="contact.html?topic=AI%20실무">AI 실무 강의 문의</a><a class="btn" href="tools.html">직접 만든 도구 보기</a></div></div>
+  </div>
+</section>
+
+<section class="sec" id="featured">
+  <div class="in">
+    <div class="head"><div><span class="no">05 · LECTURES</span><h2>대표 강의</h2><p>기업과 기관에서 진행한 강의</p></div><a href="archive.html">전체 보기 →</a></div>
     <div id="feat"></div>
   </div>
 </section>
 
-<section class="sec" id="book">
+<section class="sec white" id="book">
   <div class="in">
-    <div class="head"><div><span class="no">04 · BOOK &amp; COMMUNITY</span><h2>저서 · 커뮤니티</h2><p>강의 밖에서도 배우고 나누는 자리</p></div></div>
+    <div class="head"><div><span class="no">06 · BOOK &amp; COMMUNITY</span><h2>저서 · 커뮤니티</h2><p>강의 밖에서도 배우고 나누는 자리</p></div></div>
     <div class="bc">
       <div class="bookc"><img src="img/book.jpg" alt="나도, 프레젠테이션 잘하고 싶다 표지"><div><b>『나도, 프레젠테이션 잘하고 싶다』</b><br><span>공저 · 디지털북스 · 2014</span></div></div>
       <a class="cm" href="https://www.journey-deep.kr" target="_blank" rel="noopener"><img src="vt/photos/34.webp" alt="" loading="lazy"><div><small>BOOK CLUB</small><b>조니딥</b><span>조직문화를 함께 탐구하는 북클럽 커뮤니티</span><em>journey-deep.kr ↗</em></div></a>
@@ -223,7 +283,7 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
 
 <section class="sec navy" id="tools">
   <div class="in">
-    <div class="head"><div><span class="no">05 · TOOLS</span><h2>강의 도구</h2><p>기획과 리허설부터 니즈 파악, 강의장 참여까지</p></div><a href="tools.html">도구 모두 보기 →</a></div>
+    <div class="head"><div><span class="no">07 · TOOLS</span><h2>강의 도구</h2><p>기획과 리허설부터 니즈 파악, 강의장 참여까지</p></div><a href="tools.html">도구 모두 보기 →</a></div>
     <div class="tl">
       <a href="actively/index.html"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-7"/></svg><b>ACTIVELY</b><span>실시간 투표·질문·워드클라우드</span></a>
       <a href="vt/host.html"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg><b>VISUAL TALK</b><span>사진을 고르며 나누는 대화</span></a>
@@ -233,12 +293,19 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
       <a href="opp/index.html"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/></svg><b>ONE PAGE PLAN</b><span>한 장으로 끝내는 강의 기획</span></a>
       <a href="prompter/index.html"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h10M7 13h6"/></svg><b>PROMPTER</b><span>대본 타이머와 발표 연습</span></a>
     </div>
+    <div class="demo" id="demo">
+      <div class="dq"><small>체험해 보기 · ACTIVELY 실시간 투표</small><b>강의가 끝나고 가장 오래 남는 것은?</b><span>하나를 눌러 보세요. 강의장에서는 참여자 휴대폰의 답이 이렇게 화면에 바로 모입니다.</span></div>
+      <div class="dopt">
+        <button data-i="0">재미있었던 활동</button><button data-i="1">내 일에 써먹을 한 가지</button><button data-i="2">함께한 사람들과의 대화</button><button data-i="3">강사의 한마디</button>
+      </div>
+      <p class="dnote" hidden>예시 응답 수에 내 답을 더한 화면입니다. 실제 강의에서는 QR로 입장해 앱 설치 없이 참여합니다. <a href="tools.html">도구 자세히 보기 →</a></p>
+    </div>
   </div>
 </section>
 
 <section class="sec white" id="career">
   <div class="in">
-    <div class="head"><div><span class="no">06 · PROFILE</span><h2>경력 · 함께한 곳</h2></div></div>
+    <div class="head"><div><span class="no">08 · PROFILE</span><h2>경력 · 함께한 곳</h2></div></div>
     <div class="two">
       <ul class="dl">
         <li><b>현</b> 제조 기업 교육·고객경험(CX) 담당</li>
@@ -269,7 +336,11 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
 <script>
 (async function(){
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  document.getElementById('clients').innerHTML='구찌, 국민건강보험공단, 넥센타이어, 다케다제약, 대림산업, 대상그룹, 대신증권, 롯데케미칼, 리치몬트 코리아, 미래에셋대우증권, 몽클레르, 방정환재단, 배달의민족, 세정, 산업은행, 삼성웰스토리, 삼성화재, 삼성SDI, 삼성전자, 삼성금융연수원, 서울문화재단, 서울창조경제혁신센터, 서울시청, 월드비전, 아름다운가게, 아산나눔재단, 아워홈, 양성평등교육진흥원, 인천교육지원청, 종근당, 푸르덴셜생명, 포스코, 한살림, 한국수력원자력, 한국저작권위원회, 한국얀센, 현대자동차그룹, 한화, 행복나눔재단, 하림, CJ인재원, LH, SK, LG인화원, KB국민은행, WADIZ, SK하이닉스, 농심, 동서식품, 국방부, 법원공무원교육원, 메드트로닉 코리아, 부루벨코리아, 마이다스아이티, KC그린홀딩스, 한국도로공사서비스, 한국장애인개발원, 파주시, 성남시청소년재단, 경기도외국인인권지원센터, 세종국제청소년포럼, 영등포구청소년상담복지센터, 한솔종합사회복지관, 서울시여성가족재단, 닥터나우, 예림가설산업, 나이스플라즈마, 필더필, 세바시, 잡코리아, 윈윈긍정변화컨설팅, 백석대학교, 한양대학교, 서울여자대학교, 성신여자대학교, 건국대학교, 유한대학교, 경복대학교, 명지대학교, 문경대학교, 부천대학교, 인천가톨릭대학교, 한국기술교육대학교, 서울과학기술대학교, 중앙경찰학교, 숨고, 엘카코리아, 한국건설기술연구원, 경북대학교, 동원대학교, 한동대학교, 서울대학교 EMBA, 부천문화재단'.split(', ').map(c=>`<span>${c}</span>`).join('');
+  const TOP=['삼성전자','현대자동차그룹','SK','SK하이닉스','LG인화원','CJ인재원','한화','롯데케미칼','농심','하림','구찌','배달의민족','국민건강보험공단','LH','중앙경찰학교','한양대학교'];
+  const ALL='구찌, 국민건강보험공단, 넥센타이어, 다케다제약, 대림산업, 대상그룹, 대신증권, 롯데케미칼, 리치몬트 코리아, 미래에셋대우증권, 몽클레르, 방정환재단, 배달의민족, 세정, 산업은행, 삼성웰스토리, 삼성화재, 삼성SDI, 삼성전자, 삼성금융연수원, 서울문화재단, 서울창조경제혁신센터, 서울시청, 월드비전, 아름다운가게, 아산나눔재단, 아워홈, 양성평등교육진흥원, 인천교육지원청, 종근당, 푸르덴셜생명, 포스코, 한살림, 한국수력원자력, 한국저작권위원회, 한국얀센, 현대자동차그룹, 한화, 행복나눔재단, 하림, CJ인재원, LH, SK, LG인화원, KB국민은행, WADIZ, SK하이닉스, 농심, 동서식품, 국방부, 법원공무원교육원, 메드트로닉 코리아, 부루벨코리아, 마이다스아이티, KC그린홀딩스, 한국도로공사서비스, 한국장애인개발원, 파주시, 성남시청소년재단, 경기도외국인인권지원센터, 세종국제청소년포럼, 영등포구청소년상담복지센터, 한솔종합사회복지관, 서울시여성가족재단, 닥터나우, 예림가설산업, 나이스플라즈마, 필더필, 세바시, 잡코리아, 윈윈긍정변화컨설팅, 백석대학교, 한양대학교, 서울여자대학교, 성신여자대학교, 건국대학교, 유한대학교, 경복대학교, 명지대학교, 문경대학교, 부천대학교, 인천가톨릭대학교, 한국기술교육대학교, 서울과학기술대학교, 중앙경찰학교, 숨고, 엘카코리아, 한국건설기술연구원, 경북대학교, 동원대학교, 한동대학교, 서울대학교 EMBA, 부천문화재단'.split(', ');
+  const REST=ALL.filter(c=>!TOP.includes(c)), cl=document.getElementById('clients');
+  cl.innerHTML=TOP.map(c=>`<span class="top">${c}</span>`).join('')+`<button type="button" class="more">외 ${REST.length}곳 모두 보기</button>`;
+  cl.querySelector('.more').onclick=e=>{e.target.remove();cl.insertAdjacentHTML('beforeend',REST.map(c=>`<span>${c}</span>`).join(''));};
   const imgs=['img/scene/06.webp','img/scene/05.webp','img/scene/03.webp','img/scene/04.webp','img/scene/02.webp'];
   let all=[]; try{ all=await LP.rpc('lec_public_list'); }catch(e){}
   if(!all.length){ try{ all=(await (await fetch('lectures/seed/index.json')).json()).filter(d=>d.status!=='dev'&&d.featured).slice(0,6); }catch(e){} }
@@ -279,6 +350,18 @@ footer{padding:26px 0;font-size:13px;color:var(--sub)}
   el.className='grid';
   el.innerHTML=rows.map((d,i)=>`<a class="card" href="archive.html"><img src="${esc(d.image||imgs[i%imgs.length])}" alt="" loading="lazy"><div class="bd">
     <small>${esc(d.category)}${d.runs?` · 진행 ${d.runs}회`:''}</small><h3>${esc(d.title)}</h3><p>${esc(d.summary)}</p></div></a>`).join('');
+})();
+</script>
+<script>
+(function(){
+  const box=document.querySelector('#demo .dopt'); if(!box) return;
+  const base=[9,21,14,6];
+  box.querySelectorAll('button').forEach(b=>b.innerHTML=`<i></i><span>${b.textContent}</span>`);
+  box.onclick=e=>{const b=e.target.closest('button'); if(!b||box.classList.contains('done')) return;
+    box.classList.add('done'); const c=base.slice(); c[+b.dataset.i]++; const n=c.reduce((x,y)=>x+y,0);
+    b.classList.add('me');
+    box.querySelectorAll('button').forEach((x,i)=>{const pct=Math.round(c[i]/n*100); x.insertAdjacentHTML('beforeend',`<em>${pct}%</em>`); requestAnimationFrame(()=>x.querySelector('i').style.width=pct+'%');});
+    document.querySelector('#demo .dnote').hidden=false;};
 })();
 </script>
 <script src="admin-hold.js"></script>
