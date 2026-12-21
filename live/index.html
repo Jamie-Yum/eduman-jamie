@@ -33,10 +33,10 @@ button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0
 <script src="live.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc, m = $('m');
-let code = new URLSearchParams(location.search).get('c') || '', key = '', tick = null, skew = 0, miss = 0;
+let code = new URLSearchParams(location.search).get('c') || '', key = '', tick = null, skew = 0, miss = 0, actOn = '';
 
 function ask(err) {
-  key = ''; $('hT').textContent = '강의 참여'; $('hP').textContent = '';
+  key = ''; actOn = ''; $('hT').textContent = '강의 참여'; $('hP').textContent = '';
   m.innerHTML = `<div class="box" style="padding-top:14vh"><h2>참여 코드</h2><p style="color:var(--sub)">앞 화면에 보이는 4자리 숫자</p>
     <input id="cIn" inputmode="numeric" maxlength="4" value="${esc(code)}"><br><button id="cGo">들어가기</button><div class="err">${esc(err || '')}</div></div>`;
   $('cGo').onclick = () => { code = $('cIn').value.trim(); history.replaceState(null, '', '?c=' + code); poll(); };
@@ -45,15 +45,21 @@ function ask(err) {
 function render(st) {
   const s = st.slide || {}, at = new Date(st.at).getTime() + skew;
   const k = !st.on ? 'end' : s.k === 'act' && s.url ? 'act:' + s.url : s.k === 'timer' ? 'timer:' + st.idx + st.at : 'wait';
-  $('hT').textContent = st.title || '강의'; $('hP').textContent = st.on ? `${st.idx + 1} / ${st.total}` : '';
+  $('hT').textContent = st.title || '강의';
+  const pos = st.on ? `${st.idx + 1} / ${st.total}` : '';
+  if (!(actOn && s.k === 'timer' && st.on)) $('hP').textContent = pos;
   if (k === key) return; key = k; clearInterval(tick);
-  if (k === 'end') m.innerHTML = `<div class="box wait"><h2>강의가 끝났습니다</h2><p>함께해 주셔서 감사합니다.</p></div>`;
-  else if (k.startsWith('act:')) m.innerHTML = `<iframe src="../${esc(s.url)}" allow="camera;clipboard-write" title="활동"></iframe>`;
+  // 활동 화면은 다음 활동이 나오거나 강의가 끝날 때까지 남겨 둔다 (쓰던 글이 끊기지 않게)
+  if (k === 'end') { actOn = ''; m.innerHTML = `<div class="box wait"><h2>강의가 끝났습니다</h2><p>함께해 주셔서 감사합니다.</p></div>`; }
+  else if (k.startsWith('act:')) { if (actOn !== s.url) { m.innerHTML = `<iframe src="../${esc(s.url)}" allow="camera;clipboard-write" title="활동"></iframe>`; actOn = s.url; } }
   else if (s.k === 'timer') {
-    m.innerHTML = `<div class="box tm"><h2>${esc(s.label || '타이머')}</h2><div class="big" id="tm"></div></div>`;
-    const end = at + (+s.min) * 60000, f = () => { const left = (end - Date.now()) / 1000; $('tm').textContent = left > 0 ? LV.mmss(left) : '시간 종료'; };
-    f(); tick = setInterval(f, 250);
-  } else m.innerHTML = `<div class="box wait"><div class="dot"></div><h2>앞 화면을 봐 주세요</h2><p>활동이 시작되면 이 화면이 자동으로 바뀝니다.</p></div>`;
+    const end = at + (+s.min) * 60000, left = () => (end - Date.now()) / 1000;
+    if (actOn) { const f = () => { $('hP').textContent = left() > 0 ? '남은 시간 ' + LV.mmss(left()) : '시간 종료'; }; f(); tick = setInterval(f, 250); }
+    else {
+      m.innerHTML = `<div class="box tm"><h2>${esc(s.label || '타이머')}</h2><div class="big" id="tm"></div></div>`;
+      const f = () => { $('tm').textContent = left() > 0 ? LV.mmss(left()) : '시간 종료'; }; f(); tick = setInterval(f, 250);
+    }
+  } else if (!actOn) m.innerHTML = `<div class="box wait"><div class="dot"></div><h2>앞 화면을 봐 주세요</h2><p>활동이 시작되면 이 화면이 자동으로 바뀝니다.</p></div>`;
 }
 async function poll() {
   if (!/^\d{4}$/.test(code)) return ask(code ? '4자리 숫자를 입력해 주세요' : '');

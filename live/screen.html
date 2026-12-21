@@ -14,8 +14,9 @@ body:hover{cursor:default}
 #st canvas{display:block}
 .pv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7vh 8vw;box-sizing:border-box;text-align:center;background:#fff;color:#1d1d1f}
 .pv h1{font-size:6vh;margin:0 0 3vh;line-height:1.25;color:var(--accent)}.pv p{font-size:3.4vh;line-height:1.6;margin:0;white-space:pre-wrap;text-align:left;max-width:80vw}
-.pv.act{background:var(--accent);color:#fff}.pv.act h1{color:#fff}
-.pv.timer{background:#fff4e5;color:#8a5300}.pv.timer h1{color:#8a5300}.pv .big{font-size:24vh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.pv.act{background:#000;color:#f5f5f7}.pv.act h1{color:#f5f5f7}
+.pv.timer{background:#000;color:#f5f5f7}.pv.timer h1{color:#f5f5f7}.pv.timer .big{color:#2997ff}
+.pgn{position:fixed;right:3.6vw;bottom:4vh;font-size:2.4vh;font-weight:600;color:rgba(245,245,247,.5);font-variant-numeric:tabular-nums;z-index:2}.pv .big{font-size:24vh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .join{display:flex;align-items:center;gap:5vw;margin-top:3vh}
 .qbox{background:#fff;border-radius:2vh;padding:2vh;line-height:0}.qbox img,.qbox canvas{width:34vh!important;height:34vh!important}
 .join .c small{display:block;font-size:2.6vh;opacity:.75}.join .c b{font-size:11vh;letter-spacing:.14em;line-height:1.1}.join .c span{font-size:2.4vh;opacity:.75}
@@ -34,7 +35,7 @@ body:hover{cursor:default}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=1"></script>
-<script src="keynote.js?v=3"></script>
+<script src="keynote.js?v=4"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -47,12 +48,13 @@ function joinBlock() { return `<div class="join"><div class="qbox" data-q></div>
 async function render() {
   const s = D && D.slides[idx], st = $('st'); clearInterval(tick); st.innerHTML = '';
   if (!s) return;
+  if (s.k !== 'text') setTimeout(() => st.insertAdjacentHTML('beforeend', `<div class="pgn">${idx + 1} / ${D.slides.length}</div>`));
   if (s.k === 'pdf') {
     const pdf = await LV.doc(did).catch(() => null);
     if (!pdf) { st.innerHTML = `<div class="pv"><h1>PDF ${esc(s.p)}쪽</h1><p>이 PC에 PDF가 없습니다. 진행자 화면의 편집에서 같은 PDF를 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
-  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length });
+  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}` });
   else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
   else {
     st.innerHTML = `<div class="pv timer"><h1>${esc(s.label || '타이머')}</h1><div class="big" id="tm"></div></div>`;

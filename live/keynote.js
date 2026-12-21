@@ -16,11 +16,7 @@
 .kn[data-tone=black]{--kn-bg:#000;--kn-fg:#f5f5f7;--kn-dim:rgba(245,245,247,.5);--kn-ac:#2997ff;--kn-card:rgba(255,255,255,.08)}
 .kn .sc{position:absolute;inset:0;padding:130px 170px;display:flex;flex-direction:column;justify-content:center}
 .kn em{font-style:normal;color:var(--kn-ac)}
-.kn .a{opacity:0;animation:kn-up .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*.38s + .15s)}
-.kn .z{opacity:0;animation:kn-zoom 1.1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*.38s + .1s)}
-.kn .f{opacity:0;animation:kn-fade 1.2s ease forwards;animation-delay:calc(var(--i,0)*.38s + .2s)}
-@keyframes kn-up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
-@keyframes kn-zoom{from{opacity:0;transform:scale(.86);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+.kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade .7s ease forwards;animation-delay:calc(var(--i,0)*.3s + .1s)}
 @keyframes kn-fade{to{opacity:1}}
 .kn .key h1{font-size:150px;font-weight:800;line-height:1.12;margin:0}
 .kn .key h1.l{font-size:112px}
@@ -29,9 +25,13 @@
 .kn .cover .eb,.kn .part .eb{font-size:34px;font-weight:700;letter-spacing:.18em;color:var(--kn-ac)}
 .kn .cover h1{font-size:136px;font-weight:800;line-height:1.12;margin:30px 0 0}
 .kn .cover p{font-size:40px;color:var(--kn-dim);margin:50px 0 0}
-.kn .part .n{font-size:320px;font-weight:200;line-height:1;color:var(--kn-ac);font-variant-numeric:tabular-nums}
-.kn .part h1{font-size:120px;font-weight:800;margin:10px 0 0}
-.kn .part p{font-size:44px;color:var(--kn-dim);margin:30px 0 0}
+.kn .part{background:#f5f5f7;color:#111;justify-content:flex-end;padding-bottom:150px}
+.kn .part .eb{font-size:34px;font-weight:700;letter-spacing:.24em;color:#111;opacity:.45;margin-bottom:auto}
+.kn .part .n{font-size:420px;font-weight:800;line-height:.8;color:var(--kn-ac);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.kn .part h1{font-size:130px;font-weight:800;margin:50px 0 0;color:#111}
+.kn .part p{font-size:44px;color:#555;margin:28px 0 0}
+.kn .pg{position:absolute;right:70px;bottom:44px;font-size:26px;font-weight:600;color:var(--kn-dim);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.kn .part ~ .pg{color:rgba(0,0,0,.4)}
 .kn .quote{align-items:flex-start}
 .kn .quote .m{font-size:260px;line-height:.6;color:var(--kn-ac);font-weight:800;height:140px}
 .kn .quote h1{font-size:108px;font-weight:800;line-height:1.25;margin:40px 0 0}
@@ -54,7 +54,7 @@
 .kn .stp .c p{font-size:36px;color:var(--kn-dim);margin:20px 0 0;line-height:1.45}
 .kn .whl{flex-direction:row;align-items:center;gap:110px}
 .kn .whl .w{position:relative;width:620px;height:620px;flex:none}
-.kn .whl svg{position:absolute;inset:0;animation:kn-spin 14s linear infinite}
+.kn .whl svg{position:absolute;inset:0;animation:kn-spin 30s linear infinite}
 .kn .whl .core{position:absolute;inset:170px;border-radius:50%;background:var(--kn-ac);color:var(--kn-bg);display:flex;align-items:center;justify-content:center;text-align:center;font-size:64px;font-weight:800;line-height:1.1}
 @keyframes kn-spin{to{transform:rotate(360deg)}}
 .kn .whl ol{list-style:none;margin:0;padding:0;flex:1}
@@ -73,7 +73,7 @@
     const T = em(s.title || '');
     let i = 0; const d = () => `style="--i:${i++}"`;
     if (mode === 'cover') return `<div class="sc cover"><div class="eb a" ${d()}>${em(lines[0] || '')}</div><h1 class="z" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
-    if (mode === 'part') return `<div class="sc part"><div class="n z" ${d()}>${esc(lines[0] || '')}</div><h1 class="a" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
+    if (mode === 'part') return `<div class="sc part"><div class="eb">PART</div><div class="n z" ${d()}>${esc(lines[0] || '')}</div><h1 class="a" ${d()}>${T}</h1>${lines.slice(1).map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'quote') return `<div class="sc quote"><div class="m f" ${d()}>“</div><h1 class="a" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
     if (mode === 'vs') { const r = lines.slice(0, 2).map(parts);
       return `<div class="sc vs">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row">${r.map((c, k) => `<div class="c ${k ? 'hi' : ''} a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><h2>${em(c[1] || '')}</h2><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
@@ -103,7 +103,7 @@
   function render(el, s, opts = {}) {
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     el.style.overflow = 'hidden';
-    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage">${html(s)}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}</div></div>`;
+    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage">${html(s)}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
