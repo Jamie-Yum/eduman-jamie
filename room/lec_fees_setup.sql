@@ -15,7 +15,7 @@ create table if not exists lec_fees (
   audience text not null default '',
   place text not null default '',
   content text not null default '',      -- 컨텐츠
-  role text not null default '강사',     -- 강사/보조강사/FT/코치/심사위원/운영/PM
+  role text not null default '강사',     -- 강사/메인강사/보조강사/FT/코치/팀리더/디자이너/심사위원/PM/MC/운영
   main text not null default '',         -- 메인강사
   time_text text not null default '',    -- 10:00~17:00
   hours numeric,                         -- 부여 시간
