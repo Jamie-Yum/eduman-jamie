@@ -31,6 +31,7 @@ body:hover{cursor:default}
 #qShow small{display:block;font-size:2.2vh;font-weight:700;color:#2997ff;letter-spacing:.12em;margin-bottom:1vh}#qShow p{margin:0;font-size:4.6vh;font-weight:700;line-height:1.4;white-space:pre-wrap}#qShow i{display:block;font-style:normal;font-size:2.4vh;color:#666;margin-top:1.2vh}
 @keyframes qin{from{opacity:0}to{opacity:1}}
 body.nopg .kn .pg,body.nopg .pgn{display:none!important}
+.pv.act .ds{font-size:3.4vh;color:#b8b8bd;margin:-1vh 0 3vh;text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -64,7 +65,7 @@ async function render() {
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
   } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}` });
-  else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
+  else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
   else {
     st.innerHTML = `<div class="pv timer"><h1>${esc(s.label || '타이머')}</h1><div class="big" id="tm"></div></div>`;
     const end = at + (+s.min) * 60000, f = () => { const left = (end - Date.now()) / 1000; $('tm').textContent = left > 0 ? LV.mmss(left) : '시간 종료'; };

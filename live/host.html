@@ -380,7 +380,7 @@ async function preview(box, s, small, page) {
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
     if (page) box.insertAdjacentHTML('beforeend', `<span class="pvpg">${esc(page)}</span>`);
   } else if (s.k === 'text') KN.render(box, s, { still: small, page });
-  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `활동 · ${LV.actName(s.url)}\n참여자 휴대폰이 자동으로 바뀝니다` }, { still: 1, page });
+  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `${s.desc ? s.desc + '\n' : ''}활동 · ${LV.actName(s.url)}${s.desc ? '' : '\n참여자 휴대폰이 자동으로 바뀝니다'}` }, { still: 1, page });
   else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1, page });
 }
 function paint() {
@@ -497,7 +497,7 @@ function seOpen(i) {
     $('seF').innerHTML = '<div id="seBox"></div><label style="display:grid;gap:4px;font-size:12.5px;color:var(--sub)">진행 메모 (진행자만 보임)<textarea id="seNote" rows="3" maxlength="3000"></textarea></label>';
     seApi = SE.mount($('seBox'), seS, later, shrink);
   } else {
-    $('seF').innerHTML = (s.k === 'act' ? `<label>활동 이름<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>참여 링크<input data-f="url" value="${esc(s.url || '')}"></label>`
+    $('seF').innerHTML = (s.k === 'act' ? `<label>활동 이름<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>설명 (화면에 제목 아래 표시)<input data-f="desc" value="${esc(s.desc || '')}" maxlength="200"></label><label>참여 링크<input data-f="url" value="${esc(s.url || '')}"></label>`
       : s.k === 'timer' ? `<label>무엇을 하는 시간인지<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>분<input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}"></label>`
       : `<small class="sub">PDF ${s.p}쪽 · 내용은 PDF에서 고쳐 주세요</small>`) + '<label>진행 메모 (진행자만 보임)<textarea id="seNote" rows="3" maxlength="3000"></textarea></label>';
     $('seF').querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => { const k = inp.dataset.f;
