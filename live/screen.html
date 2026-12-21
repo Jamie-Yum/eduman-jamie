@@ -33,6 +33,7 @@ body:hover{cursor:default}
 body.nopg .kn .pg,body.nopg .pgn{display:none!important}
 .pv.act .ds{font-size:3.4vh;color:#b8b8bd;margin:-1vh 0 3vh;text-align:center}
 [hidden]{display:none!important}
+.pv.res{padding:0}.pv.res iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.pv.res .rq{position:absolute;right:1.6vw;top:2vh;display:flex;align-items:center;gap:1.2vh;background:rgba(255,255,255,.94);color:#111;border-radius:1.4vh;padding:1vh 1.6vh 1vh 1vh;z-index:2}.pv.res .rq .qbox{padding:0;border-radius:0}.pv.res .rq .qbox img,.pv.res .rq .qbox canvas{width:10vh!important;height:10vh!important}.pv.res .rq b{display:block;font-size:2.8vh;letter-spacing:.1em}.pv.res .rq span{font-size:1.6vh;color:#555}
 </style>
 </head>
 <body>
@@ -44,12 +45,12 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}
 <div id="hint">클릭하거나 F를 누르면 전체 화면 · ←/→ 넘기기 · Q 참여 QR</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
-<script src="live.js?v=1"></script>
+<script src="live.js?v=2"></script>
 <script src="keynote.js?v=14"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
-let D = null, idx = -1, at = 0, qrOn = false, tick = null;
+let D = null, idx = -1, at = 0, qrOn = false, tick = null, resOn = false;
 const ch = LV.chan(sid);
 const joinUrl = LV.joinUrl(code);
 function qrInto(el, size) { el.innerHTML = ''; new QRCode(el, { text: joinUrl, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); }
@@ -65,6 +66,7 @@ async function render() {
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
   } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}` });
+  else if (s.k === 'act' && resOn && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act res"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과"></iframe><div class="rq"><div class="qbox" data-q></div><div><b>${esc(code)}</b><span>참여 코드</span></div></div></div>`; qrInto(st.querySelector('[data-q]'), 240); }
   else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
   else {
     st.innerHTML = `<div class="pv timer"><h1>${esc(s.label || '타이머')}</h1><div class="big" id="tm"></div></div>`;
@@ -87,7 +89,9 @@ function apply(m) {
   $('end').hidden = true;
   qrOn = !!m.qr; $('qr').hidden = !qrOn;
   if ('pg' in m) document.body.classList.toggle('nopg', !m.pg);
-  if (m.idx !== idx) { idx = m.idx; at = m.at || Date.now(); render(); }
+  const r = !!m.res;
+  if (m.idx !== idx) { idx = m.idx; resOn = r; at = m.at || Date.now(); render(); }
+  else if (r !== resOn) { resOn = r; render(); }
 }
 let lastBc = 0;
 ch.onmessage = e => { lastBc = Date.now(); apply(e.data || {}); };
@@ -101,6 +105,7 @@ document.addEventListener('keydown', e => {
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); ch.postMessage({ t: 'nav', d: 1 }); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ch.postMessage({ t: 'nav', d: -1 }); }
   else if (e.key === 'f' || e.key === 'F') full();
+  else if (e.key === 'r' || e.key === 'R') ch.postMessage({ t: 'res', on: !resOn });
   else if (e.key === 'q' || e.key === 'Q') { ch.postMessage({ t: 'qr', on: !qrOn }); apply({ t: 'go', idx, qr: !qrOn, at }); }
 });
 function full() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }

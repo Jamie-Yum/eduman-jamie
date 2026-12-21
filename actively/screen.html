@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACTIVELY · 결과</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow:hidden}
+#app{position:fixed;inset:0;padding:7vh 7vw 6vh;box-sizing:border-box;display:flex;flex-direction:column}
+.eb{font-size:2.2vh;font-weight:700;letter-spacing:.2em;color:#2997ff;margin-bottom:1.6vh}
+h1{font-size:6vh;line-height:1.25;margin:0 0 4vh;font-weight:800;letter-spacing:-.01em}
+.meta{position:fixed;right:3vw;bottom:3vh;font-size:2vh;color:#8e8e93;font-variant-numeric:tabular-nums}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.bars{display:flex;flex-direction:column;gap:2.6vh}
+.bar .l{display:flex;justify-content:space-between;font-size:3.2vh;font-weight:600;margin-bottom:1vh}.bar .l b{color:#2997ff;font-variant-numeric:tabular-nums}
+.bar .t{height:3.4vh;background:#1c1c1e;border-radius:2vh;overflow:hidden}.bar .t i{display:block;height:100%;background:#2997ff;border-radius:2vh;transition:width .6s ease}
+.bar.top .t i{background:linear-gradient(90deg,#2997ff,#64d2ff)}
+.wc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.4vh 3vw;height:100%;align-content:center}
+.wc span{font-weight:800;line-height:1.1;transition:font-size .5s}
+.big{display:flex;align-items:center;gap:6vw}
+.big .n{font-size:22vh;font-weight:800;color:#2997ff;line-height:1;font-variant-numeric:tabular-nums}.big .n small{font-size:5vh;color:#8e8e93;margin-left:1vw}
+.big .bars{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(28vh,1fr));gap:2vh;overflow:hidden;align-content:start;max-height:100%}
+.cards div{background:#1c1c1e;border-radius:1.6vh;padding:2.4vh;font-size:2.6vh;line-height:1.45}.cards small{display:block;color:#8e8e93;font-size:1.8vh;margin-top:1vh}
+.cards div.hot{border:2px solid #2997ff}
+.wait{font-size:3.4vh;color:#8e8e93;text-align:center}
+.lane{position:relative;height:16vh;margin-top:4vh}.lane .ax{position:absolute;left:0;right:0;top:50%;height:.6vh;background:#2c2c2e;border-radius:1vh}
+.lane i{position:absolute;top:50%;width:2.4vh;height:2.4vh;margin:-1.2vh 0 0 -1.2vh;border-radius:50%;background:rgba(41,151,255,.55)}
+.lane .avg{position:absolute;top:0;bottom:0;width:.5vh;background:#f5f5f7;margin-left:-.25vh}
+.lane .ends{position:absolute;left:0;right:0;top:100%;display:flex;justify-content:space-between;font-size:2.4vh;color:#8e8e93;margin-top:1vh}
+</style>
+</head>
+<body>
+<div id="app"><div class="body"><p class="wait">불러오는 중…</p></div></div>
+<div class="meta" id="meta"></div>
+<script>
+const ROOM = (new URLSearchParams(location.search).get('c') || '').replace(/[^0-9A-Za-z-]/g, '');
+const REST = 'https://dvlrzbckneucpvlacdll.supabase.co/rest/v1/';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2bHJ6YmNrbmV1Y3B2bGFjZGxsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5ODE0OTUsImV4cCI6MjA5MDU1NzQ5NX0.ofzGfyjndiT-FAIcG9TCFtUSXsagTBYOnhsP91vx0sE';
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const get = (t, q) => fetch(`${REST}${t}?room_code=eq.${encodeURIComponent(ROOM)}${q ? '&' + q : ''}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } }).then(r => r.ok ? r.json() : []).catch(() => []);
+const $ = id => document.getElementById(id);
+let last = '';
+function paint(eb, title, body, meta) {
+  const h = `<div class="eb">${esc(eb)}</div>${title ? `<h1>${esc(title)}</h1>` : ''}<div class="body">${body}</div>`;
+  if (h !== last) { $('app').innerHTML = h; last = h; }
+  $('meta').textContent = meta || '';
+}
+const bars = rows => { const tot = rows.reduce((a, r) => a + r.n, 0), mx = Math.max(1, ...rows.map(r => r.n));
+  return `<div class="bars">${rows.map(r => `<div class="bar${r.n === mx && r.n ? ' top' : ''}"><div class="l"><span>${esc(r.label)}</span><b>${r.n}${tot ? ` · ${Math.round(r.n / tot * 100)}%` : ''}</b></div><div class="t"><i style="width:${r.n / mx * 100}%"></i></div></div>`).join('')}</div>`; };
+const PAL = ['#2997ff', '#64d2ff', '#f5f5f7', '#bf5af2', '#30d158', '#ffd60a', '#ff9f0a'];
+async function tick() {
+  const [S] = await get('actv_sessions', 'select=active_activity,participants,postit_q,rating_active_id,slider_active_id,title');
+  if (!S) return paint('ACTIVELY', '', '<p class="wait">세션을 찾을 수 없습니다</p>');
+  const act = S.active_activity, who = `참여 ${S.participants || 0}명`;
+  if (act === 'poll') {
+    const [p] = await get('actv_polls', 'select=question,options,votes');
+    if (!p) return paint('투표', '', '<p class="wait">투표를 준비 중입니다</p>', who);
+    const v = p.votes || {}, rows = (p.options || []).map((o, i) => ({ label: o, n: +v[i] || 0 }));
+    return paint('투표 결과', p.question, bars(rows), `${rows.reduce((a, r) => a + r.n, 0)}표 · ${who}`);
+  }
+  if (act === 'wordcloud') {
+    const w = (await get('actv_wordcloud', 'select=word,count&order=count.desc&limit=60')).filter(r => r.count > 0);
+    if (!w.length) return paint('워드클라우드', '', '<p class="wait">단어를 기다리는 중입니다</p>', who);
+    const mx = w[0].count, mixed = w.map((r, i) => ({ ...r, i })).sort((a, b) => (a.i % 2 ? 1 : -1) * (a.i - b.i) || a.word.localeCompare(b.word));
+    return paint('워드클라우드', '', `<div class="wc">${mixed.map(r => `<span style="font-size:${(2.6 + 9 * Math.sqrt(r.count / mx)).toFixed(1)}vh;color:${PAL[r.i % PAL.length]}">${esc(r.word.replace(/_/g, ' '))}</span>`).join('')}</div>`, `단어 ${w.length}개 · ${who}`);
+  }
+  if (act === 'rating') {
+    const items = await get('actv_rating_items', 'select=id,title,order_idx&order=order_idx'), it = items.find(x => x.id === S.rating_active_id) || items[0];
+    if (!it) return paint('평가', '', '<p class="wait">문항을 준비 중입니다</p>', who);
+    const sc = (await get('actv_rating_votes', `select=score&item_id=eq.${encodeURIComponent(it.id)}`)).map(r => r.score);
+    const avg = sc.length ? (sc.reduce((a, b) => a + b, 0) / sc.length).toFixed(1) : '–';
+    return paint('평가', it.title, `<div class="big"><div class="n">${avg}<small>/ 5</small></div>${bars([5, 4, 3, 2, 1].map(s => ({ label: '★'.repeat(s), n: sc.filter(x => x === s).length })))}</div>`, `${sc.length}명 응답 · ${who}`);
+  }
+  if (act === 'slider') {
+    const items = await get('actv_slider_items', 'select=id,title,min_label,max_label,order_idx&order=order_idx'), it = items.find(x => x.id === S.slider_active_id) || items[0];
+    if (!it) return paint('슬라이더', '', '<p class="wait">문항을 준비 중입니다</p>', who);
+    const vs = (await get('actv_slider_votes', `select=value&item_id=eq.${encodeURIComponent(it.id)}`)).map(r => +r.value).filter(x => x >= 0 && x <= 100);
+    const avg = vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) : null;
+    return paint('슬라이더', it.title, `<div class="big"><div class="n">${avg ?? '–'}<small>/ 100</small></div><div style="flex:1"><div class="lane"><div class="ax"></div>${vs.map(v => `<i style="left:${v}%"></i>`).join('')}${avg != null ? `<div class="avg" style="left:${avg}%"></div>` : ''}<div class="ends"><span>${esc(it.min_label || '')}</span><span>${esc(it.max_label || '')}</span></div></div></div></div>`, `${vs.length}명 응답 · ${who}`);
+  }
+  if (act === 'postit') {
+    const ps = await get('actv_postits', 'select=text,nickname,ts&order=ts.desc&limit=40');
+    return paint('포스트잇', S.postit_q || '', ps.length ? `<div class="cards">${ps.map(p => `<div>${esc(p.text)}<small>${esc(p.nickname || '익명')}</small></div>`).join('')}</div>` : '<p class="wait">포스트잇을 기다리는 중입니다</p>', `${ps.length}개 · ${who}`);
+  }
+  if (act === 'quiz' || act === 'quiz_edit') {
+    const [q] = await get('actv_quiz', 'select=questions,current_q,started'), ans = await get('actv_quiz_answers', 'select=client_id,nickname,q_idx,correct');
+    const Q = (q && q.questions) || [], cur = q && q.current_q != null ? q.current_q : -1;
+    if (!q || !q.started || cur < 0 || !Q[cur]) {
+      const score = {}; ans.forEach(a => { const k = a.client_id; score[k] = score[k] || { name: a.nickname || '익명', n: 0 }; if (a.correct) score[k].n++; });
+      const top = Object.values(score).sort((a, b) => b.n - a.n).slice(0, 6);
+      return paint('퀴즈', top.length ? '맞힌 개수' : '', top.length ? bars(top.map(t => ({ label: t.name, n: t.n }))) : '<p class="wait">퀴즈를 준비 중입니다</p>', who);
+    }
+    const qq = Q[cur], A = ans.filter(a => a.q_idx === cur), ok = A.filter(a => a.correct).length;
+    return paint(`퀴즈 ${cur + 1} / ${Q.length}`, qq.q || qq.question || '', bars([{ label: '맞힘', n: ok }, { label: '틀림', n: A.length - ok }]), `${A.length}명 응답 · ${who}`);
+  }
+  const qa = await get('actv_qa', 'select=question,author,votes,answered&order=votes.desc&limit=12');
+  if (act === 'qa' || (!act && qa.length)) return paint('질문', '', qa.length ? `<div class="cards">${qa.map((x, i) => `<div class="${i === 0 && x.votes ? 'hot' : ''}">${esc(x.question)}<small>${esc(x.author || '익명')}${x.votes ? ` · ♥ ${x.votes}` : ''}${x.answered ? ' · 답변함' : ''}</small></div>`).join('')}</div>` : '<p class="wait">질문을 기다리는 중입니다</p>', who);
+  paint('ACTIVELY', '', '<p class="wait">진행자가 활동을 시작하면 결과가 여기에 나타납니다</p>', who);
+}
+if (!ROOM) paint('ACTIVELY', '', '<p class="wait">세션 코드가 없습니다</p>'); else { tick(); setInterval(tick, 2000); }
+</script>
+</body>
+</html>

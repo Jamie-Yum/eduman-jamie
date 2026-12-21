@@ -52,10 +52,15 @@ window.LV = (() => {
     for (const k in TOOLS) { const m = s.match(TOOLS[k][1]); if (m) return TOOLS[k][2](m[1]); }
     return '';
   }
+  // 활동 결과 화면 (송출용): 'vt/?c=1234' → '../vt/host.html?screen=1234'
+  function resUrl(u) {
+    const m = String(u || '').match(/^(actively|vt|fc|bulletin)\/\?(?:join|c)=([A-Za-z0-9]+)/); if (!m) return '';
+    return m[1] === 'actively' ? `../actively/screen.html?c=${m[2]}` : `../${m[1]}/host.html?screen=${m[2]}`;
+  }
   const actName = u => { const k = String(u || '').split('/')[0]; return TOOLS[k] ? TOOLS[k][0] : '활동'; };
   const joinUrl = code => location.origin + location.pathname.replace(/[^/]*$/, '') + '?c=' + code;
   const chan = sid => new BroadcastChannel('live-' + sid);
   const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-  return { pdfPut, pdfGet, pdfDel, doc, open, draw, actUrl, actName, joinUrl, chan, mmss, drop: id => delete docs[id] };
+  return { pdfPut, pdfGet, pdfDel, doc, open, draw, actUrl, actName, resUrl, joinUrl, chan, mmss, drop: id => delete docs[id] };
 })();
