@@ -166,7 +166,7 @@ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.co
 const sid = new URLSearchParams(location.search).get('s');
 // 라이브 강의 송출: ?screen=참여코드 → 결과만 크게
 const SCR = new URLSearchParams(location.search).get('screen');
-if (SCR) { document.documentElement.classList.add('scr'); const st = document.createElement('div'); st.id = 'stage'; st.append($('rQ'), $('rCount'), $('board')); $('room').appendChild(st); (LP.admin.get() ? host('list') : Promise.reject()).then(L => { const r = (L || []).find(x => String(x.code) === SCR); if (!r) throw 0; open(r.id); }).catch(() => { document.body.innerHTML = '<p class="scr-msg">결과를 불러오지 못했습니다<br><small>진행자 PC에서 관리자 로그인이 되어 있어야 합니다</small></p>'; }); }
+if (SCR) { document.documentElement.classList.add('scr'); history.replaceState = () => {}; const st = document.createElement('div'); st.id = 'stage'; st.append($('rQ'), $('rCount'), $('board')); $('room').appendChild(st); (LP.admin.get() ? host('list') : Promise.reject()).then(L => { const r = (L || []).find(x => String(x.code) === SCR); if (!r) throw 0; open(r.id); }).catch(() => { document.body.innerHTML = '<p class="scr-msg">결과를 불러오지 못했습니다<br><small>진행자 PC에서 관리자 로그인이 되어 있어야 합니다</small></p>'; }); }
 else if (!LP.admin.get()) show('login'); else if (sid) host('list').then(() => open(sid)).catch(() => { LP.admin.set(''); show('login'); }); else home();
 </script>
 </body>
