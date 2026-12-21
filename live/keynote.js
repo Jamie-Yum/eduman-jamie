@@ -124,7 +124,8 @@
     el.style.overflow = 'hidden';
     const img = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s.img || '') ? s.img : '';
     const bare = img && !String(s.title || '').trim() && !String(s.body || '').trim();
-    const pos = s.imgPos === 'l' || s.imgPos === 'bg' ? s.imgPos : 'r';
+    const wide = /^@(steps|vs|count|cloud|wheel)\b/i.test(String(s.body || '').trim());
+    const pos = wide ? 'bg' : s.imgPos === 'l' || s.imgPos === 'bg' ? s.imgPos : 'r';
     const inner = bare ? `<div class="phf f"><img src="${img}" alt=""></div>` : !img ? html(s) : pos === 'bg' ? `<div class="phb f"><img src="${img}" alt=""></div>` + html(s) : html(s) + `<div class="ph f" style="--i:1"><img src="${img}" alt=""></div>`;
     const cls = !img || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
     el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;

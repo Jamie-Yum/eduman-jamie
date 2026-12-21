@@ -73,11 +73,11 @@
         ${mid}
         <div class="fld"><h5>사진</h5><div class="drop" id="seDrop">${s.img ? `<img src="${s.img}" alt="">` : ''}<span>${s.img ? '' : '사진을 여기로 끌어 놓거나, 캡처 후 Ctrl+V'}</span>
           <label class="btn sm" style="display:inline-block;cursor:pointer">사진 고르기<input type="file" accept="image/*" id="seFile" hidden></label>${s.img ? '<button class="btn sm" id="seNoImg">사진 빼기</button>' : ''}<span id="seImgMsg"></span></div>
-          ${s.img ? `<div class="tb"><span class="sub" style="font-size:12.5px">배치</span><div class="seg">${[['r', '오른쪽'], ['l', '왼쪽'], ['bg', '배경']].map(([k, n]) => `<button data-p="${k}" class="${(s.imgPos || 'r') === k ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sub" style="font-size:12px">제목·설명을 비우면 사진만 크게</span></div>` : ''}</div>
+          ${s.img && m.cols ? '<div class="sub" style="font-size:12.5px">이 장면은 칸이 넓어서 사진이 배경으로 깔립니다</div>' : ''}${s.img && !m.cols ? `<div class="tb"><span class="sub" style="font-size:12.5px">배치</span><div class="seg">${[['r', '오른쪽'], ['l', '왼쪽'], ['bg', '배경']].map(([k, n]) => `<button data-p="${k}" class="${(s.imgPos || 'r') === k ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sub" style="font-size:12px">제목·설명을 비우면 사진만 크게</span></div>` : ''}</div>
         <details><summary>글로 직접 고치기 (고급)</summary><textarea data-raw="1" rows="5" style="margin-top:6px">${esc(s.body || '')}</textarea></details>
       </div>`;
       const q = sel => box.querySelectorAll(sel);
-      q('input,textarea').forEach(x => x.addEventListener('focus', () => last = x));
+      q('input,textarea').forEach(x => ['focus', 'select', 'mouseup', 'keyup'].forEach(ev => x.addEventListener(ev, () => last = x)));
       q('[data-m]').forEach(b => b.onclick = () => {
         const nm = b.dataset.m, cur = parse(s.body), empty = !cur.lines.some(l => l.trim());
         if (empty || cur.mode !== nm && !M[nm].cols !== !M[cur.mode].cols) {
@@ -102,7 +102,7 @@
       q('[data-del]').forEach(b => b.onclick = () => { const P2 = parse(s.body), ls = P2.lines.filter(l => l.trim()); ls.splice(+b.dataset.del, 1); s.body = build(P2.mode, ls, P2.center); ch(); draw(); });
       q('.add').forEach(b => b.onclick = () => { const P2 = parse(s.body), ls = P2.lines.filter(l => l.trim()); ls.push(M[P2.mode].cols.map(() => '').join(' | ').trim() || ' '); s.body = build(P2.mode, ls, P2.center); draw(); const ins = q('[data-r]'); ins[ins.length - M[P2.mode].cols.length] && ins[ins.length - M[P2.mode].cols.length].focus(); });
       q('.emb').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => {
-        const x = last; if (!x || x.selectionStart === x.selectionEnd) return alert('강조할 글자를 먼저 드래그해서 고르세요');
+        const ae = document.activeElement, x = ae && box.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName) ? ae : last; if (!x || x.selectionStart === x.selectionEnd) return alert('강조할 글자를 먼저 드래그해서 고르세요');
         const a = x.selectionStart, z = x.selectionEnd, v = x.value, t = v.slice(a, z);
         x.value = /^\*.*\*$/.test(t) ? v.slice(0, a) + t.slice(1, -1) + v.slice(z) : v.slice(0, a) + '*' + t + '*' + v.slice(z);
         x.dispatchEvent(new Event('input')); x.focus(); }; });
