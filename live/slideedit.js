@@ -11,6 +11,12 @@
     count: { n: '숫자', d: '큰 숫자 카드', cols: ['숫자', '단위', '설명'], max: 4 },
     wheel: { n: '플라이휠', d: '순환 구조', cols: ['단계'], max: 6 },
     cloud: { n: '키워드', d: '워드클라우드', cols: ['키워드'], max: 14 },
+    flow: { n: '흐름', d: '화살표로 이어지는 과정', cols: ['제목', '설명'], max: 5 },
+    timeline: { n: '타임라인', d: '시점별 이정표', cols: ['시점', '제목', '설명'], max: 6 },
+    pyramid: { n: '피라미드', d: '위로 갈수록 핵심', cols: ['제목', '설명'], max: 5 },
+    funnel: { n: '깔때기', d: '좁혀지는 단계', cols: ['제목', '설명'], max: 5 },
+    matrix: { n: '매트릭스', d: '2×2 네 칸', cols: ['제목', '설명'], max: 4 },
+    venn: { n: '벤', d: '겹치는 교집합', cols: ['원 이름'], max: 3 },
   };
   const SAMPLE = {
     '': ['핵심 키워드', ['한 줄 설명', '*강조할 말*']],
@@ -22,6 +28,12 @@
     count: ['숫자로 보면', ['0 | 줄 | 코드', '20+ | 개 | 만든 도구', '0 | 원 | 추가 비용']],
     wheel: ['FI × AI', ['경험한다', 'AI로 만든다', '다시 배운다', '더 깊어진다']],
     cloud: ['오늘의 키워드', ['키워드 하나', '키워드 둘', '*가장 중요한 말*', '키워드 셋']],
+    flow: ['이렇게 만들어진다', ['기획 | 무엇을 만들지 정한다', '대화 | AI에게 설명한다', '확인 | 화면에서 본다', '배포 | 주소로 공유한다']],
+    timeline: ['1년의 기록', ['1월 | 첫 대화 | 엑셀 정리부터', '4월 | 첫 대시보드 | 팀에 공유', '8월 | 사내 도구 | 10개 돌파', '12월 | 오늘 | 22개']],
+    pyramid: ['끝경험의 층', ['끝경험 | 끝까지 가 본 경험', '기준 | 좋음을 아는 눈', '반복 | 매일 쓰는 습관']],
+    funnel: ['아이디어가 결과가 되기까지', ['아이디어 | 떠오른 것 전부', '시도 | 일단 만들어 본 것', '사용 | 실제로 쓰는 것', '정착 | 팀이 매일 쓰는 것']],
+    matrix: ['어디부터 맡길까', ['빠른 승리 | 쉽고 효과 큰 일', '큰 도전 | 어렵지만 효과 큰 일', '틈새 | 쉽지만 효과 작은 일', '보류 | 어렵고 효과 작은 일']],
+    venn: ['FI', ['현장 경험', 'AI 활용', '기획력']],
   };
   const parse = b => { const L = String(b || '').split('\n'); let mode = '', center = false;
     if ((L[0] || '').trim().startsWith('@')) { mode = L.shift().trim().slice(1).toLowerCase(); if (mode === 'cover center') { mode = 'cover'; center = true; } }
@@ -70,7 +82,7 @@
         <div class="fld"><h5>장면</h5><div class="modes">${Object.entries(M).map(([k, v]) => `<button data-m="${k}" class="${k === P.mode ? 'on' : ''}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div></div>
         <div class="tb"><span class="sub" style="font-size:12.5px">글 정렬</span><div class="seg">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([k, n]) => `<button data-a="${k}" class="${(s.align === 'right' ? 'right' : s.align === 'center' || P.mode === 'cover' && P.center ? 'center' : 'left') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
           <button class="emb" title="고른 글자를 파란색으로 강조" style="margin-left:8px">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
-        <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
+        <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' || P.mode === 'venn' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
         ${mid}
         <div class="fld"><h5>사진 · 링크</h5><div class="drop" id="seDrop">${s.img ? `<img src="${s.img}" alt="">` : ''}<span>${s.img ? '' : '사진을 여기로 끌어 놓거나, 캡처 후 Ctrl+V'}</span>
           <label class="btn sm" style="display:inline-block;cursor:pointer">사진 고르기<input type="file" accept="image/*" id="seFile" hidden></label>${s.img ? '<button class="btn sm" id="seNoImg">사진 빼기</button>' : ''}<span id="seImgMsg"></span></div>

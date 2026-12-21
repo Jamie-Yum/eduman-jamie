@@ -5,6 +5,12 @@
    @steps     → 줄마다 "제목 | 설명" (번호와 함께 차례로)
    @wheel     → 줄마다 단계 (가운데 회전하는 휠)
    @cloud     → 줄마다 키워드 하나, 워드클라우드로 하나씩 등장 (*키워드* 는 가장 크게 강조)
+   @flow      → 줄마다 "제목 | 설명" (오른쪽으로 이어지는 화살표)
+   @pyramid   → 줄마다 "제목 | 설명" (위가 꼭대기)
+   @funnel    → 줄마다 "제목 | 설명" (위에서 아래로 좁아지는 깔때기)
+   @matrix    → 4줄 "제목 | 설명" (2×2, 왼쪽 위부터)
+   @venn      → 줄마다 원 이름 2~3개, 제목은 겹치는 가운데 글자
+   @timeline  → 줄마다 "시점 | 제목 | 설명" (가로 시간선)
    @quote     → 제목이 인용문, 다음 줄은 출처
    @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨) · @cover center 는 가운데 정렬
    @part      → 파트 전환 (첫 줄 번호, 다음 줄 부제)
@@ -75,6 +81,34 @@
 .kn .cld .hd{margin:0 0 50px}
 .kn .cld .ws{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 64px;max-width:1500px}
 .kn .cld .ws span{font-weight:800;line-height:1.1;white-space:nowrap}
+.kn .flw .kn-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}
+.kn .flw .ar{position:relative;height:250px;display:flex;flex-direction:column;justify-content:center;padding:0 70px 0 96px;color:var(--kn-fg)}
+.kn .flw .c:first-child .ar{padding-left:50px}
+.kn .flw .ar::before{content:'';position:absolute;inset:0;background:var(--kn-ac);opacity:var(--o);clip-path:polygon(0 0,calc(100% - 60px) 0,100% 50%,calc(100% - 60px) 100%,0 100%,60px 50%);z-index:-1}
+.kn .flw .c:first-child .ar::before{clip-path:polygon(0 0,calc(100% - 60px) 0,100% 50%,calc(100% - 60px) 100%,0 100%)}
+.kn .flw .ar{z-index:0}.kn .flw .ar i{font-style:normal;font-size:30px;font-weight:700;opacity:.75}
+.kn .flw .ar h2{font-size:56px;font-weight:800;margin:6px 0 0;line-height:1.15}.kn .flw .kn-row[style*='--n:5'] .ar h2{font-size:44px}
+.kn .flw .c p{font-size:34px;color:var(--kn-dim);margin:34px 20px 0 30px;line-height:1.45}
+.kn .pyr .kn-row,.kn .fnl .kn-row{display:flex;flex-direction:column;gap:12px}
+.kn .pyr .r,.kn .fnl .r{display:grid;grid-template-columns:var(--w) 1fr;gap:70px;align-items:center;height:var(--h)}
+.kn .pyr .sh,.kn .fnl .sh{height:100%;position:relative;display:flex;align-items:center;justify-content:center}
+.kn .pyr .sh::before,.kn .fnl .sh::before{content:'';position:absolute;inset:0;background:var(--kn-ac);opacity:var(--o);clip-path:var(--cp)}
+.kn .fnl .sh b{position:relative;font-size:48px;font-weight:800}.kn .pyr .sh b{position:relative;font-size:40px;font-weight:200;align-self:flex-end;margin-bottom:6px}
+.kn .pyr .t h2{font-size:54px;font-weight:800;margin:0}.kn .pyr .t p,.kn .fnl .t p{font-size:34px;color:var(--kn-dim);margin:10px 0 0;line-height:1.4}.kn .fnl .t p{font-size:38px;margin:0}
+.kn .mtx .kn-row{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:24px;flex:1;min-height:0;max-height:640px}
+.kn .mtx .c{background:var(--kn-card);border-radius:30px;padding:46px 56px;display:flex;flex-direction:column;justify-content:center}
+.kn .mtx .c i{font-style:normal;font-size:28px;font-weight:700;color:var(--kn-ac);letter-spacing:.1em}
+.kn .mtx .c h2{font-size:60px;font-weight:800;margin:10px 0 0}.kn .mtx .c p{font-size:34px;color:var(--kn-dim);margin:14px 0 0;line-height:1.45}
+.kn .vnn{align-items:center}.kn .vnn .hd{margin:0 0 10px}
+.kn .vnn .v{position:relative;width:980px;height:760px}
+.kn .vnn .o{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--kn-ac) 24%,transparent);border:3px solid var(--kn-ac)}
+.kn .vnn .lb{position:absolute;transform:translate(-50%,-50%);font-size:54px;font-weight:800;text-align:center;width:340px;line-height:1.2}
+.kn .vnn .ct{position:absolute;transform:translate(-50%,-50%);font-size:46px;font-weight:800;color:var(--kn-fg);text-align:center;width:260px;line-height:1.15}
+.kn .tml .kn-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:40px;position:relative;padding-top:80px}
+.kn .tml .kn-row::before{content:'';position:absolute;left:0;right:0;top:18px;height:4px;background:var(--kn-dim);opacity:.6}
+.kn .tml .c{position:relative}.kn .tml .c::before{content:'';position:absolute;left:0;top:-80px;width:40px;height:40px;border-radius:50%;background:var(--kn-ac);box-shadow:0 0 0 10px var(--kn-bg)}
+.kn .tml .c b{display:block;font-size:64px;font-weight:800;color:var(--kn-ac);line-height:1}
+.kn .tml .c h2{font-size:50px;font-weight:800;margin:22px 0 0}.kn .tml .c p{font-size:32px;color:var(--kn-dim);margin:14px 0 0;line-height:1.45}
 .kn .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--kn-ac);transition:width .6s ease}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -106,6 +140,23 @@
         return `<path d="M${p(a, R)} A${R},${R} 0 0 1 ${p(b, R)} L${p(b, r)} A${r},${r} 0 0 0 ${p(a, r)} Z" fill="var(--kn-ac)" opacity="${0.35 + k * 0.2}"/>`; }).join('');
       return `<div class="sc whl"><div class="w z" ${d()}><svg viewBox="0 0 620 620">${seg}</svg><div class="core">${T}</div></div><ol>${lines.map((l, k) => `<li class="a" ${d()}><i>${k + 1}</i><span>${em(l)}</span></li>`).join('')}</ol></div>`;
     }
+    if (mode === 'flow') { const r = lines.slice(0, 5).map(parts), n = r.length;
+      return `<div class="sc flw">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${n}">${r.map((c, k) => `<div class="c a" ${d()}><div class="ar" style="--o:${(0.3 + 0.7 * k / Math.max(1, n - 1)).toFixed(2)}"><i>${String(k + 1).padStart(2, '0')}</i><h2>${em(c[0])}</h2></div>${c[1] ? `<p>${em(c[1])}</p>` : ''}</div>`).join('')}</div></div>`; }
+    if (mode === 'pyramid' || mode === 'funnel') { const r = lines.slice(0, 5).map(parts), n = r.length, py = mode === 'pyramid', H = Math.floor((py ? 700 : 640) / n) - 12;
+      const pc = v => (v * 100).toFixed(1) + '%';
+      return `<div class="sc ${py ? 'pyr' : 'fnl'}">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row">${r.map((c, k) => {
+        const a = py ? k / n : 1 - 0.62 * k / n, b = py ? (k + 1) / n : 1 - 0.62 * (k + 1) / n, cp = `polygon(${pc((1 - a) / 2)} 0,${pc((1 + a) / 2)} 0,${pc((1 + b) / 2)} 100%,${pc((1 - b) / 2)} 100%)`;
+        const o = (py ? 0.35 + 0.65 * k / Math.max(1, n - 1) : 1 - 0.6 * k / Math.max(1, n - 1)).toFixed(2);
+        return `<div class="r a" style="--i:${i++};--w:${py ? 760 : 900}px;--h:${H}px"><div class="sh" style="--cp:${cp};--o:${o}">${py ? '' : `<b>${em(c[0])}</b>`}</div><div class="t">${py ? `<h2>${em(c[0])}</h2>${c[1] ? `<p>${em(c[1])}</p>` : ''}` : `<p>${em(c[1] || '')}</p>`}</div></div>`; }).join('')}</div></div>`; }
+    if (mode === 'matrix') { const r = lines.slice(0, 4).map(parts);
+      return `<div class="sc mtx">${T ? `<div class="hd a" ${d()} style="margin-bottom:40px">${T}</div>` : ''}<div class="kn-row">${r.map((c, k) => `<div class="c a" ${d()}><i>${['A', 'B', 'C', 'D'][k]}</i><h2>${em(c[0])}</h2>${c[1] ? `<p>${em(c[1])}</p>` : ''}</div>`).join('')}</div></div>`; }
+    if (mode === 'venn') { const r = lines.slice(0, 3).map(l => parts(l)[0]), three = r.length > 2;
+      const C = three ? [[490, 270], [350, 500], [630, 500]] : [[360, 380], [620, 380]], R = three ? 230 : 280;
+      const mx = C.reduce((a, c) => a + c[0], 0) / C.length, my = C.reduce((a, c) => a + c[1], 0) / C.length;
+      return `<div class="sc vnn"><div class="v">${r.map((t, k) => { const [x, y] = C[k], dx = x - mx, dy = y - my, L = Math.hypot(dx, dy) || 1;
+        return `<div class="o z" style="left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;--i:${k}"></div><div class="lb a" style="--i:${k + 0.5};left:${x + dx / L * R * 0.5}px;top:${y + dy / L * R * 0.5}px">${em(t)}</div>`; }).join('')}${T ? `<div class="ct a" style="--i:${r.length + 0.5};left:${mx}px;top:${my}px">${T}</div>` : ''}</div></div>`; }
+    if (mode === 'timeline') { const r = lines.slice(0, 6).map(parts);
+      return `<div class="sc tml">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b>${esc(c[0])}</b><h2>${em(c[1] || '')}</h2>${c[2] ? `<p>${em(c[2])}</p>` : ''}</div>`).join('')}</div></div>`; }
     const long = (s.title || '').length > 14;
     return `<div class="sc key"><h1 class="z ${long ? 'l' : ''}" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
   }
@@ -129,7 +180,7 @@
     const media = img ? `<img src="${img}" alt="">` : !lk ? '' : yt ? (opts.still ? `<div class="yt"><img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt=""><i>▶</i></div>` : `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`)
       : /\.(jpe?g|png|gif|webp|avif|svg)(\?|#|$)/i.test(lk) ? `<img src="${esc(lk)}" alt="">` : `<a class="lkc" href="${esc(lk)}" target="_blank" rel="noopener"><b>${esc(lk.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0])}</b><span>${esc(lk)}</span></a>`;
     const bare = media && !String(s.title || '').trim() && !String(s.body || '').trim();
-    const wide = /^@(steps|vs|count|cloud|wheel)\b/i.test(String(s.body || '').trim());
+    const wide = /^@(steps|vs|count|cloud|wheel|flow|pyramid|funnel|matrix|venn|timeline)\b/i.test(String(s.body || '').trim());
     const pos = ['r', 'l', 'bg'].includes(s.imgPos) ? s.imgPos : wide ? 'bg' : 'r';
     const inner = bare ? `<div class="phf f">${media}</div>` : !media ? html(s) : pos === 'bg' ? `<div class="phb f">${media}</div>` + html(s) : html(s) + `<div class="ph f" style="--i:1">${media}</div>`;
     const cls = !media || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
