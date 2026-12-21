@@ -54,6 +54,15 @@
 .fi.on .fb{outline-color:#2997ff}.fi:hover .fb{outline-color:#9cc8ff}
 .fi small{display:block;font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi.on small{color:var(--accent);font-weight:700}
+.pvpg{position:absolute;right:3.6%;bottom:4%;font-size:12px;font-weight:600;color:rgba(255,255,255,.55)}
+.grid .fi{position:relative}.grid .fi.drag{opacity:.35}.grid .fi.over .fb{outline-color:#f5a524}
+.grid .tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;opacity:0;transition:opacity .15s}.grid .fi:hover .tools{opacity:1}
+.grid .tools button{border:0;background:rgba(255,255,255,.92);color:#1b2a4a;border-radius:6px;font-size:12px;font-weight:700;padding:3px 7px;cursor:pointer}.grid .tools button.x{color:#b3261e}
+.grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
+#seModal .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#seModal label{font-size:12.5px;color:var(--sub);display:grid;gap:4px}
+#sePv{position:relative;aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden}
+#seImgBox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ctl .pos{font-weight:800;font-size:18px;min-width:80px;text-align:center}
 .side{display:grid;gap:12px;align-content:start}
 .side .card{padding:14px}
@@ -124,6 +133,14 @@
   </section>
 </div>
 
+<div id="seModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px">
+  <div class="card" style="width:100%;max-width:980px;max-height:92vh;overflow:auto;display:grid;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:17px;flex:1" id="seH">장표 편집</b><button class="btn sm" id="seX">닫기</button></div>
+    <div class="row2"><div style="display:grid;gap:10px" id="seF"></div><div style="display:grid;gap:8px"><div id="sePv"></div><small class="sub">미리보기 · 저장하면 송출 화면에도 바로 반영됩니다</small></div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="seDel" style="color:#b3261e;margin-right:auto">이 장표 삭제</button><button class="btn" id="seCancel">취소</button><button class="btn pri" id="seSave">저장</button></div>
+  </div>
+</div>
+
 <div id="lecModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px">
   <div class="card" style="width:100%;max-width:460px;display:grid;gap:10px">
     <b style="font-size:17px">강의안에서 장표 만들기</b>
@@ -142,7 +159,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=1"></script>
-<script src="keynote.js?v=7"></script>
+<script src="keynote.js?v=8"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
@@ -350,7 +367,7 @@ async function go(i, force) {
     try { await op('go', { sid: S.id, idx }); $('rSync').textContent = ''; } catch (e) { $('rSync').textContent = '참여자 화면 반영 실패, 다시 시도 중'; setTimeout(() => go(idx, true), 3000); }
   }, 250);
 }
-async function preview(box, s, small) {
+async function preview(box, s, small, page) {
   box.innerHTML = '';
   if (!s) { box.textContent = small ? '마지막 장표입니다' : ''; return; }
   if (s.k === 'pdf') {
@@ -358,16 +375,17 @@ async function preview(box, s, small) {
     if (!pdf) { box.innerHTML = `<div class="pv"><h2>PDF ${s.p}쪽</h2><p>이 PC에 PDF가 없습니다. 편집에서 다시 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); box.appendChild(c);
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
-  } else if (s.k === 'text') KN.render(box, s, { still: small });
-  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `활동 · ${LV.actName(s.url)}\n참여자 휴대폰이 자동으로 바뀝니다` }, { still: 1 });
-  else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1 });
+    if (page) box.insertAdjacentHTML('beforeend', `<span class="pvpg">${esc(page)}</span>`);
+  } else if (s.k === 'text') KN.render(box, s, { still: small, page });
+  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `활동 · ${LV.actName(s.url)}\n참여자 휴대폰이 자동으로 바뀝니다` }, { still: 1, page });
+  else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1, page });
 }
 function paint() {
   const s = D.slides[idx];
   const SC = secs(), cs = SC.filter(c => c.at <= idx).pop();
   $('rPos').classList.remove('typing'); numBuf = '';
   $('rPos').innerHTML = `${idx + 1} / ${D.slides.length}${SC.length > 1 && cs ? `<span class="sn">${esc(cs.name)}</span>` : ''}`;
-  preview($('rStage'), s); preview($('rNext2'), D.slides[idx + 1], 1);
+  preview($('rStage'), s, 0, pgOn ? `${idx + 1} / ${D.slides.length}` : ''); preview($('rNext2'), D.slides[idx + 1], 1);
   $('rNote').textContent = (s && s.note) || '—';
   $('rJump').innerHTML = D.slides.map((x, i) => (SC.length > 1 && SC.find(c => c.at === i) ? `<div class="sec">${esc(SC.find(c => c.at === i).name)}</div>` : '') + `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
   $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
@@ -375,7 +393,7 @@ function paint() {
 }
 let pgOn = localStorage.getItem('live_pg') !== '0';
 const pgBtn = () => { $('rPg').textContent = pgOn ? '쪽 번호 끄기' : '쪽 번호 켜기'; $('rPg').classList.toggle('pri', !pgOn); };
-$('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); };
+$('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
 const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
 $('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
 $('rQr').onclick = () => { qrOn = !qrOn; qrBtn(); post(); };
@@ -413,7 +431,9 @@ function filmDraw() {
     const html = D.slides.map((x, i) => { const c = SC.length > 1 && SC.find(c => c.at === i);
       return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
     f.innerHTML = html; $('rGrid').innerHTML = html;
+    $('rGrid').querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; el.draggable = true; el.insertAdjacentHTML('afterbegin', `<div class="tools"><button data-t="e" title="편집·사진">편집</button><button data-t="l" title="앞으로">◀</button><button data-t="r" title="뒤로">▶</button><button data-t="x" class="x" title="삭제">✕</button></div>`); if (D.slides[i].img) el.querySelector('.fb').insertAdjacentHTML('beforeend', '<span class="img">사진</span>'); });
     [f, $('rGrid')].forEach(box => { if (box.hidden) return; box.querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; preview(el.querySelector('.fb'), D.slides[i], 1); el.onclick = () => go(i); }); });
+    gridBind();
     if (f.hidden) filmFor = 'grid';
   }
   filmMark();
@@ -422,6 +442,74 @@ function filmMark() {
   document.querySelectorAll('#rFilm .fi, #rGrid .fi').forEach(el => el.classList.toggle('on', +el.dataset.j === idx));
   const f = $('rFilm'), on = f.querySelector('.fi.on'); if (!f.hidden && on) f.scrollLeft = on.offsetLeft - f.offsetLeft - f.clientWidth / 2 + 88;
 }
+// 전체 슬라이드에서 편집·사진·삭제·순서 바꾸기
+function gridBind() {
+  const g = $('rGrid'); let from = null;
+  g.querySelectorAll('.fi').forEach(el => {
+    const i = +el.dataset.j;
+    el.querySelectorAll('[data-t]').forEach(b => b.onclick = e => { e.stopPropagation(); const t = b.dataset.t;
+      if (t === 'e') seOpen(i); else if (t === 'x') delSlide(i); else moveSlide(i, t === 'l' ? i - 1 : i + 1); });
+    el.ondragstart = e => { from = i; el.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
+    el.ondragend = () => { el.classList.remove('drag'); g.querySelectorAll('.over').forEach(x => x.classList.remove('over')); };
+    el.ondragover = e => { e.preventDefault(); el.classList.add('over'); };
+    el.ondragleave = () => el.classList.remove('over');
+    el.ondrop = e => { e.preventDefault(); el.classList.remove('over'); if (from != null && from !== i) moveSlide(from, i); from = null; };
+  });
+}
+async function deckSave(cur) {
+  try { await op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name || '', slides: D.slides }); }
+  catch (e) { toast('저장 실패: ' + (e.message || e), 1); D = await op('get', { id: D.id }); }
+  let n = cur ? D.slides.indexOf(cur) : -1; if (n < 0) n = Math.min(idx, D.slides.length - 1);
+  idx = -1; filmFor = null; await go(n, true); filmDraw();
+  ch && ch.postMessage({ t: 'deck', idx: n });
+}
+function moveSlide(a, b) {
+  if (b < 0 || b >= D.slides.length || a === b) return;
+  const cur = D.slides[idx], [x] = D.slides.splice(a, 1); D.slides.splice(b, 0, x); deckSave(cur);
+}
+function delSlide(i) {
+  if (D.slides.length < 2) return toast('마지막 한 장은 지울 수 없습니다', 1);
+  const s = D.slides[i]; if (!confirm(`${i + 1}번 장표를 지울까요?`)) return;
+  const cur = i === idx ? D.slides[i + 1] || D.slides[i - 1] : D.slides[idx];
+  D.slides.splice(i, 1); $('seModal').hidden = true; deckSave(cur);
+}
+let seI = -1, seS = null;
+function shrink(file) {
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    let u = c.toDataURL('image/webp', .8); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', .82);
+    if (u.length > 1400000) u = c.toDataURL('image/jpeg', .6); URL.revokeObjectURL(im.src); u.length > 1400000 ? no(new Error('사진이 너무 큽니다')) : ok(u); };
+    im.onerror = () => no(new Error('사진을 읽지 못했습니다')); im.src = URL.createObjectURL(file); });
+}
+function seOpen(i) {
+  seI = i; seS = JSON.parse(JSON.stringify(D.slides[i])); const s = seS;
+  $('seH').textContent = `${i + 1}번 장표 편집`;
+  const F = s.k === 'text' ? `<label>제목<input data-f="title" value="${esc(s.title || '')}" maxlength="200"></label>
+      <label>본문 · 줄마다 차례로 등장, *강조*, 첫 줄 @steps @vs @count @cloud @quote @cover @part
+      <textarea data-f="body" rows="7" maxlength="3000">${esc(s.body || '')}</textarea></label>
+      <label>사진 · 제목·본문이 비어 있으면 사진만 크게, 있으면 오른쪽에 <div id="seImgBox"><label class="btn sm" style="display:inline-block">사진 고르기<input type="file" id="seImg" accept="image/*" hidden></label><button class="btn sm" id="seImgDel" ${s.img ? '' : 'hidden'}>사진 빼기</button><span class="sub" id="seImgSt">${s.img ? '사진 있음' : ''}</span></div></label>`
+    : s.k === 'act' ? `<label>활동 이름<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>참여 링크<input data-f="url" value="${esc(s.url || '')}"></label>`
+    : s.k === 'timer' ? `<label>무엇을 하는 시간인지<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>분<input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}"></label>`
+    : `<small class="sub">PDF ${s.p}쪽 · 내용은 PDF에서 고쳐 주세요</small>`;
+  $('seF').innerHTML = F + `<label>진행 메모 (진행자만 보임)<textarea data-f="note" rows="3" maxlength="3000">${esc(s.note || '')}</textarea></label>`;
+  const pv = () => preview($('sePv'), seS, 1);
+  $('seF').querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => { const k = inp.dataset.f;
+    if (k === 'url') seS.url = LV.actUrl(inp.value); else if (k === 'min') seS.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1))); else seS[k] = inp.value;
+    clearTimeout(inp._t); inp._t = setTimeout(pv, 250); });
+  const fi = $('seImg');
+  if (fi) {
+    fi.onchange = async () => { const f = fi.files[0]; fi.value = ''; if (!f) return; $('seImgSt').textContent = '줄이는 중…';
+      try { seS.img = await shrink(f); $('seImgSt').textContent = `사진 있음 (${Math.round(seS.img.length / 1024)}KB)`; $('seImgDel').hidden = false; pv(); } catch (e) { $('seImgSt').textContent = e.message; } };
+    $('seImgDel').onclick = e => { e.preventDefault(); delete seS.img; $('seImgSt').textContent = ''; $('seImgDel').hidden = true; pv(); };
+  }
+  $('seModal').hidden = false; setTimeout(pv, 30);
+}
+$('seX').onclick = $('seCancel').onclick = () => $('seModal').hidden = true;
+$('seDel').onclick = () => delSlide(seI);
+$('seSave').onclick = async () => {
+  if (seS.k === 'act' && !seS.url) return toast('참여 링크를 확인해 주세요', 1);
+  const cur = D.slides[idx]; D.slides[seI] = seS; $('seModal').hidden = true; await deckSave(cur === D.slides[seI] ? seS : (seI === idx ? seS : cur)); toast('저장했습니다');
+};
 $('rFilmBtn').onclick = () => { localStorage.setItem('live_film', $('rFilm').hidden ? '1' : '0'); filmFor = null; filmDraw(); };
 
 // ---------- 시작 ----------

@@ -16,6 +16,10 @@
 .kn[data-tone=navy]{--kn-bg:#1b2a4a;--kn-fg:#fff;--kn-dim:rgba(255,255,255,.55);--kn-ac:#E8A33D;--kn-card:rgba(255,255,255,.07)}
 .kn[data-tone=black]{--kn-bg:#000;--kn-fg:#f5f5f7;--kn-dim:rgba(245,245,247,.5);--kn-ac:#2997ff;--kn-card:rgba(255,255,255,.08)}
 .kn .sc{position:absolute;inset:0;padding:130px 170px;display:flex;flex-direction:column;justify-content:center}
+.kn .wimg .sc{right:860px;padding-right:40px}
+.kn .ph{position:absolute;right:130px;top:130px;bottom:130px;width:700px;display:flex;align-items:center;justify-content:center}
+.kn .ph img,.kn .phf img{max-width:100%;max-height:100%;border-radius:18px;object-fit:contain;display:block}
+.kn .phf{position:absolute;inset:70px;display:flex;align-items:center;justify-content:center}
 .kn em{font-style:normal;color:var(--kn-ac)}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade .7s ease forwards;animation-delay:calc(var(--i,0)*.3s + .1s)}
 @keyframes kn-fade{to{opacity:1}}
@@ -115,7 +119,10 @@
   function render(el, s, opts = {}) {
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     el.style.overflow = 'hidden';
-    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage">${html(s)}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
+    const img = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s.img || '') ? s.img : '';
+    const bare = img && !String(s.title || '').trim() && !String(s.body || '').trim();
+    const inner = bare ? `<div class="phf f"><img src="${img}" alt=""></div>` : html(s) + (img ? `<div class="ph f" style="--i:1"><img src="${img}" alt=""></div>` : '');
+    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${img && !bare ? ' wimg' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };

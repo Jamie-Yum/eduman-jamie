@@ -44,7 +44,7 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=1"></script>
-<script src="keynote.js?v=7"></script>
+<script src="keynote.js?v=8"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -81,6 +81,7 @@ function applyQa(qr, q) {
 function apply(m) {
   if (m.t === 'qa') { applyQa(m.qr, m.q); return; }
   if (m.t === 'end') { $('end').hidden = false; return; }
+  if (m.t === 'deck') { LP.rpc('live_admin', { p_admin: LP.admin.get(), p_op: 'get', p_data: { id: did } }).then(d => { if (d) { D = d; if (m.idx != null) idx = m.idx; render(); } }).catch(() => {}); return; }
   if (m.t !== 'go') return;
   $('end').hidden = true;
   qrOn = !!m.qr; $('qr').hidden = !qrOn;
