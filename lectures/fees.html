@@ -126,6 +126,7 @@ tfoot td{font-weight:700;background:#faf9f6}
     <div><label>정산일</label><input id="f_pay_date" placeholder="2026-04-10"></div>
     <div><label>정산 여부</label><select id="f_paid"><option value="false">미정산</option><option value="true">정산 완료</option></select></div>
     <div class="w2"><label>비고</label><input id="f_note"></div>
+    <div class="w4"><label>진행일 목록 (띄엄띄엄일 때 · 예: 1/5, 12, 24 또는 1/5, 1/12, 1/24)</label><input id="f_dates" placeholder="비워 두면 시작일~종료일로 봅니다"></div>
     <div class="w4"><label>날짜 메모 (선택 · 예: 4월 중, 미정)</label><input id="f_date_text"></div>
   </div>
   <div class="row"><span class="hint" id="dHint"></span><span class="spacer"></span><button class="btn danger" id="dDel" hidden>삭제</button><button class="btn" id="dDup" hidden>복제</button><button class="btn" id="dNo">취소</button><button class="btn pri" id="dOk">저장</button></div>
@@ -145,7 +146,7 @@ tfoot td{font-weight:700;background:#faf9f6}
 (async () => {
   const $ = id => document.getElementById(id), esc = LP.esc, toast = LP.toast, rpc = LP.rpc;
   const won = n => (n == null || n === '') ? '' : '₩' + Number(n).toLocaleString('ko-KR');
-  const FIELDS = ['d', 'd_end', 'date_text', 'year', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'amount', 'per_run', 'pay_date', 'paid', 'note', 'status'];
+  const FIELDS = ['d', 'd_end', 'date_text', 'dates', 'year', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'amount', 'per_run', 'pay_date', 'paid', 'note', 'status'];
 
   // ---- 저장소: DB(fee_admin) → 없으면 브라우저(localStorage)
   let db = true;
@@ -231,7 +232,23 @@ tfoot td{font-weight:700;background:#faf9f6}
     $('list').querySelectorAll('th[data-k]').forEach(h => h.onclick = () => { const k = h.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'd' ? -1 : 1; } draw(); });
     $('list').querySelectorAll('button[data-act]').forEach(b => b.onclick = e => { const id = e.target.closest('tr').dataset.id, r = rows.find(x => String(x.id) === id); if (b.dataset.act === 'edit') openForm(r); else copyHist(r); });
   }
-  function fmtDate(r) { let s = r.d || ''; if (s.length === 10) s = s.slice(5).replace('-', '/'); else if (s.length === 7) s = +s.slice(5) + '월'; if (r.d_end && r.d_end.length === 10) s += '~' + r.d_end.slice(5).replace('-', '/'); if (!year) s = (r.d || '').slice(0, 4) + ' ' + s; return s || r.date_text || '-'; }
+  function parseDates(t, y) {
+    t = String(t || '').replace(/^\s*\d{4}\s*[.년]\s*/, '');
+    if (/~|\d\s*-\s*\d/.test(t.replace(/\d{4}-\d{2}-\d{2}/g, ''))) return [];
+    const out = []; let m = 0, yy = +y, last = 0;
+    for (const k of t.split(/[,\s·]+/).filter(Boolean)) {
+      let mo = m, d;
+      const a = k.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), b = k.match(/^(\d{1,2})\/(\d{1,2})$/), c = k.match(/^(\d{1,2})일?$/);
+      if (a) { yy = +a[1]; mo = +a[2]; d = +a[3]; } else if (b) { mo = +b[1]; d = +b[2]; } else if (c && m) d = +c[1]; else return [];
+      if (!a && last && mo < last) yy++;
+      m = mo; last = mo; if (mo < 1 || mo > 12 || d < 1 || d > 31) return [];
+      out.push(`${yy}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+    }
+    return out;
+  }
+  const md = x => +x.slice(5, 7) + '/' + +x.slice(8, 10);
+  const dlist = r => (r.dates || '').split(',').filter(Boolean);
+  function fmtDate(r) { const L = dlist(r); if (L.length > 1) return (year ? '' : L[0].slice(0, 4) + ' ') + L.map(md).join(', '); let s = r.d || ''; if (s.length === 10) s = s.slice(5).replace('-', '/'); else if (s.length === 7) s = +s.slice(5) + '월'; if (r.d_end && r.d_end.length === 10) s += '~' + r.d_end.slice(5).replace('-', '/'); if (!year) s = (r.d || '').slice(0, 4) + ' ' + s; return s || r.date_text || '-'; }
   ['q', 'fRole', 'fPaid', 'fStatus'].forEach(k => $(k).oninput = () => { drawSum(); drawMonths(); draw(); });
 
   // ---- 입력 폼
@@ -240,6 +257,7 @@ tfoot td{font-weight:700;background:#faf9f6}
     cur = r || null; $('dTitle').textContent = r ? '기록 수정' : '새 기록'; $('dDel').hidden = $('dDup').hidden = !r; $('dHint').textContent = r && r.updated_at ? '수정 ' + LP.date(r.updated_at) : '';
     FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; const v = r ? r[k] : ''; el.value = (k === 'paid') ? String(!!v) : (v == null ? '' : v); });
     if (!r) { $('f_year').value = year || thisYear; $('f_status').value = 'done'; $('f_role').value = '강사'; $('f_main').value = '염제명'; }
+    $('f_dates').value = r ? dlist(r).map(md).join(', ') : '';
     $('f_lunch').value = '1'; $('f_lunch').dataset.touched = ''; $('f_hours').dataset.auto = r && r.hours != null ? '' : '1';
     $('dlg').hidden = false; $('f_d').focus();
   }
@@ -249,15 +267,16 @@ tfoot td{font-weight:700;background:#faf9f6}
     const st = +m[1] + (+m[2] || 0) / 60, en = +m[3] + (+m[4] || 0) / 60; let t = en - st; if (t <= 0) return;
     if (!$('f_lunch').dataset.touched) $('f_lunch').value = st <= 12 && en >= 13 ? '1' : '0';
     t -= +$('f_lunch').value; if (t <= 0) return;
-    const a = $('f_d').value, b = $('f_d_end').value, days = /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b) ? Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1) : 1;
+    const a = $('f_d').value, b = $('f_d_end').value, L = parseDates($('f_dates').value, +a.slice(0, 4) || +$('f_year').value || thisYear), days = L.length > 1 ? L.length : /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b) ? Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1) : 1;
     h.value = Math.round(t * days * 2) / 2;
   }
-  ['f_time_text', 'f_lunch', 'f_d', 'f_d_end'].forEach(id => $(id).addEventListener('input', calcHours));
+  ['f_time_text', 'f_lunch', 'f_d', 'f_d_end', 'f_dates'].forEach(id => $(id).addEventListener('input', calcHours));
   $('f_lunch').addEventListener('change', e => { e.target.dataset.touched = '1'; $('f_hours').dataset.auto = '1'; calcHours(); });
   $('f_hours').addEventListener('input', e => e.target.dataset.auto = e.target.value === '' ? '1' : '');
   function readForm() {
     const o = {}; FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; let v = el.value.trim(); if (k === 'paid') v = v === 'true'; else if (['hours', 'hours_actual', 'amount', 'per_run', 'year'].includes(k)) v = v === '' ? null : +v; o[k] = v; });
     if (!o.year) o.year = +(o.d || '').slice(0, 4) || year || thisYear;
+    if (o.dates) { const L = parseDates(o.dates, +(o.d || '').slice(0, 4) || o.year); if (!L.length) throw new Error('진행일 목록은 1/5, 1/12, 1/24 처럼 적어 주세요'); if (L.length > 1) { o.d = L[0]; o.d_end = L[L.length - 1]; o.year = +L[0].slice(0, 4); o.dates = L.join(','); } else { o.d = L[0]; o.dates = ''; } }
     if (o.d && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(o.d)) throw new Error('시작일은 2026-03-12 또는 2026-03 형식으로 적어 주세요');
     if (!o.title) throw new Error('요약(강의명)을 적어 주세요');
     if (cur) o.id = cur.id; return o;
@@ -266,7 +285,7 @@ tfoot td{font-weight:700;background:#faf9f6}
   $('dNo').onclick = () => $('dlg').hidden = true;
   $('dDup').onclick = () => {
     cur = null; $('dTitle').textContent = '새 기록 (복제)'; $('dDel').hidden = $('dDup').hidden = true; $('dHint').textContent = '날짜를 바꾼 뒤 저장하세요';
-    ['d', 'd_end', 'date_text', 'pay_date'].forEach(k => $('f_' + k).value = ''); $('f_paid').value = 'false'; $('f_status').value = 'planned'; $('f_d').focus();
+    ['d', 'd_end', 'date_text', 'dates', 'pay_date'].forEach(k => $('f_' + k).value = ''); $('f_paid').value = 'false'; $('f_status').value = 'planned'; $('f_d').focus();
   };
   $('dDel').onclick = async () => { if (!cur || !confirm(`"${cur.title}" 기록을 삭제할까요? 되돌릴 수 없습니다.`)) return; try { await api('delete', { id: cur.id }); $('dlg').hidden = true; toast('삭제했습니다'); await load(true); } catch (e) { toast(e.message, 1); } };
   $('bNew').onclick = () => openForm(null);
@@ -282,8 +301,8 @@ tfoot td{font-weight:700;background:#faf9f6}
 
   // ---- CSV 내보내기 / 인쇄
   $('bCsv').onclick = () => {
-    const v = filtered(), H = ['년도', '날짜', '종료일', '요약', '조직', '에이전시', '담당자', '연락처', '대상', '장소', '컨텐츠', '역할', '메인강사', '시간', '부여시간', '실제시간', '정산날', '유무', '정산 금액', '1회당', '비고', '상태'];
-    const K = ['year', 'd', 'd_end', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'pay_date', 'paid', 'amount', 'per_run', 'note', 'status'];
+    const v = filtered(), H = ['년도', '날짜', '종료일', '진행일', '요약', '조직', '에이전시', '담당자', '연락처', '대상', '장소', '컨텐츠', '역할', '메인강사', '시간', '부여시간', '실제시간', '정산날', '유무', '정산 금액', '1회당', '비고', '상태'];
+    const K = ['year', 'd', 'd_end', 'dates', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'pay_date', 'paid', 'amount', 'per_run', 'note', 'status'];
     const c = s => { s = s == null ? '' : String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = '﻿' + [H.join(',')].concat(v.map(r => K.map(k => c(k === 'paid' ? (r.paid ? 'O' : '') : r[k])).join(','))).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `강의비_${year || '전체'}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
@@ -329,7 +348,8 @@ tfoot td{font-weight:700;background:#faf9f6}
       const yr = +g('year') || defY; let d = g('d'), de = g('d_end');
       if (!/^\d{4}-/.test(d)) { const m = d.match(/(\d{1,2})\s*\/\s*(\d{1,2})/); if (m) d = `${yr}-${String(+m[1]).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`; else { const mo = (g('mon').match(/\d{1,2}/) || [])[0]; d = mo ? `${yr}-${String(+mo).padStart(2, '0')}` : String(yr); } }
       const note = g('note'), st = g('status') || (/불발|취소/.test(note) ? 'cancelled' : 'done');
-      return { year: yr, d, d_end: de, date_text: g('d'), title: g('title'), org: g('org'), agency: g('agency').replace(/^-$/, ''), contact: g('contact'), tel: g('tel'), audience: g('audience'), place: g('place'), content: g('content'), role: g('role') || '강사', main: g('main'), time_text: g('time_text'), hours: hrs(g('hours')), hours_actual: hrs(g('hours_actual')), pay_date: g('pay_date'), paid: /O|완료|true/i.test(g('paid')), amount: num(g('amount')), per_run: num(g('per_run')), note, status: ['done', 'planned', 'cancelled'].includes(st) ? st : 'done' };
+      const L = parseDates(g('d'), yr); if (L.length > 1) { d = L[0]; de = L[L.length - 1]; }
+      return { year: yr, d, d_end: de, dates: L.length > 1 ? L.join(',') : '', date_text: g('d'), title: g('title'), org: g('org'), agency: g('agency').replace(/^-$/, ''), contact: g('contact'), tel: g('tel'), audience: g('audience'), place: g('place'), content: g('content'), role: g('role') || '강사', main: g('main'), time_text: g('time_text'), hours: hrs(g('hours')), hours_actual: hrs(g('hours_actual')), pay_date: g('pay_date'), paid: /O|완료|true/i.test(g('paid')), amount: num(g('amount')), per_run: num(g('per_run')), note, status: ['done', 'planned', 'cancelled'].includes(st) ? st : 'done' };
     });
   }
   $('iOk').onclick = async () => {
