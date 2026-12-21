@@ -20,6 +20,9 @@
 .kn .ph{position:absolute;right:130px;top:130px;bottom:130px;width:700px;display:flex;align-items:center;justify-content:center}
 .kn .ph img,.kn .phf img{max-width:100%;max-height:100%;border-radius:18px;object-fit:contain;display:block}
 .kn .phf{position:absolute;inset:70px;display:flex;align-items:center;justify-content:center}
+.kn .wimg.l .sc{left:860px;right:0;padding-left:40px;padding-right:170px}.kn .wimg.l .ph{right:auto;left:130px}
+.kn .phb{position:absolute;inset:0}.kn .phb img{width:100%;height:100%;object-fit:cover;opacity:.42}
+.kn .wbg .sc{text-shadow:0 4px 30px rgba(0,0,0,.6)}
 .kn em{font-style:normal;color:var(--kn-ac)}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade .7s ease forwards;animation-delay:calc(var(--i,0)*.3s + .1s)}
 @keyframes kn-fade{to{opacity:1}}
@@ -121,8 +124,10 @@
     el.style.overflow = 'hidden';
     const img = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s.img || '') ? s.img : '';
     const bare = img && !String(s.title || '').trim() && !String(s.body || '').trim();
-    const inner = bare ? `<div class="phf f"><img src="${img}" alt=""></div>` : html(s) + (img ? `<div class="ph f" style="--i:1"><img src="${img}" alt=""></div>` : '');
-    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${img && !bare ? ' wimg' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
+    const pos = s.imgPos === 'l' || s.imgPos === 'bg' ? s.imgPos : 'r';
+    const inner = bare ? `<div class="phf f"><img src="${img}" alt=""></div>` : !img ? html(s) : pos === 'bg' ? `<div class="phb f"><img src="${img}" alt=""></div>` + html(s) : html(s) + `<div class="ph f" style="--i:1"><img src="${img}" alt=""></div>`;
+    const cls = !img || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
+    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };

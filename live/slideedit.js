@@ -1,0 +1,123 @@
+/* 글 장표 편집기: 장면 고르기 + 장면별 입력칸 + 강조 버튼 + 사진(끌어놓기·붙여넣기·배치). SE.mount(box, slide, onChange) */
+(() => {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const M = {
+    '': { n: '기본', d: '큰 키워드 + 설명 줄' },
+    cover: { n: '표지', d: '강의 제목' },
+    part: { n: '간지', d: '파트 구분' },
+    quote: { n: '인용', d: '한 문장 강조' },
+    steps: { n: '단계', d: '1·2·3 순서', cols: ['제목', '설명'], max: 5 },
+    vs: { n: '비교', d: '전 vs 후', cols: ['숫자', '제목', '설명'], max: 2 },
+    count: { n: '숫자', d: '큰 숫자 카드', cols: ['숫자', '단위', '설명'], max: 4 },
+    wheel: { n: '플라이휠', d: '순환 구조', cols: ['단계'], max: 6 },
+    cloud: { n: '키워드', d: '워드클라우드', cols: ['키워드'], max: 14 },
+  };
+  const SAMPLE = {
+    '': ['핵심 키워드', ['한 줄 설명', '*강조할 말*']],
+    cover: ['강의 제목', ['AI 특강', '부제', '날짜 · 이름']],
+    part: ['파트 이름', ['01', '한 줄 소개']],
+    quote: ['인용문을 적어 주세요', ['— 출처']],
+    steps: ['세 단계', ['맥락 | 상황을 알려 준다', '기준 | 좋은 결과를 정한다', '더 | 한 번 더 요구한다']],
+    vs: ['차이는 어디서 올까', ['70 | 처음 결과 | AI가 준 초안', '95 | 끝까지 간 결과 | 기준으로 다듬은 것']],
+    count: ['숫자로 보면', ['0 | 줄 | 코드', '20+ | 개 | 만든 도구', '0 | 원 | 추가 비용']],
+    wheel: ['FI × AI', ['경험한다', 'AI로 만든다', '다시 배운다', '더 깊어진다']],
+    cloud: ['오늘의 키워드', ['키워드 하나', '키워드 둘', '*가장 중요한 말*', '키워드 셋']],
+  };
+  const parse = b => { const L = String(b || '').split('\n'); let mode = '', center = false;
+    if ((L[0] || '').trim().startsWith('@')) { mode = L.shift().trim().slice(1).toLowerCase(); if (mode === 'cover center') { mode = 'cover'; center = true; } }
+    if (!(mode in M)) mode = ''; return { mode, center, lines: L }; };
+  const build = (mode, lines, center) => (mode ? '@' + mode + (mode === 'cover' && center ? ' center' : '') + '\n' : '') + lines.join('\n');
+  const css = `
+.se{display:grid;gap:12px}.se h5{margin:0;font-size:12.5px;color:var(--sub);font-weight:700}
+.se .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.se .modes button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 6px;cursor:pointer;text-align:left;font:inherit}
+.se .modes button b{display:block;font-size:13.5px}.se .modes button small{font-size:11px;color:var(--sub)}
+.se .modes button.on{border-color:var(--accent);background:var(--accent);color:#fff}.se .modes button.on small{color:#d6def0}
+.se .fld{display:grid;gap:4px}.se .fld>span{font-size:12.5px;color:var(--sub)}
+.se input,.se textarea{font:inherit;font-size:15px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;width:100%;box-sizing:border-box}
+.se input:focus,.se textarea:focus{outline:0;border-color:var(--accent)}
+.se .tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.se .tb button,.se .rows .x,.se .add{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+.se .tb .emb{color:#2997ff;font-weight:800}
+.se .rows{display:grid;gap:6px}.se .row{display:grid;gap:6px;align-items:center}.se .row i{font-style:normal;color:var(--sub);font-size:12px;width:16px}
+.se .drop{border:2px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.se .drop.over{border-color:var(--accent);background:var(--accent-soft)}.se .drop img{height:56px;border-radius:6px}
+.se .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.se .seg button{border:0;background:#fff;padding:5px 10px;cursor:pointer;font:inherit;font-size:12.5px}.se .seg button.on{background:var(--accent);color:#fff}
+.se details summary{cursor:pointer;font-size:12.5px;color:var(--sub)}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  function mount(box, s, onChange, shrink) {
+    let last = null;
+    const ch = () => onChange(s);
+    const draw = () => {
+      const P = parse(s.body), m = M[P.mode], L = P.lines;
+      let mid = '';
+      if (m.cols) {
+        const rows = L.filter(l => l.trim()).map(l => l.split('|').map(x => x.trim()));
+        mid = `<div class="fld"><span>${m.n} 항목 · 최대 ${m.max}개</span><div class="rows">${rows.map((r, k) => `<div class="row" style="grid-template-columns:16px ${m.cols.map(c => c === '설명' ? '2fr' : '1fr').join(' ')} auto"><i>${k + 1}</i>${m.cols.map((c, j) => `<input data-r="${k}" data-c="${j}" placeholder="${c}" value="${esc(r[j] || '')}">`).join('')}<button class="x" data-del="${k}" title="이 항목 빼기">✕</button></div>`).join('')}</div>
+          ${rows.length < m.max ? '<button class="add">+ 항목 추가</button>' : ''}</div>`;
+      } else if (P.mode === 'cover') {
+        mid = `<label class="fld"><span>제목 위 작은 글씨</span><input data-l="0" value="${esc(L[0] || '')}"></label>
+          <label class="fld"><span>제목 아래 (줄마다 한 줄씩)</span><textarea data-rest="1" rows="3">${esc(L.slice(1).join('\n'))}</textarea></label>
+          <label class="tb" style="font-size:13px"><input type="checkbox" id="seCtr" style="width:auto" ${P.center ? 'checked' : ''}> 가운데 정렬</label>`;
+      } else if (P.mode === 'part') {
+        mid = `<label class="fld"><span>파트 번호 (예: 01)</span><input data-l="0" value="${esc(L[0] || '')}" maxlength="6"></label>
+          <label class="fld"><span>한 줄 소개</span><textarea data-rest="1" rows="2">${esc(L.slice(1).join('\n'))}</textarea></label>`;
+      } else {
+        mid = `<label class="fld"><span>${P.mode === 'quote' ? '출처·덧붙이는 말' : '설명 · 줄마다 차례로 나타남'}</span><textarea data-all="1" rows="5">${esc(L.join('\n'))}</textarea></label>`;
+      }
+      box.innerHTML = `<div class="se">
+        <div class="fld"><h5>장면</h5><div class="modes">${Object.entries(M).map(([k, v]) => `<button data-m="${k}" class="${k === P.mode ? 'on' : ''}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div></div>
+        <div class="tb"><button class="emb" title="고른 글자를 파란색으로 강조">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
+        <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
+        ${mid}
+        <div class="fld"><h5>사진</h5><div class="drop" id="seDrop">${s.img ? `<img src="${s.img}" alt="">` : ''}<span>${s.img ? '' : '사진을 여기로 끌어 놓거나, 캡처 후 Ctrl+V'}</span>
+          <label class="btn sm" style="display:inline-block;cursor:pointer">사진 고르기<input type="file" accept="image/*" id="seFile" hidden></label>${s.img ? '<button class="btn sm" id="seNoImg">사진 빼기</button>' : ''}<span id="seImgMsg"></span></div>
+          ${s.img ? `<div class="tb"><span class="sub" style="font-size:12.5px">배치</span><div class="seg">${[['r', '오른쪽'], ['l', '왼쪽'], ['bg', '배경']].map(([k, n]) => `<button data-p="${k}" class="${(s.imgPos || 'r') === k ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sub" style="font-size:12px">제목·설명을 비우면 사진만 크게</span></div>` : ''}</div>
+        <details><summary>글로 직접 고치기 (고급)</summary><textarea data-raw="1" rows="5" style="margin-top:6px">${esc(s.body || '')}</textarea></details>
+      </div>`;
+      const q = sel => box.querySelectorAll(sel);
+      q('input,textarea').forEach(x => x.addEventListener('focus', () => last = x));
+      q('[data-m]').forEach(b => b.onclick = () => {
+        const nm = b.dataset.m, cur = parse(s.body), empty = !cur.lines.some(l => l.trim());
+        if (empty || cur.mode !== nm && !M[nm].cols !== !M[cur.mode].cols) {
+          if (!empty && !confirm(`'${M[nm].n}' 장면 예시로 내용을 바꿀까요?\n(취소하면 지금 글을 그대로 두고 장면만 바꿉니다)`)) { s.body = build(nm, cur.lines, cur.center); }
+          else { const [t, ls] = SAMPLE[nm]; if (!String(s.title || '').trim() || !empty) s.title = t; s.body = build(nm, ls, false); }
+        } else s.body = build(nm, cur.lines, cur.center);
+        ch(); draw();
+      });
+      const set = () => {
+        const P2 = parse(s.body); let L2 = P2.lines;
+        if (M[P2.mode].cols) {
+          const rows = []; q('[data-r]').forEach(x => { (rows[+x.dataset.r] = rows[+x.dataset.r] || [])[+x.dataset.c] = x.value.replace(/\|/g, '/').trim(); });
+          L2 = rows.map(r => r.join(' | ').replace(/( \| )+$/, ''));
+        } else if (box.querySelector('[data-all]')) L2 = box.querySelector('[data-all]').value.split('\n');
+        else L2 = [box.querySelector('[data-l]').value, ...box.querySelector('[data-rest]').value.split('\n')];
+        const c = box.querySelector('#seCtr');
+        s.title = box.querySelector('[data-title]').value; s.body = build(P2.mode, L2, c ? c.checked : P2.center);
+        box.querySelector('[data-raw]').value = s.body; ch();
+      };
+      q('[data-title],[data-r],[data-all],[data-l],[data-rest],#seCtr').forEach(x => x.oninput = x.onchange = set);
+      q('[data-raw]').forEach(x => x.onchange = () => { s.body = x.value; ch(); draw(); });
+      q('[data-del]').forEach(b => b.onclick = () => { const P2 = parse(s.body), ls = P2.lines.filter(l => l.trim()); ls.splice(+b.dataset.del, 1); s.body = build(P2.mode, ls, P2.center); ch(); draw(); });
+      q('.add').forEach(b => b.onclick = () => { const P2 = parse(s.body), ls = P2.lines.filter(l => l.trim()); ls.push(M[P2.mode].cols.map(() => '').join(' | ').trim() || ' '); s.body = build(P2.mode, ls, P2.center); draw(); const ins = q('[data-r]'); ins[ins.length - M[P2.mode].cols.length] && ins[ins.length - M[P2.mode].cols.length].focus(); });
+      q('.emb').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => {
+        const x = last; if (!x || x.selectionStart === x.selectionEnd) return alert('강조할 글자를 먼저 드래그해서 고르세요');
+        const a = x.selectionStart, z = x.selectionEnd, v = x.value, t = v.slice(a, z);
+        x.value = /^\*.*\*$/.test(t) ? v.slice(0, a) + t.slice(1, -1) + v.slice(z) : v.slice(0, a) + '*' + t + '*' + v.slice(z);
+        x.dispatchEvent(new Event('input')); x.focus(); }; });
+      q('[data-p]').forEach(b => b.onclick = () => { s.imgPos = b.dataset.p; ch(); draw(); });
+      const take = async f => { if (!f || !/^image\//.test(f.type)) return; const msg = box.querySelector('#seImgMsg'); msg.textContent = '사진 줄이는 중…';
+        try { s.img = await shrink(f); ch(); draw(); } catch (e) { msg.textContent = e.message; } };
+      box.querySelector('#seFile').onchange = e => take(e.target.files[0]);
+      const nb = box.querySelector('#seNoImg'); if (nb) nb.onclick = () => { delete s.img; delete s.imgPos; ch(); draw(); };
+      const dz = box.querySelector('#seDrop');
+      dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over');
+      dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); take(e.dataTransfer.files[0]); };
+      box._paste = e => { const it = [...(e.clipboardData || {}).items || []].find(x => x.type.startsWith('image/')); if (it) { e.preventDefault(); take(it.getAsFile()); } };
+    };
+    draw();
+    return { paste: e => box._paste && box._paste(e) };
+  }
+  window.SE = { mount, M };
+})();

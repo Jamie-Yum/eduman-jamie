@@ -59,7 +59,7 @@
 .grid .tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;z-index:2;opacity:0;transition:opacity .15s}.grid .fi:hover .tools{opacity:1}
 .grid .tools button{border:0;background:rgba(255,255,255,.92);color:#1b2a4a;border-radius:6px;font-size:12px;font-weight:700;padding:3px 7px;cursor:pointer}.grid .tools button.x{color:#b3261e}
 .grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
-#seModal .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#seModal .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start}@media(max-width:860px){#seModal .row2{grid-template-columns:1fr}}
 #seModal label{font-size:12.5px;color:var(--sub);display:grid;gap:4px}
 #sePv{position:relative;aspect-ratio:16/9;background:#111;border-radius:10px;overflow:hidden}
 #seImgBox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -133,10 +133,11 @@
   </section>
 </div>
 
-<div id="seModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px">
-  <div class="card" style="width:100%;max-width:980px;max-height:92vh;overflow:auto;display:grid;gap:12px">
-    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:17px;flex:1" id="seH">장표 편집</b><button class="btn sm" id="seX">닫기</button></div>
-    <div class="row2"><div style="display:grid;gap:10px" id="seF"></div><div style="display:grid;gap:8px"><div id="sePv"></div><small class="sub">미리보기 · 저장하면 송출 화면에도 바로 반영됩니다</small></div></div>
+<div id="seModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px">
+  <div class="card" style="width:100%;max-width:1220px;max-height:94vh;overflow:auto;display:grid;gap:12px">
+    <div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="sePrev" title="앞 장표 (저장하고 이동)">◀</button><b style="font-size:17px" id="seH">장표 편집</b><button class="btn sm" id="seNext" title="다음 장표 (저장하고 이동)">▶</button><span class="sub" style="flex:1;font-size:12.5px">Ctrl+S 저장 · Esc 닫기</span><button class="btn sm" id="seX">닫기</button></div>
+    <div class="row2"><div id="seF" style="display:grid;gap:10px;align-content:start"></div>
+      <div style="display:grid;gap:8px;align-content:start;position:sticky;top:0"><div id="sePv"></div><div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="sePlay">▶ 애니메이션 보기</button><small class="sub">저장하면 송출 화면에도 바로 반영됩니다</small></div></div></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="seDel" style="color:#b3261e;margin-right:auto">이 장표 삭제</button><button class="btn" id="seCancel">취소</button><button class="btn pri" id="seSave">저장</button></div>
   </div>
 </div>
@@ -159,7 +160,8 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=1"></script>
-<script src="keynote.js?v=8"></script>
+<script src="keynote.js?v=9"></script>
+<script src="slideedit.js?v=1"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
@@ -216,7 +218,7 @@ function slideHtml(s, i) {
     : `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="무엇을 하는 시간인지 (예: 조별 토의)"><input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}" style="width:110px"> <small>분</small>`;
   return `<div class="sl${i === sel ? ' on' : ''}" data-i="${i}"><div class="n">${i + 1}</div><div class="th k-${s.k}">${th}</div>
     <div class="f">${f}<textarea data-f="note" rows="1" maxlength="3000" placeholder="진행 메모 (진행자만 보임)">${esc(s.note || '')}</textarea></div>
-    <div class="ops"><button data-o="up" title="위로">↑</button><button data-o="dn" title="아래로">↓</button><button data-o="x" title="삭제">✕</button></div></div>`;
+    <div class="ops"><button data-o="ed" title="편집 창 (장면·사진)" style="width:auto;padding:0 6px">편집</button><button data-o="up" title="위로">↑</button><button data-o="dn" title="아래로">↓</button><button data-o="x" title="삭제">✕</button></div></div>`;
 }
 async function drawSlides() {
   const SC = secs(), hd = i => { const c = SC.find(x => x.at === i); return c && SC.length > 1 ? `<div class="secbar">${esc(c.name)} <small>${c.n}장</small></div>` : ''; };
@@ -234,6 +236,7 @@ async function drawSlides() {
     });
     el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
       const o = b.dataset.o, a = D.slides;
+      if (o === 'ed') return seOpen(i);
       if (o === 'x') { if (!confirm(`${i + 1}번 장표를 뺄까요?`)) return; a.splice(i, 1); sel = Math.min(sel, a.length - 1); }
       else { const j = o === 'up' ? i - 1 : i + 1; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; sel = j; }
       dirty(); drawSlides();
@@ -402,7 +405,7 @@ $('rScreen').onclick = () => window.open(`screen.html?d=${D.id}&s=${S.id}&c=${S.
 $('rEnd').onclick = async () => { if (!confirm('강의를 끝낼까요? 참여자 화면에 종료 안내가 뜹니다.')) return; await op('end', { sid: S.id }); ch && ch.postMessage({ t: 'end' }); toast('끝냈습니다'); list(); };
 $('rBack').onclick = () => edit(D.id);
 document.addEventListener('keydown', e => {
-  if ($('vRun').hidden || e.target.closest('input,textarea')) return;
+  if ($('vRun').hidden || !$('seModal').hidden || e.target.closest('input,textarea')) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(idx + 1); }
   if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
   if (e.key === 'q' || e.key === 'Q') $('rQr').click();
@@ -472,7 +475,7 @@ function delSlide(i) {
   if (D.slides.length < 2) return toast('마지막 한 장은 지울 수 없습니다', 1);
   const s = D.slides[i]; if (!confirm(`${i + 1}번 장표를 지울까요?`)) return;
   const cur = i === idx ? D.slides[i + 1] || D.slides[i - 1] : D.slides[idx];
-  D.slides.splice(i, 1); $('seModal').hidden = true; deckSave(cur);
+  D.slides.splice(i, 1); $('seModal').hidden = true; if ($('vRun').hidden) { drawSlides(); dirty(); return; } deckSave(cur);
 }
 let seI = -1, seS = null;
 function shrink(file) {
@@ -482,35 +485,43 @@ function shrink(file) {
     if (u.length > 1400000) u = c.toDataURL('image/jpeg', .6); URL.revokeObjectURL(im.src); u.length > 1400000 ? no(new Error('사진이 너무 큽니다')) : ok(u); };
     im.onerror = () => no(new Error('사진을 읽지 못했습니다')); im.src = URL.createObjectURL(file); });
 }
+let seApi = null;
 function seOpen(i) {
   seI = i; seS = JSON.parse(JSON.stringify(D.slides[i])); const s = seS;
-  $('seH').textContent = `${i + 1}번 장표 편집`;
-  const F = s.k === 'text' ? `<label>제목<input data-f="title" value="${esc(s.title || '')}" maxlength="200"></label>
-      <label>본문 · 줄마다 차례로 등장, *강조*, 첫 줄 @steps @vs @count @cloud @quote @cover @part
-      <textarea data-f="body" rows="7" maxlength="3000">${esc(s.body || '')}</textarea></label>
-      <label>사진 · 제목·본문이 비어 있으면 사진만 크게, 있으면 오른쪽에 <div id="seImgBox"><label class="btn sm" style="display:inline-block">사진 고르기<input type="file" id="seImg" accept="image/*" hidden></label><button class="btn sm" id="seImgDel" ${s.img ? '' : 'hidden'}>사진 빼기</button><span class="sub" id="seImgSt">${s.img ? '사진 있음' : ''}</span></div></label>`
-    : s.k === 'act' ? `<label>활동 이름<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>참여 링크<input data-f="url" value="${esc(s.url || '')}"></label>`
-    : s.k === 'timer' ? `<label>무엇을 하는 시간인지<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>분<input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}"></label>`
-    : `<small class="sub">PDF ${s.p}쪽 · 내용은 PDF에서 고쳐 주세요</small>`;
-  $('seF').innerHTML = F + `<label>진행 메모 (진행자만 보임)<textarea data-f="note" rows="3" maxlength="3000">${esc(s.note || '')}</textarea></label>`;
-  const pv = () => preview($('sePv'), seS, 1);
-  $('seF').querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => { const k = inp.dataset.f;
-    if (k === 'url') seS.url = LV.actUrl(inp.value); else if (k === 'min') seS.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1))); else seS[k] = inp.value;
-    clearTimeout(inp._t); inp._t = setTimeout(pv, 250); });
-  const fi = $('seImg');
-  if (fi) {
-    fi.onchange = async () => { const f = fi.files[0]; fi.value = ''; if (!f) return; $('seImgSt').textContent = '줄이는 중…';
-      try { seS.img = await shrink(f); $('seImgSt').textContent = `사진 있음 (${Math.round(seS.img.length / 1024)}KB)`; $('seImgDel').hidden = false; pv(); } catch (e) { $('seImgSt').textContent = e.message; } };
-    $('seImgDel').onclick = e => { e.preventDefault(); delete seS.img; $('seImgSt').textContent = ''; $('seImgDel').hidden = true; pv(); };
+  $('seH').textContent = `${i + 1} / ${D.slides.length} 장표 편집`;
+  $('sePrev').disabled = i === 0; $('seNext').disabled = i === D.slides.length - 1;
+  const pv = (play) => preview($('sePv'), seS, play ? 0 : 1);
+  let t = null; const later = () => { clearTimeout(t); t = setTimeout(pv, 200); };
+  seApi = null;
+  if (s.k === 'text') {
+    $('seF').innerHTML = '<div id="seBox"></div><label style="display:grid;gap:4px;font-size:12.5px;color:var(--sub)">진행 메모 (진행자만 보임)<textarea id="seNote" rows="3" maxlength="3000"></textarea></label>';
+    seApi = SE.mount($('seBox'), seS, later, shrink);
+  } else {
+    $('seF').innerHTML = (s.k === 'act' ? `<label>활동 이름<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>참여 링크<input data-f="url" value="${esc(s.url || '')}"></label>`
+      : s.k === 'timer' ? `<label>무엇을 하는 시간인지<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>분<input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}"></label>`
+      : `<small class="sub">PDF ${s.p}쪽 · 내용은 PDF에서 고쳐 주세요</small>`) + '<label>진행 메모 (진행자만 보임)<textarea id="seNote" rows="3" maxlength="3000"></textarea></label>';
+    $('seF').querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => { const k = inp.dataset.f;
+      if (k === 'url') seS.url = LV.actUrl(inp.value); else if (k === 'min') seS.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1))); else seS[k] = inp.value; later(); });
   }
+  $('seNote').value = s.note || ''; $('seNote').oninput = () => seS.note = $('seNote').value;
+  $('sePlay').onclick = () => pv(true);
   $('seModal').hidden = false; setTimeout(pv, 30);
 }
+async function seCommit() {
+  if (seS.k === 'act' && !seS.url) { toast('참여 링크를 확인해 주세요', 1); return false; }
+  if (JSON.stringify(seS) === JSON.stringify(D.slides[seI])) return true;
+  if ($('vRun').hidden) { D.slides[seI] = seS; drawSlides(); dirty(); return true; }
+  const cur = seI === idx ? seS : D.slides[idx]; D.slides[seI] = seS; await deckSave(cur); return true;
+}
+$('sePrev').onclick = async () => { if (seI > 0 && await seCommit()) seOpen(seI - 1); };
+$('seNext').onclick = async () => { if (seI < D.slides.length - 1 && await seCommit()) seOpen(seI + 1); };
+document.addEventListener('keydown', e => { if ($('seModal').hidden) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('seSave').click(); }
+  else if (e.key === 'Escape') { e.preventDefault(); $('seModal').hidden = true; } }, true);
+document.addEventListener('paste', e => { if (!$('seModal').hidden && seApi) seApi.paste(e); });
 $('seX').onclick = $('seCancel').onclick = () => $('seModal').hidden = true;
 $('seDel').onclick = () => delSlide(seI);
-$('seSave').onclick = async () => {
-  if (seS.k === 'act' && !seS.url) return toast('참여 링크를 확인해 주세요', 1);
-  const cur = D.slides[idx]; D.slides[seI] = seS; $('seModal').hidden = true; await deckSave(cur === D.slides[seI] ? seS : (seI === idx ? seS : cur)); toast('저장했습니다');
-};
+$('seSave').onclick = async () => { if (await seCommit()) { $('seModal').hidden = true; toast('저장했습니다'); } };
 $('rFilmBtn').onclick = () => { localStorage.setItem('live_film', $('rFilm').hidden ? '1' : '0'); filmFor = null; filmDraw(); };
 
 // ---------- 시작 ----------
