@@ -59,7 +59,7 @@
       } else if (P.mode === 'cover') {
         mid = `<label class="fld"><span>제목 위 작은 글씨</span><input data-l="0" value="${esc(L[0] || '')}"></label>
           <label class="fld"><span>제목 아래 (줄마다 한 줄씩)</span><textarea data-rest="1" rows="3">${esc(L.slice(1).join('\n'))}</textarea></label>
-          <label class="tb" style="font-size:13px"><input type="checkbox" id="seCtr" style="width:auto" ${P.center ? 'checked' : ''}> 가운데 정렬</label>`;
+`;
       } else if (P.mode === 'part') {
         mid = `<label class="fld"><span>파트 번호 (예: 01)</span><input data-l="0" value="${esc(L[0] || '')}" maxlength="6"></label>
           <label class="fld"><span>한 줄 소개</span><textarea data-rest="1" rows="2">${esc(L.slice(1).join('\n'))}</textarea></label>`;
@@ -68,7 +68,8 @@
       }
       box.innerHTML = `<div class="se">
         <div class="fld"><h5>장면</h5><div class="modes">${Object.entries(M).map(([k, v]) => `<button data-m="${k}" class="${k === P.mode ? 'on' : ''}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div></div>
-        <div class="tb"><button class="emb" title="고른 글자를 파란색으로 강조">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
+        <div class="tb"><span class="sub" style="font-size:12.5px">글 정렬</span><div class="seg">${[['left', '왼쪽'], ['center', '가운데']].map(([k, n]) => `<button data-a="${k}" class="${(s.align === 'center' || P.mode === 'cover' && P.center ? 'center' : 'left') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+          <button class="emb" title="고른 글자를 파란색으로 강조" style="margin-left:8px">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
         <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
         ${mid}
         <div class="fld"><h5>사진</h5><div class="drop" id="seDrop">${s.img ? `<img src="${s.img}" alt="">` : ''}<span>${s.img ? '' : '사진을 여기로 끌어 놓거나, 캡처 후 Ctrl+V'}</span>
@@ -93,11 +94,10 @@
           L2 = rows.map(r => r.join(' | ').replace(/( \| )+$/, ''));
         } else if (box.querySelector('[data-all]')) L2 = box.querySelector('[data-all]').value.split('\n');
         else L2 = [box.querySelector('[data-l]').value, ...box.querySelector('[data-rest]').value.split('\n')];
-        const c = box.querySelector('#seCtr');
-        s.title = box.querySelector('[data-title]').value; s.body = build(P2.mode, L2, c ? c.checked : P2.center);
+        s.title = box.querySelector('[data-title]').value; s.body = build(P2.mode, L2, P2.center);
         box.querySelector('[data-raw]').value = s.body; ch();
       };
-      q('[data-title],[data-r],[data-all],[data-l],[data-rest],#seCtr').forEach(x => x.oninput = x.onchange = set);
+      q('[data-title],[data-r],[data-all],[data-l],[data-rest]').forEach(x => x.oninput = x.onchange = set);
       q('[data-raw]').forEach(x => x.onchange = () => { s.body = x.value; ch(); draw(); });
       q('[data-del]').forEach(b => b.onclick = () => { const P2 = parse(s.body), ls = P2.lines.filter(l => l.trim()); ls.splice(+b.dataset.del, 1); s.body = build(P2.mode, ls, P2.center); ch(); draw(); });
       q('.add').forEach(b => b.onclick = () => { const P2 = parse(s.body), ls = P2.lines.filter(l => l.trim()); ls.push(M[P2.mode].cols.map(() => '').join(' | ').trim() || ' '); s.body = build(P2.mode, ls, P2.center); draw(); const ins = q('[data-r]'); ins[ins.length - M[P2.mode].cols.length] && ins[ins.length - M[P2.mode].cols.length].focus(); });
@@ -106,6 +106,9 @@
         const a = x.selectionStart, z = x.selectionEnd, v = x.value, t = v.slice(a, z);
         x.value = /^\*.*\*$/.test(t) ? v.slice(0, a) + t.slice(1, -1) + v.slice(z) : v.slice(0, a) + '*' + t + '*' + v.slice(z);
         x.dispatchEvent(new Event('input')); x.focus(); }; });
+      q('[data-a]').forEach(b => b.onclick = () => { const c = b.dataset.a === 'center', P2 = parse(s.body);
+        if (c) s.align = 'center'; else delete s.align;
+        if (P2.mode === 'cover') s.body = build('cover', P2.lines, c); ch(); draw(); });
       q('[data-p]').forEach(b => b.onclick = () => { s.imgPos = b.dataset.p; ch(); draw(); });
       const take = async f => { if (!f || !/^image\//.test(f.type)) return; const msg = box.querySelector('#seImgMsg'); msg.textContent = '사진 줄이는 중…';
         try { s.img = await shrink(f); ch(); draw(); } catch (e) { msg.textContent = e.message; } };
