@@ -110,6 +110,7 @@
 .kn .tml .c{position:relative}.kn .tml .c::before{content:'';position:absolute;left:0;top:-80px;width:40px;height:40px;border-radius:50%;background:var(--kn-ac);box-shadow:0 0 0 10px var(--kn-bg)}
 .kn .tml .c b{display:block;font-size:64px;font-weight:800;color:var(--kn-ac);line-height:1}
 .kn .tml .c h2{font-size:50px;font-weight:800;margin:22px 0 0}.kn .tml .c p{font-size:32px;color:var(--kn-dim);margin:14px 0 0;line-height:1.45}
+.kn .hf{position:absolute;left:70px;font-size:26px;font-weight:600;color:var(--kn-dim);letter-spacing:.02em;max-width:1400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kn .hf.t{top:40px}.kn .hf.b{bottom:44px}.kn .hf.t.r{left:auto;right:70px}
 .kn .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--kn-ac);transition:width .6s ease}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -185,7 +186,7 @@
     const pos = ['r', 'l', 'bg'].includes(s.imgPos) ? s.imgPos : wide ? 'bg' : 'r';
     const inner = bare ? `<div class="phf f">${media}</div>` : !media ? html(s) : pos === 'bg' ? `<div class="phb f">${media}</div>` + html(s) : html(s) + `<div class="ph f" style="--i:1">${media}</div>`;
     const cls = !media || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
-    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : s.align === 'right' ? ' argt' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
+    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : s.align === 'right' ? ' argt' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}${!opts.hd || /^@(cover|part)\b/i.test(String(s.body || '').trim()) ? '' : opts.hd.split('|').map((x, k) => x.trim() ? `<div class="hf t${k ? ' r' : ''}">${esc(x.trim())}</div>` : '').slice(0, 2).join('')}${opts.ft && !/^@(cover|part)\b/i.test(String(s.body || '').trim()) ? `<div class="hf b">${esc(opts.ft)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
@@ -200,5 +201,13 @@
     if (lines[0] && lines[0][0] === '@') lines.shift();
     return { title: String(s.title || '').replace(/\*/g, ''), body: lines.map(l => l.replace(/\*/g, '').split('|').map(x => x.trim()).filter(Boolean).join(' · ')).join('\n') };
   }
-  window.KN = { render, plain };
+  // 머리글·바닥글: deck.opts {hd, ft, hdOn, ftOn}. {파트} → 이 장표가 속한 간지 제목
+  function hf(deck, s) {
+    const o = (deck && deck.opts) || {}, L = (deck && deck.slides) || [], i = L.indexOf(s);
+    let part = '';
+    for (let j = i; j >= 0; j--) { const x = L[j]; if (x && x.k === 'text' && /^@part\b/i.test(String(x.body || '').trim())) { part = String(x.title || '').replace(/\*/g, '').replace(/\n/g, ' ').trim(); break; } }
+    const f = t => String(t || '').replace(/\{파트\}/g, part).replace(/^\s*[·|\-]\s*|\s*[·\-]\s*$/g, '').replace(/\s*·\s*(?=\||$)/g, '').trim();
+    return { hd: o.hdOn !== false ? f(o.hd) : '', ft: o.ftOn !== false ? f(o.ft) : '' };
+  }
+  window.KN = { render, plain, hf };
 })();

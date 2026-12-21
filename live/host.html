@@ -90,7 +90,7 @@
 @media(max-width:900px){.run{grid-template-columns:1fr}.sl{grid-template-columns:28px 1fr auto}.sl .th{grid-column:2;width:100%}.sl .f{grid-column:2}}
 #printBox{position:fixed;left:-30000px;top:0}#printBox .pp{width:1280px;height:720px;position:relative;overflow:hidden;background:#000}
 @media print{@page{size:1280px 720px;margin:0}html,body{margin:0!important;padding:0!important;background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#printBox){display:none!important}#printBox{position:static}#printBox .pp{break-after:page}}
-#shareBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#shareBox>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}#shareBox h3{margin:0 0 6px;font-size:18px}#shareBox p{margin:0 0 14px;font-size:13px;color:#6e6e73;line-height:1.6}#shareBox input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;font-size:13px;margin-bottom:12px}#shareBox .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#shareBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#shareBox>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}#shareBox h3{margin:0 0 6px;font-size:18px}#shareBox p{margin:0 0 14px;font-size:13px;color:#6e6e73;line-height:1.6}#shareBox input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;font-size:13px;margin-bottom:12px}#shareBox .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}#shareBox .chips button{border:1px solid #d2d2d7;background:#f5f5f7;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}#shareBox .chips button:hover{border-color:#1b2a4a}#shareBox label.ck{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:0 0 6px}#shareBox label.ck input{width:auto;margin:0}#shareBox .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -105,7 +105,7 @@
   </section>
 
   <section id="vEdit" hidden>
-    <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn sm" id="eShare">공유 링크</button><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
+    <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn sm" id="eHf">머리글·바닥글</button><button class="btn sm" id="eShare">공유 링크</button><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
     <div class="pdfbox"><button class="btn sm" id="ePdfBtn">PDF 장표 올리기</button><input type="file" id="ePdf" accept="application/pdf" hidden><span id="ePdfName"></span><button class="btn sm" id="eFromLec" style="margin-left:auto">강의안에서 장표 만들기</button></div>
     <div class="addbar top"><span class="lab">선택한 장표 뒤에 추가</span><button class="btn" data-add="text">+ 글 장표</button><button class="btn" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn" data-add="timer">+ 타이머</button></div>
     <div id="slides"></div>
@@ -118,7 +118,7 @@
       <div>
         <div class="pvlab"><b>진행자 미리보기</b><span>지금 송출 창(빔 화면)에 나가는 장표 · 참여자 휴대폰에는 보이지 않음</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rShare" title="외부인에게 보기 전용 링크로 장표 공유">공유 링크</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rShare" title="외부인에게 보기 전용 링크로 장표 공유">공유 링크</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <h4 class="gridh">전체 슬라이드 <small style="font-weight:400;color:var(--sub)">누르면 그 장표로 · 마우스를 올리면 편집 버튼(또는 두 번 클릭)으로 고치기·사진 · 끌어서 순서 바꾸기</small></h4><div class="grid" id="rGrid"></div>
@@ -163,7 +163,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=17"></script>
+<script src="keynote.js?v=18"></script>
 <script src="slideedit.js?v=8"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
@@ -337,9 +337,9 @@ async function start(id, live) {
   new QRCode($('rQ'), { text: LV.joinUrl(S.code), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
   ch && ch.close(); ch = LV.chan(S.id);
   ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') go(idx + m.d); if (m.t === 'num') numKey(m.k); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } if (m.t === 'res') { resOn = m.on; post(); paint(); } };
-  pgBtn(); filmFor = null; go(idx, true); qaLoad(); filmDraw();
+  pgBtn(); hfBtn(); filmFor = null; go(idx, true); qaLoad(); filmDraw();
 }
-const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, res: resOn, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
+const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, hf: hfOn, res: resOn, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
 
 // ---------- 질문 ----------
 const QA = { items: [], qr: false, shown: null, seen: 0, shownQ() { const q = this.items.find(x => x.id === this.shown); return q ? { body: q.body, name: q.name } : null; } };
@@ -382,7 +382,7 @@ async function preview(box, s, small, page) {
     const c = document.createElement('canvas'); box.appendChild(c);
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
     if (page) box.insertAdjacentHTML('beforeend', `<span class="pvpg">${esc(page)}</span>`);
-  } else if (s.k === 'text') KN.render(box, s, { still: small, page });
+  } else if (s.k === 'text') KN.render(box, s, { still: small, page, ...(hfOn && D ? KN.hf(D, s) : {}) });
   else if (s.k === 'act' && !small && resOn && LV.resUrl(s.url)) {
     const k = Math.min(box.clientWidth / 1920, box.clientHeight / 1080);
     box.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:#000"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과" style="width:1920px;height:1080px;border:0;transform:scale(${k});transform-origin:0 0"></iframe></div>`;
@@ -404,6 +404,8 @@ function paint() {
   const on = $('rJump').querySelector('.on'); on && on.scrollIntoView({ block: 'nearest' });
 }
 let pgOn = localStorage.getItem('live_pg') !== '0';
+let hfOn = localStorage.getItem('live_hf') !== '0';
+const hfBtn = () => { $('rHf').textContent = hfOn ? '머리글 끄기' : '머리글 켜기'; $('rHf').classList.toggle('pri', !hfOn); };
 const pgBtn = () => { $('rPg').textContent = pgOn ? '쪽 번호 끄기' : '쪽 번호 켜기'; $('rPg').classList.toggle('pri', !pgOn); };
 async function savePdf() {
   const B = $('printBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printBox' }));
@@ -432,6 +434,28 @@ async function shareOpen() {
   try { draw(await call(null)); } catch (err) { toast(err.message, 1); }
 }
 $('rShare').onclick = $('eShare').onclick = shareOpen;
+$('rHf').onclick = () => { hfOn = !hfOn; localStorage.setItem('live_hf', hfOn ? '1' : '0'); hfBtn(); post(); paint(); };
+$('eHf').onclick = hfOpen;
+function hfOpen() {
+  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' }));
+  const o = Object.assign({ hd: '', ft: '', hdOn: true, ftOn: true }, D.opts || {});
+  const REC = { hd: ['{파트}', 'YES AI CAN! · {파트}', D.title || '강의 제목', 'YES AI CAN! | {파트}'], ft: ['염제명 · 교육맨 제이미', 'eduman-jamie.kr', `${new Date().getFullYear()}. ${new Date().getMonth() + 1}. ${new Date().getDate()} · 염제명`] };
+  const chips = k => `<div class="chips">${REC[k].map(t => `<button data-k="${k}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  B.innerHTML = `<div><h3>머리글 · 바닥글</h3><p>모든 글 장표 위(머리글)와 아래(바닥글)에 같은 글을 띄웁니다. 표지·간지에는 나오지 않습니다.<br><b>{파트}</b> 를 넣으면 그 장표가 속한 간지 제목으로 바뀌고, <b>|</b> 로 나누면 머리글 오른쪽에도 씁니다.</p>
+    <label class="ck"><input type="checkbox" data-on="hd" ${o.hdOn ? 'checked' : ''}> 머리글 보이기</label><input data-v="hd" maxlength="80" value="${esc(o.hd)}" placeholder="예) YES AI CAN! · {파트}">${chips('hd')}
+    <label class="ck"><input type="checkbox" data-on="ft" ${o.ftOn ? 'checked' : ''}> 바닥글 보이기</label><input data-v="ft" maxlength="80" value="${esc(o.ft)}" placeholder="예) 염제명 · 교육맨 제이미">${chips('ft')}
+    <div class="r"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="save">저장</button></div></div>`;
+  const v = k => B.querySelector(`[data-v="${k}"]`), on = k => B.querySelector(`[data-on="${k}"]`);
+  B.onclick = async e => {
+    const t = e.target; if (t === B || t.dataset.a === 'x') { B.remove(); return; }
+    if (t.dataset.k) { v(t.dataset.k).value = t.dataset.t; on(t.dataset.k).checked = true; return; }
+    if (t.dataset.a !== 'save') return;
+    const n = { hd: v('hd').value.trim(), ft: v('ft').value.trim(), hdOn: on('hd').checked, ftOn: on('ft').checked };
+    try { D.opts = await rpc('live_opts', { p_admin: admin.get(), p_id: D.id, p_opts: n }); B.remove(); toast('저장했습니다');
+      ch && ch.postMessage({ t: 'deck', idx }); if (!$('vRun').hidden) { paint(); filmFor = null; filmDraw(); } }
+    catch (err) { toast(err.message, 1); }
+  };
+}
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
 const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
 $('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
@@ -446,6 +470,7 @@ document.addEventListener('keydown', e => {
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(idx + 1); }
   if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
   if (e.key === 'q' || e.key === 'Q') $('rQr').click();
+  if (e.key === 'h' || e.key === 'H') $('rHf').click();
   if ((e.key === 'r' || e.key === 'R') && !$('rRes').hidden) $('rRes').click();
   if (/^[0-9]$/.test(e.key)) { numKey(e.key); }
   if (e.key === 'Enter' && numBuf) { e.preventDefault(); numKey('Enter'); }

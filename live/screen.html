@@ -30,7 +30,7 @@ body:hover{cursor:default}
 #qShow{position:fixed;left:6vw;right:6vw;bottom:6vh;z-index:4;background:#f5f5f7;color:#111;border-radius:2.4vh;padding:3.4vh 4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5);animation:qin .5s ease}
 #qShow small{display:block;font-size:2.2vh;font-weight:700;color:#2997ff;letter-spacing:.12em;margin-bottom:1vh}#qShow p{margin:0;font-size:4.6vh;font-weight:700;line-height:1.4;white-space:pre-wrap}#qShow i{display:block;font-style:normal;font-size:2.4vh;color:#666;margin-top:1.2vh}
 @keyframes qin{from{opacity:0}to{opacity:1}}
-body.nopg .kn .pg,body.nopg .pgn{display:none!important}
+body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{display:none!important}
 .pv.act .ds{font-size:3.4vh;color:#b8b8bd;margin:-1vh 0 3vh;text-align:center}
 [hidden]{display:none!important}
 .pv.res{padding:0}.pv.res iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.pv.res .rq{position:absolute;right:1.6vw;top:2vh;display:flex;align-items:center;gap:1.2vh;background:rgba(255,255,255,.94);color:#111;border-radius:1.4vh;padding:1vh 1.6vh 1vh 1vh;z-index:2}.pv.res .rq .qbox{padding:0;border-radius:0}.pv.res .rq .qbox img,.pv.res .rq .qbox canvas{width:10vh!important;height:10vh!important}.pv.res .rq b{display:block;font-size:2.8vh;letter-spacing:.1em}.pv.res .rq span{font-size:1.6vh;color:#555}
@@ -50,7 +50,7 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=17"></script>
+<script src="keynote.js?v=18"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -69,7 +69,7 @@ async function render() {
     if (!pdf) { st.innerHTML = `<div class="pv"><h1>PDF ${esc(s.p)}쪽</h1><p>이 PC에 PDF가 없습니다. 진행자 화면의 편집에서 같은 PDF를 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
-  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}` });
+  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}`, ...KN.hf(D, s) });
   else if (s.k === 'act' && resOn && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act res"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과"></iframe><div class="rq"><div class="qbox" data-q></div><div><b>${esc(code)}</b><span>참여 코드</span></div></div></div>`; qrInto(st.querySelector('[data-q]'), 240); }
   else if (s.k === 'act' && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act sp"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}<div class="row"><div class="jn"><div class="qbox" data-q></div><div><small>참여 코드</small><b>${esc(code)}</b><span>${esc(joinUrl.replace(/^https?:\/\//, ''))}</span></div></div><iframe class="rf" src="${esc(LV.resUrl(s.url))}&embed=1&t=${encodeURIComponent(s.label || '')}" title="활동 결과"></iframe></div></div>`; qrInto(st.querySelector('[data-q]'), 400); }
   else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
@@ -94,6 +94,7 @@ function apply(m) {
   $('end').hidden = true;
   qrOn = !!m.qr; $('qr').hidden = !qrOn;
   if ('pg' in m) document.body.classList.toggle('nopg', !m.pg);
+  if ('hf' in m) document.body.classList.toggle('nohf', !m.hf);
   const r = !!m.res;
   if (m.idx !== idx) { idx = m.idx; resOn = r; at = m.at || Date.now(); render(); }
   else if (r !== resOn) { resOn = r; render(); }
