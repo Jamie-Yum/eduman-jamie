@@ -30,7 +30,11 @@
 .sl .f{display:grid;gap:6px}.sl .f input,.sl .f textarea{font-size:14px;padding:7px 10px}
 .sl .f small{color:var(--sub);font-size:12px}
 .sl .ops{display:flex;flex-direction:column;gap:4px}.sl .ops button{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:30px;height:28px}
-.addbar{display:flex;gap:6px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.addbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid var(--accent);border-radius:14px;padding:10px 14px;margin:10px 0;box-shadow:0 4px 14px rgba(27,42,74,.08)}
+.addbar.bot{position:sticky;bottom:8px;z-index:3}
+.addbar .lab{font-weight:700;color:var(--accent);margin-right:4px}
+.addbar .btn{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.addbar .btn:hover{filter:brightness(1.15)}
 /* 진행 */
 .run{display:grid;grid-template-columns:1fr 330px;gap:14px}
 .stage{background:#111;border-radius:14px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;position:relative}
@@ -76,8 +80,9 @@
   <section id="vEdit" hidden>
     <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
     <div class="pdfbox"><button class="btn sm" id="ePdfBtn">PDF 장표 올리기</button><input type="file" id="ePdf" accept="application/pdf" hidden><span id="ePdfName"></span><button class="btn sm" id="eFromLec" style="margin-left:auto">강의안에서 장표 만들기</button></div>
+    <div class="addbar top"><span class="lab">선택한 장표 뒤에 추가</span><button class="btn" data-add="text">+ 글 장표</button><button class="btn" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn" data-add="timer">+ 타이머</button></div>
     <div id="slides"></div>
-    <div class="addbar"><span class="sub" style="align-self:center">선택한 장표 뒤에 추가 →</span><button class="btn sm" data-add="text">+ 글 장표</button><button class="btn sm" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn sm" data-add="timer">+ 타이머</button></div>
+    <div class="addbar bot"><span class="lab">선택한 장표 뒤에 추가</span><button class="btn" data-add="text">+ 글 장표</button><button class="btn" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn" data-add="timer">+ 타이머</button></div>
   </section>
 
   <section id="vRun" hidden>
