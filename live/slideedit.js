@@ -72,9 +72,9 @@
           <button class="emb" title="고른 글자를 파란색으로 강조" style="margin-left:8px">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
         <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
         ${mid}
-        <div class="fld"><h5>사진</h5><div class="drop" id="seDrop">${s.img ? `<img src="${s.img}" alt="">` : ''}<span>${s.img ? '' : '사진을 여기로 끌어 놓거나, 캡처 후 Ctrl+V'}</span>
+        <div class="fld"><h5>사진 · 링크</h5><div class="drop" id="seDrop">${s.img ? `<img src="${s.img}" alt="">` : ''}<span>${s.img ? '' : '사진을 여기로 끌어 놓거나, 캡처 후 Ctrl+V'}</span>
           <label class="btn sm" style="display:inline-block;cursor:pointer">사진 고르기<input type="file" accept="image/*" id="seFile" hidden></label>${s.img ? '<button class="btn sm" id="seNoImg">사진 빼기</button>' : ''}<span id="seImgMsg"></span></div>
-          ${s.img && m.cols ? '<div class="sub" style="font-size:12.5px">이 장면은 칸이 넓어서 사진이 배경으로 깔립니다</div>' : ''}${s.img && !m.cols ? `<div class="tb"><span class="sub" style="font-size:12.5px">배치</span><div class="seg">${[['r', '오른쪽'], ['l', '왼쪽'], ['bg', '배경']].map(([k, n]) => `<button data-p="${k}" class="${(s.imgPos || 'r') === k ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sub" style="font-size:12px">제목·설명을 비우면 사진만 크게</span></div>` : ''}</div>
+          <label class="fld" style="margin-top:10px"><span>링크 · 유튜브 영상, 이미지 주소, 웹페이지 (사진이 있으면 사진이 먼저)</span><input data-link="1" value="${esc(s.link || '')}" placeholder="https://youtu.be/… 또는 https://…"></label>${s.img || s.link ? `<div class="tb"><span class="sub" style="font-size:12.5px">배치</span><div class="seg">${[['r', '오른쪽'], ['l', '왼쪽'], ['bg', '배경']].map(([k, n]) => `<button data-p="${k}" class="${(s.imgPos || (m.cols ? 'bg' : 'r')) === k ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sub" style="font-size:12px">제목·설명을 비우면 사진·영상만 크게</span></div>` : ''}</div>
         <details><summary>글로 직접 고치기 (고급)</summary><textarea data-raw="1" rows="5" style="margin-top:6px">${esc(s.body || '')}</textarea></details>
       </div>`;
       const q = sel => box.querySelectorAll(sel);
@@ -109,11 +109,12 @@
       q('[data-a]').forEach(b => b.onclick = () => { const v = b.dataset.a, c = v === 'center', P2 = parse(s.body);
         if (v === 'left') delete s.align; else s.align = v;
         if (P2.mode === 'cover') s.body = build('cover', P2.lines, c); ch(); draw(); });
+      q('[data-link]').forEach(x => x.onchange = () => { const v = x.value.trim(); if (v && !/^https?:\/\//.test(v)) { alert('https:// 로 시작하는 주소를 넣어 주세요'); return; } if (v) s.link = v; else delete s.link; if (!s.img && !s.link) delete s.imgPos; ch(); draw(); });
       q('[data-p]').forEach(b => b.onclick = () => { s.imgPos = b.dataset.p; ch(); draw(); });
       const take = async f => { if (!f || !/^image\//.test(f.type)) return; const msg = box.querySelector('#seImgMsg'); msg.textContent = '사진 줄이는 중…';
         try { s.img = await shrink(f); ch(); draw(); } catch (e) { msg.textContent = e.message; } };
       box.querySelector('#seFile').onchange = e => take(e.target.files[0]);
-      const nb = box.querySelector('#seNoImg'); if (nb) nb.onclick = () => { delete s.img; delete s.imgPos; ch(); draw(); };
+      const nb = box.querySelector('#seNoImg'); if (nb) nb.onclick = () => { delete s.img; if (!s.link) delete s.imgPos; ch(); draw(); };
       const dz = box.querySelector('#seDrop');
       dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over');
       dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); take(e.dataTransfer.files[0]); };

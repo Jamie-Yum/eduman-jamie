@@ -22,7 +22,7 @@
 .kn .phf{position:absolute;inset:70px;display:flex;align-items:center;justify-content:center}
 .kn .wimg.l .sc{left:860px;right:0;padding-left:40px;padding-right:170px}.kn .wimg.l .ph{right:auto;left:130px}
 .kn .phb{position:absolute;inset:0}.kn .phb img{width:100%;height:100%;object-fit:cover;opacity:.42}
-.kn .wbg .sc{text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.kn .wbg .sc{text-shadow:0 4px 30px rgba(0,0,0,.6)}.kn .yt{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px;position:relative;overflow:hidden;background:#111}.kn .yt img{width:100%;height:100%;object-fit:cover;border-radius:0}.kn .yt i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:84px;border-radius:24px;background:rgba(255,0,0,.9);color:#fff;font-style:normal;font-size:44px;display:flex;align-items:center;justify-content:center}.kn .phf .yt{width:1671px;max-width:100%}.kn .phb .yt{width:100%;height:100%;aspect-ratio:auto;border-radius:0;opacity:.42;pointer-events:none}.kn .lkc{display:flex;flex-direction:column;gap:16px;padding:48px;border-radius:24px;background:#1c1c1e;border:2px solid #2c2c2e;color:#f5f5f7;text-decoration:none;max-width:100%;box-sizing:border-box}.kn .lkc b{font-size:48px}.kn .lkc span{font-size:26px;color:#2997ff;word-break:break-all;line-height:1.4}.kn .phb .lkc{display:none}
 .kn .actr .sc:not(.whl){align-items:center;text-align:center}.kn .argt .sc:not(.whl){align-items:flex-end;text-align:right}.kn .argt .cover .eb,.kn .argt .part .eb{align-self:flex-end}.kn .actr .cover .eb,.kn .actr .part .eb{align-self:center}
 .kn em{font-style:normal;color:var(--kn-ac)}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade .7s ease forwards;animation-delay:calc(var(--i,0)*.3s + .1s)}
@@ -124,11 +124,15 @@
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     el.style.overflow = 'hidden';
     const img = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s.img || '') ? s.img : '';
-    const bare = img && !String(s.title || '').trim() && !String(s.body || '').trim();
+    const lk = !img && /^https?:\/\/[^\s"'<>]+$/.test(String(s.link || '').trim()) ? String(s.link).trim() : '';
+    const yt = (lk.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/) || [])[1];
+    const media = img ? `<img src="${img}" alt="">` : !lk ? '' : yt ? (opts.still ? `<div class="yt"><img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt=""><i>▶</i></div>` : `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`)
+      : /\.(jpe?g|png|gif|webp|avif|svg)(\?|#|$)/i.test(lk) ? `<img src="${esc(lk)}" alt="">` : `<a class="lkc" href="${esc(lk)}" target="_blank" rel="noopener"><b>${esc(lk.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0])}</b><span>${esc(lk)}</span></a>`;
+    const bare = media && !String(s.title || '').trim() && !String(s.body || '').trim();
     const wide = /^@(steps|vs|count|cloud|wheel)\b/i.test(String(s.body || '').trim());
-    const pos = wide ? 'bg' : s.imgPos === 'l' || s.imgPos === 'bg' ? s.imgPos : 'r';
-    const inner = bare ? `<div class="phf f"><img src="${img}" alt=""></div>` : !img ? html(s) : pos === 'bg' ? `<div class="phb f"><img src="${img}" alt=""></div>` + html(s) : html(s) + `<div class="ph f" style="--i:1"><img src="${img}" alt=""></div>`;
-    const cls = !img || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
+    const pos = ['r', 'l', 'bg'].includes(s.imgPos) ? s.imgPos : wide ? 'bg' : 'r';
+    const inner = bare ? `<div class="phf f">${media}</div>` : !media ? html(s) : pos === 'bg' ? `<div class="phb f">${media}</div>` + html(s) : html(s) + `<div class="ph f" style="--i:1">${media}</div>`;
+    const cls = !media || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
     el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : s.align === 'right' ? ' argt' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
