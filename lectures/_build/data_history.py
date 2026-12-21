@@ -261,10 +261,10 @@ H = [
  dict(d='2024-02-20', e='2024-05-08', org='하림그룹', title='2024 신규입사자 핵심가치 내재화 (3회) · 승격자 대리·과장 (3회)', cat='org', prog='vision-values', runs=6),
  dict(d='2022-11-25', org='국민체육진흥공단', title='예술을 통한 소통 향상 과정', cat='comm', prog='respect-communication'),
  dict(d='2024-04-07', e='2024-05-26', org='백석대학교 CTL', title='리더역량 강화 과정 2024-1학기 (5주)', cat='goal', prog='goal-self-leadership', runs=5),
- dict(d='2025-01-08', org='퍼시스그룹', title='신입사원 입문교육 · 오리엔테이션·자기소개 (공동 진행)', cat='faci', prog='teambuilding'),
- dict(d='2025-05-20', org='퍼시스그룹', title='신입사원 온보딩 팀빌딩', cat='faci', prog='teambuilding'),
- dict(d='2025-07-15', org='퍼시스그룹', title='신입사원 입문교육 · 오리엔테이션 (공동 진행)', cat='faci', prog='teambuilding'),
- dict(d='2026-04-01', org='퍼시스그룹', title='신입사원 입문교육 · 오리엔테이션 (3H)', cat='faci', prog='teambuilding'),
+ dict(d='2025-01-08', org='현 소속 제조 기업', title='신입사원 입문교육 · 오리엔테이션·자기소개 (공동 진행)', cat='faci', prog='teambuilding'),
+ dict(d='2025-05-20', org='현 소속 제조 기업', title='신입사원 온보딩 팀빌딩', cat='faci', prog='teambuilding'),
+ dict(d='2025-07-15', org='현 소속 제조 기업', title='신입사원 입문교육 · 오리엔테이션 (공동 진행)', cat='faci', prog='teambuilding'),
+ dict(d='2026-04-01', org='현 소속 제조 기업', title='신입사원 입문교육 · 오리엔테이션 (3H)', cat='faci', prog='teambuilding'),
 ]
 # 폴더에는 있으나 공개 이력에서 제외한 항목
 EXCLUDED = [
