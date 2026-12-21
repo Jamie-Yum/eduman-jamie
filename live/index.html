@@ -30,7 +30,6 @@ button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0
 <header><b id="hT">강의 참여</b><span id="hP"></span></header>
 <main id="m"></main>
 <script src="../room/lp.js"></script>
-<script src="keynote.js?v=3"></script>
 <script src="live.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc, m = $('m');
@@ -45,12 +44,11 @@ function ask(err) {
 }
 function render(st) {
   const s = st.slide || {}, at = new Date(st.at).getTime() + skew;
-  const k = !st.on ? 'end' : s.k === 'act' && s.url ? 'act:' + s.url : s.k === 'text' ? 'text:' + st.idx + s.title + s.body : s.k === 'timer' ? 'timer:' + st.idx + st.at : 'wait';
+  const k = !st.on ? 'end' : s.k === 'act' && s.url ? 'act:' + s.url : s.k === 'timer' ? 'timer:' + st.idx + st.at : 'wait';
   $('hT').textContent = st.title || '강의'; $('hP').textContent = st.on ? `${st.idx + 1} / ${st.total}` : '';
   if (k === key) return; key = k; clearInterval(tick);
   if (k === 'end') m.innerHTML = `<div class="box wait"><h2>강의가 끝났습니다</h2><p>함께해 주셔서 감사합니다.</p></div>`;
   else if (k.startsWith('act:')) m.innerHTML = `<iframe src="../${esc(s.url)}" allow="camera;clipboard-write" title="활동"></iframe>`;
-  else if (s.k === 'text') { const t = KN.plain(s); m.innerHTML = `<div class="box txt"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p></div>`; }
   else if (s.k === 'timer') {
     m.innerHTML = `<div class="box tm"><h2>${esc(s.label || '타이머')}</h2><div class="big" id="tm"></div></div>`;
     const end = at + (+s.min) * 60000, f = () => { const left = (end - Date.now()) / 1000; $('tm').textContent = left > 0 ? LV.mmss(left) : '시간 종료'; };
