@@ -30,6 +30,8 @@ create table if not exists lec_fees (
   updated_at timestamptz not null default now()
 );
 alter table lec_fees add column if not exists dates text not null default '';  -- 띄엄띄엄 진행일 목록 YYYY-MM-DD,YYYY-MM-DD
+alter table lec_fees add column if not exists kind text not null default 'lecture';  -- lecture 강의 / side 부수익
+alter table lec_fees add column if not exists cat text not null default '';  -- 부수익 분류 (사회·MC, 소개·연결, 지원금, 세금·환급 등)
 create index if not exists lec_fees_year_idx on lec_fees (year, d);
 alter table lec_fees enable row level security;
 revoke all on lec_fees from anon, authenticated;
@@ -50,6 +52,7 @@ begin
     if coalesce(j->>'id', '') = '' then insert into lec_fees default values returning id into v_id; else v_id := (j->>'id')::uuid; end if;
     update lec_fees set
       d = left(coalesce(j->>'d', lec_fees.d), 10), d_end = left(coalesce(j->>'d_end', d_end), 10), date_text = left(coalesce(j->>'date_text', date_text), 60), dates = left(coalesce(j->>'dates', dates), 400),
+      kind = case when j->>'kind' in ('lecture','side') then j->>'kind' else kind end, cat = left(coalesce(j->>'cat', cat), 40),
       year = coalesce((j->>'year')::int, nullif(left(coalesce(j->>'d', lec_fees.d), 4), '')::int, year),
       title = left(coalesce(j->>'title', title), 200), org = left(coalesce(j->>'org', org), 120), agency = left(coalesce(j->>'agency', agency), 120),
       contact = left(coalesce(j->>'contact', contact), 120), tel = left(coalesce(j->>'tel', tel), 40), audience = left(coalesce(j->>'audience', audience), 200),
@@ -67,8 +70,9 @@ begin
     -- d = {rows:[...]} : 장부 일괄 등록 (같은 d+title+org 가 이미 있으면 건너뜀)
     for x in select * from jsonb_array_elements(coalesce(j->'rows', '[]')) loop
       if not exists (select 1 from lec_fees f where f.d = coalesce(x->>'d','') and f.title = coalesce(x->>'title','') and f.org = coalesce(x->>'org','')) then
-        insert into lec_fees (d, d_end, date_text, dates, year, title, org, agency, contact, tel, audience, place, content, role, main, time_text, hours, hours_actual, pay_date, paid, amount, per_run, note, status)
+        insert into lec_fees (d, d_end, date_text, dates, kind, cat, year, title, org, agency, contact, tel, audience, place, content, role, main, time_text, hours, hours_actual, pay_date, paid, amount, per_run, note, status)
         values (left(coalesce(x->>'d',''),10), left(coalesce(x->>'d_end',''),10), left(coalesce(x->>'date_text',''),60), left(coalesce(x->>'dates',''),400),
+          case when x->>'kind' = 'side' then 'side' else 'lecture' end, left(coalesce(x->>'cat',''),40),
           coalesce((x->>'year')::int, nullif(left(coalesce(x->>'d',''),4),'')::int, 0),
           left(coalesce(x->>'title',''),200), left(coalesce(x->>'org',''),120), left(coalesce(x->>'agency',''),120), left(coalesce(x->>'contact',''),120), left(coalesce(x->>'tel',''),40),
           left(coalesce(x->>'audience',''),200), left(coalesce(x->>'place',''),200), left(coalesce(x->>'content',''),200), left(coalesce(x->>'role','강사'),40), left(coalesce(x->>'main',''),80),

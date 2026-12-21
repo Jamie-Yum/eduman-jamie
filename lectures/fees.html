@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malg
 .years{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
 .years button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;cursor:pointer}
 .years button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.sum{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
 .sum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .sum span{display:block;font-size:12px;color:var(--sub)}.sum b{font-size:19px;font-weight:800;color:var(--accent)}
 .sum .warn b{color:var(--warn)}
@@ -51,7 +51,7 @@ td .t{font-weight:600}td .s{display:block;color:var(--sub);font-size:12px}
 tr.cancel td{opacity:.5;text-decoration:line-through}
 tr.plan td{background:#fbfdff}
 .tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;background:var(--soft);color:var(--accent);white-space:nowrap}
-.tag.ok{background:#e6f4ec;color:var(--ok)}.tag.no{background:#fff1e6;color:var(--warn)}
+.tag.side{background:#f3e8ff;color:#6b21a8}.tag.ok{background:#e6f4ec;color:var(--ok)}.tag.no{background:#fff1e6;color:var(--warn)}
 tfoot td{font-weight:700;background:#faf9f6}
 .empty{padding:30px;text-align:center;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:12px}
 /* modal */
@@ -84,6 +84,7 @@ tfoot td{font-weight:700;background:#faf9f6}
   <div class="sum" id="sum"></div>
   <div class="months" id="months"></div>
   <div class="tools">
+    <select id="fKind"><option value="lecture">강의</option><option value="side">부수익</option><option value="">강의 + 부수익</option></select>
     <input type="search" id="q" placeholder="검색: 요약·조직·컨텐츠·담당자">
     <select id="fRole"><option value="">역할 전체</option></select>
     <select id="fPaid"><option value="">정산 전체</option><option value="1">정산 완료</option><option value="0">미정산</option></select>
@@ -103,12 +104,15 @@ tfoot td{font-weight:700;background:#faf9f6}
 <div class="bg" id="dlg" hidden><div class="box">
   <h3 id="dTitle">새 기록</h3>
   <div class="g">
+    <div><label>구분</label><select id="f_kind"><option value="lecture">강의</option><option value="side">부수익</option></select></div>
+    <div class="side"><label>분류</label><input id="f_cat" list="cats" placeholder="골라 주세요"><datalist id="cats"><option>사회·MC</option><option>소개·연결</option><option>진단·검사</option><option>회고·워크숍</option><option>자문·개인 의뢰</option><option>리워드·이벤트</option><option>지원금</option><option>세금·환급</option></datalist></div>
+    <div class="side w2 hint" style="align-self:end">지원금·세금·환급은 부수익 합계에서 따로 봅니다</div>
     <div><label>시작일 (YYYY-MM-DD)</label><input id="f_d" placeholder="2026-03-12"></div>
     <div><label>종료일 (여러 날일 때)</label><input id="f_d_end" placeholder=""></div>
     <div><label>년도</label><input id="f_year" type="number" min="2010" max="2100"></div>
     <div><label>상태</label><select id="f_status"><option value="done">진행</option><option value="planned">예정</option><option value="cancelled">불발</option></select></div>
-    <div class="w2"><label>요약 (강의명)</label><input id="f_title"></div>
-    <div class="w2"><label>조직 (고객사)</label><input id="f_org"></div>
+    <div class="w2"><label id="lTitle">요약 (강의명)</label><input id="f_title"></div>
+    <div class="w2"><label id="lOrg">조직 (고객사)</label><input id="f_org"></div>
     <div><label>에이전시</label><input id="f_agency"></div>
     <div><label>담당자</label><input id="f_contact"></div>
     <div><label>연락처</label><input id="f_tel"></div>
@@ -146,7 +150,7 @@ tfoot td{font-weight:700;background:#faf9f6}
 (async () => {
   const $ = id => document.getElementById(id), esc = LP.esc, toast = LP.toast, rpc = LP.rpc;
   const won = n => (n == null || n === '') ? '' : '₩' + Number(n).toLocaleString('ko-KR');
-  const FIELDS = ['d', 'd_end', 'date_text', 'dates', 'year', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'amount', 'per_run', 'pay_date', 'paid', 'note', 'status'];
+  const FIELDS = ['d', 'd_end', 'date_text', 'dates', 'kind', 'cat', 'year', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'amount', 'per_run', 'pay_date', 'paid', 'note', 'status'];
 
   // ---- 저장소: DB(fee_admin) → 없으면 브라우저(localStorage)
   let db = true;
@@ -191,7 +195,9 @@ tfoot td{font-weight:700;background:#faf9f6}
     $('years').querySelectorAll('button').forEach(b => b.onclick = async () => { year = +b.dataset.y; rows = await api('list', { year }) || []; drawYears(); drawSum(); drawMonths(); drawRoles(); draw(); });
   }
   const live = r => r.status !== 'cancelled';
+  const ETC = ['지원금', '세금·환급'];
   function drawSum() {
+    const sr = rows.filter(r => r.kind === 'side' && live(r)), sEarn = sr.filter(r => !ETC.includes(r.cat)).reduce((s, r) => s + (+r.amount || 0), 0), sEtc = sr.filter(r => ETC.includes(r.cat)).reduce((s, r) => s + (+r.amount || 0), 0);
     const v = filtered(), a = v.filter(live), sum = a.reduce((s, r) => s + (+r.amount || 0), 0), paid = a.filter(r => r.paid).reduce((s, r) => s + (+r.amount || 0), 0);
     const hrs = a.reduce((s, r) => s + (+r.hours || 0), 0), hrsAmt = a.filter(r => r.hours && r.amount).reduce((s, r) => s + (+r.amount), 0), hrsH = a.filter(r => r.hours && r.amount).reduce((s, r) => s + (+r.hours), 0);
     $('sum').innerHTML = `<div><span>${year || '전체'} 건수</span><b>${a.length}</b> <small>${v.length - a.length ? `불발 ${v.length - a.length}` : ''}</small></div>
@@ -199,7 +205,8 @@ tfoot td{font-weight:700;background:#faf9f6}
       <div><span>정산 완료</span><b>${won(paid) || '₩0'}</b></div>
       <div class="${sum - paid ? 'warn' : ''}"><span>미정산</span><b>${won(sum - paid) || '₩0'}</b> <small>${a.filter(r => !r.paid && r.amount).length}건</small></div>
       <div><span>시간 합계</span><b>${hrs ? hrs.toFixed(1) + 'H' : '-'}</b></div>
-      <div><span>시간당 평균</span><b>${hrsH ? won(Math.round(hrsAmt / hrsH)) : '-'}</b></div>`;
+      <div><span>시간당 평균</span><b>${hrsH ? won(Math.round(hrsAmt / hrsH)) : '-'}</b></div>
+      <div><span>부수익</span><b>${won(sEarn) || '₩0'}</b> <small>${sEtc ? '지원·환급 ' + won(sEtc) : ''}</small></div>`;
   }
   function drawMonths() {
     if (!year) { $('months').hidden = true; return; } $('months').hidden = false;
@@ -209,8 +216,8 @@ tfoot td{font-weight:700;background:#faf9f6}
   }
   function drawRoles() { const cur = $('fRole').value, rs = [...new Set(rows.map(r => r.role).filter(Boolean))].sort(); $('fRole').innerHTML = '<option value="">역할 전체</option>' + rs.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join(''); }
   function filtered() {
-    const q = $('q').value.trim().toLowerCase(), role = $('fRole').value, paid = $('fPaid').value, st = $('fStatus').value;
-    return rows.filter(r => (!q || [r.title, r.org, r.content, r.contact, r.agency, r.place, r.note].join(' ').toLowerCase().includes(q)) && (!role || r.role === role) && (paid === '' || String(!!r.paid) === (paid === '1' ? 'true' : 'false')) && (!st || r.status === st));
+    const kind = $('fKind').value, q = $('q').value.trim().toLowerCase(), role = $('fRole').value, paid = $('fPaid').value, st = $('fStatus').value;
+    return rows.filter(r => (!kind || (r.kind || 'lecture') === kind) && (!q || [r.title, r.org, r.content, r.contact, r.agency, r.place, r.note, r.cat].join(' ').toLowerCase().includes(q)) && (!role || r.role === role) && (paid === '' || String(!!r.paid) === (paid === '1' ? 'true' : 'false')) && (!st || r.status === st));
   }
   function draw() {
     const v = filtered().slice().sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ko')) * sortDir; });
@@ -223,11 +230,11 @@ tfoot td{font-weight:700;background:#faf9f6}
         <td><span class="t">${esc(r.title)}</span>${r.audience || r.place ? `<span class="s">${esc([r.audience, r.place].filter(Boolean).join(' · '))}</span>` : ''}</td>
         <td>${esc(r.org)}${r.agency ? `<span class="s">via ${esc(r.agency)}</span>` : ''}${r.contact ? `<span class="s">${esc(r.contact)}</span>` : ''}</td>
         <td>${esc(r.content)}${r.note ? `<span class="s">${esc(r.note)}</span>` : ''}</td>
-        <td><span class="tag">${esc(r.role || '강사')}</span>${r.main && r.main !== '염제명' ? `<span class="s">메인 ${esc(r.main)}</span>` : ''}</td>
+        <td>${r.kind === 'side' ? `<span class="tag side">${esc(r.cat || '부수익')}</span>` : `<span class="tag">${esc(r.role || '강사')}</span>`}${r.main && r.main !== '염제명' ? `<span class="s">메인 ${esc(r.main)}</span>` : ''}</td>
         <td class="r">${r.hours ? (+r.hours) + 'H' : ''}${r.time_text ? `<span class="s">${esc(r.time_text)}</span>` : ''}</td>
         <td class="r">${won(r.amount)}${r.per_run ? `<span class="s">1회 ${won(r.per_run)}</span>` : ''}</td>
         <td>${r.status === 'cancelled' ? '<span class="tag">불발</span>' : r.paid ? `<span class="tag ok">완료${r.pay_date ? ' ' + esc(r.pay_date) : ''}</span>` : (r.amount ? '<span class="tag no">미정산</span>' : '')}</td>
-        <td class="r"><button class="btn sm" data-act="edit">수정</button> <button class="btn sm" data-act="hist" title="강의 히스토리 한 줄 복사">이력 복사</button></td></tr>`).join('')}
+        <td class="r"><button class="btn sm" data-act="edit">수정</button> ${r.kind === 'side' ? '' : '<button class="btn sm" data-act="hist" title="강의 히스토리 한 줄 복사">이력 복사</button>'}</td></tr>`).join('')}
       </tbody><tfoot><tr><td colspan="5">${a.length}건${v.length - a.length ? ` (불발 ${v.length - a.length} 제외)` : ''}</td><td class="r">${hrs ? hrs.toFixed(1) + 'H' : ''}</td><td class="r">${won(sum)}</td><td colspan="2"></td></tr></tfoot></table>`;
     $('list').querySelectorAll('th[data-k]').forEach(h => h.onclick = () => { const k = h.dataset.k; if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k === 'd' ? -1 : 1; } draw(); });
     $('list').querySelectorAll('button[data-act]').forEach(b => b.onclick = e => { const id = e.target.closest('tr').dataset.id, r = rows.find(x => String(x.id) === id); if (b.dataset.act === 'edit') openForm(r); else copyHist(r); });
@@ -249,14 +256,16 @@ tfoot td{font-weight:700;background:#faf9f6}
   const md = x => +x.slice(5, 7) + '/' + +x.slice(8, 10);
   const dlist = r => (r.dates || '').split(',').filter(Boolean);
   function fmtDate(r) { const L = dlist(r); if (L.length > 1) return (year ? '' : L[0].slice(0, 4) + ' ') + L.map(md).join(', '); let s = r.d || ''; if (s.length === 10) s = s.slice(5).replace('-', '/'); else if (s.length === 7) s = +s.slice(5) + '월'; if (r.d_end && r.d_end.length === 10) s += '~' + r.d_end.slice(5).replace('-', '/'); if (!year) s = (r.d || '').slice(0, 4) + ' ' + s; return s || r.date_text || '-'; }
-  ['q', 'fRole', 'fPaid', 'fStatus'].forEach(k => $(k).oninput = () => { drawSum(); drawMonths(); draw(); });
+  ['fKind', 'q', 'fRole', 'fPaid', 'fStatus'].forEach(k => $(k).oninput = () => { drawSum(); drawMonths(); draw(); });
 
   // ---- 입력 폼
   let cur = null;
   function openForm(r) {
     cur = r || null; $('dTitle').textContent = r ? '기록 수정' : '새 기록'; $('dDel').hidden = $('dDup').hidden = !r; $('dHint').textContent = r && r.updated_at ? '수정 ' + LP.date(r.updated_at) : '';
     FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; const v = r ? r[k] : ''; el.value = (k === 'paid') ? String(!!v) : (v == null ? '' : v); });
-    if (!r) { $('f_year').value = year || thisYear; $('f_status').value = 'done'; $('f_role').value = '강사'; $('f_main').value = '염제명'; }
+    if (!r) { $('f_year').value = year || thisYear; $('f_status').value = 'done'; $('f_role').value = '강사'; $('f_main').value = '염제명'; $('f_kind').value = $('fKind').value === 'side' ? 'side' : 'lecture'; }
+    if (r && !r.kind) $('f_kind').value = 'lecture';
+    kindUI();
     $('f_dates').value = r ? dlist(r).map(md).join(', ') : '';
     $('f_lunch').value = '1'; $('f_lunch').dataset.touched = ''; $('f_hours').dataset.auto = r && r.hours != null ? '' : '1';
     $('dlg').hidden = false; $('f_d').focus();
@@ -273,12 +282,21 @@ tfoot td{font-weight:700;background:#faf9f6}
   ['f_time_text', 'f_lunch', 'f_d', 'f_d_end', 'f_dates'].forEach(id => $(id).addEventListener('input', calcHours));
   $('f_lunch').addEventListener('change', e => { e.target.dataset.touched = '1'; $('f_hours').dataset.auto = '1'; calcHours(); });
   $('f_hours').addEventListener('input', e => e.target.dataset.auto = e.target.value === '' ? '1' : '');
+  const LEC_ONLY = ['agency', 'contact', 'tel', 'role', 'audience', 'place', 'content', 'main', 'time_text', 'lunch', 'hours', 'hours_actual', 'per_run', 'dates'];
+  function kindUI() {
+    const side = $('f_kind').value === 'side';
+    LEC_ONLY.forEach(k => $('f_' + k).closest('div').hidden = side);
+    document.querySelectorAll('#dlg .side').forEach(e => e.hidden = !side);
+    $('lTitle').textContent = side ? '항목' : '요약 (강의명)'; $('lOrg').textContent = side ? '상대 (보낸 곳·사람)' : '조직 (고객사)';
+  }
+  $('f_kind').onchange = kindUI;
   function readForm() {
     const o = {}; FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; let v = el.value.trim(); if (k === 'paid') v = v === 'true'; else if (['hours', 'hours_actual', 'amount', 'per_run', 'year'].includes(k)) v = v === '' ? null : +v; o[k] = v; });
     if (!o.year) o.year = +(o.d || '').slice(0, 4) || year || thisYear;
     if (o.dates) { const L = parseDates(o.dates, +(o.d || '').slice(0, 4) || o.year); if (!L.length) throw new Error('진행일 목록은 1/5, 1/12, 1/24 처럼 적어 주세요'); if (L.length > 1) { o.d = L[0]; o.d_end = L[L.length - 1]; o.year = +L[0].slice(0, 4); o.dates = L.join(','); } else { o.d = L[0]; o.dates = ''; } }
     if (o.d && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(o.d)) throw new Error('시작일은 2026-03-12 또는 2026-03 형식으로 적어 주세요');
-    if (!o.title) throw new Error('요약(강의명)을 적어 주세요');
+    if (!o.title) throw new Error(o.kind === 'side' ? '항목을 적어 주세요' : '요약(강의명)을 적어 주세요');
+    if (o.kind === 'side') { o.role = ''; o.main = ''; } else o.cat = '';
     if (cur) o.id = cur.id; return o;
   }
   $('dOk').onclick = async () => { try { const o = readForm(); $('dOk').disabled = true; await api('save', o); $('dlg').hidden = true; toast('저장했습니다'); if (o.year !== year && year) { year = o.year; } await load(true); } catch (e) { toast(e.message, 1); } $('dOk').disabled = false; };
@@ -301,8 +319,8 @@ tfoot td{font-weight:700;background:#faf9f6}
 
   // ---- CSV 내보내기 / 인쇄
   $('bCsv').onclick = () => {
-    const v = filtered(), H = ['년도', '날짜', '종료일', '진행일', '요약', '조직', '에이전시', '담당자', '연락처', '대상', '장소', '컨텐츠', '역할', '메인강사', '시간', '부여시간', '실제시간', '정산날', '유무', '정산 금액', '1회당', '비고', '상태'];
-    const K = ['year', 'd', 'd_end', 'dates', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'pay_date', 'paid', 'amount', 'per_run', 'note', 'status'];
+    const v = filtered(), H = ['년도', '날짜', '종료일', '진행일', '구분', '분류', '요약', '조직', '에이전시', '담당자', '연락처', '대상', '장소', '컨텐츠', '역할', '메인강사', '시간', '부여시간', '실제시간', '정산날', '유무', '정산 금액', '1회당', '비고', '상태'];
+    const K = ['year', 'd', 'd_end', 'dates', 'kind', 'cat', 'title', 'org', 'agency', 'contact', 'tel', 'audience', 'place', 'content', 'role', 'main', 'time_text', 'hours', 'hours_actual', 'pay_date', 'paid', 'amount', 'per_run', 'note', 'status'];
     const c = s => { s = s == null ? '' : String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const csv = '﻿' + [H.join(',')].concat(v.map(r => K.map(k => c(k === 'paid' ? (r.paid ? 'O' : '') : r[k])).join(','))).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `강의비_${year || '전체'}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
