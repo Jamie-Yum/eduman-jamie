@@ -429,9 +429,9 @@ function filmDraw() {
   if (filmFor !== D) {
     filmFor = D; const SC = secs();
     const html = D.slides.map((x, i) => { const c = SC.length > 1 && SC.find(c => c.at === i);
-      return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
+      return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${x.img ? '<b style="color:#2997ff">[사진]</b> ' : ''}${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
     f.innerHTML = html; $('rGrid').innerHTML = html;
-    $('rGrid').querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; el.draggable = true; el.insertAdjacentHTML('afterbegin', `<div class="tools"><button data-t="e" title="편집·사진">편집</button><button data-t="l" title="앞으로">◀</button><button data-t="r" title="뒤로">▶</button><button data-t="x" class="x" title="삭제">✕</button></div>`); if (D.slides[i].img) el.querySelector('.fb').insertAdjacentHTML('beforeend', '<span class="img">사진</span>'); });
+    $('rGrid').querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; el.draggable = true; el.insertAdjacentHTML('afterbegin', `<div class="tools"><button data-t="e" title="편집·사진">편집</button><button data-t="l" title="앞으로">◀</button><button data-t="r" title="뒤로">▶</button><button data-t="x" class="x" title="삭제">✕</button></div>`); });
     [f, $('rGrid')].forEach(box => { if (box.hidden) return; box.querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; preview(el.querySelector('.fb'), D.slides[i], 1); el.onclick = () => go(i); }); });
     gridBind();
     if (f.hidden) filmFor = 'grid';
