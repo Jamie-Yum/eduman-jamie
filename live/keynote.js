@@ -4,6 +4,7 @@
    @count     → 줄마다 "숫자 | 단위 | 설명" (숫자 카운트업)
    @steps     → 줄마다 "제목 | 설명" (번호와 함께 차례로)
    @wheel     → 줄마다 단계 (가운데 회전하는 휠)
+   @cloud     → 줄마다 키워드 하나, 워드클라우드로 하나씩 등장 (*키워드* 는 가장 크게 강조)
    @quote     → 제목이 인용문, 다음 줄은 출처
    @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨)
    @part      → 파트 전환 (첫 줄 번호, 다음 줄 부제)
@@ -33,7 +34,7 @@
 .kn .pg{position:absolute;right:70px;bottom:44px;font-size:26px;font-weight:600;color:var(--kn-dim);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .kn .part ~ .pg{color:rgba(0,0,0,.4)}
 .kn .quote{align-items:flex-start}
-.kn .quote .m{font-size:260px;line-height:.6;color:var(--kn-ac);font-weight:800;height:140px}
+.kn .quote .m{font-family:Georgia,'Times New Roman',serif;font-size:340px;line-height:.75;color:var(--kn-ac);font-weight:700;height:170px}
 .kn .quote h1{font-size:108px;font-weight:800;line-height:1.25;margin:40px 0 0}
 .kn .quote p{font-size:40px;color:var(--kn-dim);margin:60px 0 0}
 .kn .hd{font-size:60px;font-weight:800;margin:0 0 70px}
@@ -61,6 +62,10 @@
 .kn .whl li{display:flex;gap:34px;align-items:baseline;margin:0 0 44px}
 .kn .whl li i{font-style:normal;font-size:64px;font-weight:200;color:var(--kn-ac);width:60px}
 .kn .whl li span{font-size:50px;font-weight:700;line-height:1.3}
+.kn .cld{align-items:center;justify-content:center;text-align:center}
+.kn .cld .hd{margin:0 0 50px}
+.kn .cld .ws{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:26px 64px;max-width:1500px}
+.kn .cld .ws span{font-weight:800;line-height:1.1;white-space:nowrap}
 .kn .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--kn-ac);transition:width .6s ease}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -81,6 +86,12 @@
       return `<div class="sc cnt">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b data-n="${esc(c[0])}">${esc(c[0])}</b><small>${esc(c[1] || '')}</small><p>${em(c[2] || '')}</p></div>`).join('')}</div></div>`; }
     if (mode === 'steps') { const r = lines.map(parts);
       return `<div class="sc stp">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="row" style="--n:${r.length}">${r.map((c, k) => `<div class="c a" ${d()}><i>${k + 1}</i><h2>${em(c[0])}</h2><p>${em(c[1] || '')}</p></div>`).join('')}</div></div>`; }
+    if (mode === 'cloud') {
+      const sz = [150, 96, 120, 84, 132, 104, 90, 116, 80, 140], col = ['var(--kn-fg)', 'var(--kn-dim)', 'var(--kn-ac)'];
+      const order = lines.map((l, k) => k).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
+      return `<div class="sc cld">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="ws">${order.map((k, n) => { const hi = /^\*.*\*$/.test(lines[k]);
+        return `<span class="a" style="--i:${n + (T ? 1 : 0)};font-size:${hi ? 170 : sz[k % sz.length]}px;color:${hi ? col[2] : col[k % 2]}">${esc(lines[k].replace(/\*/g, ''))}</span>`; }).join('')}</div></div>`;
+    }
     if (mode === 'wheel') {
       const seg = [0, 1, 2, 3].map(k => { const a = k * 90 - 90 + 8, b = a + 74, R = 290, r = 230, p = (an, rr) => `${310 + rr * Math.cos(an * Math.PI / 180)},${310 + rr * Math.sin(an * Math.PI / 180)}`;
         return `<path d="M${p(a, R)} A${R},${R} 0 0 1 ${p(b, R)} L${p(b, r)} A${r},${r} 0 0 0 ${p(a, r)} Z" fill="var(--kn-ac)" opacity="${0.35 + k * 0.2}"/>`; }).join('');
