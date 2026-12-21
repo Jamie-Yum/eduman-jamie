@@ -118,6 +118,7 @@ tfoot td{font-weight:700;background:#faf9f6}
     <div class="w2"><label>컨텐츠</label><input id="f_content"></div>
     <div><label>메인강사</label><input id="f_main"></div>
     <div><label>시간 (예: 10:00~17:00)</label><input id="f_time_text"></div>
+    <div><label>점심 (부여 시간에서 빼기)</label><select id="f_lunch"><option value="0">없음</option><option value="0.5">30분</option><option value="1" selected>1시간</option><option value="1.5">1시간 30분</option></select></div>
     <div><label>부여 시간 (H)</label><input id="f_hours" type="number" step="0.5"></div>
     <div><label>실제 시간 (H)</label><input id="f_hours_actual" type="number" step="0.5"></div>
     <div><label>정산 금액 (원)</label><input id="f_amount" type="number" step="1000"></div>
@@ -239,8 +240,21 @@ tfoot td{font-weight:700;background:#faf9f6}
     cur = r || null; $('dTitle').textContent = r ? '기록 수정' : '새 기록'; $('dDel').hidden = $('dDup').hidden = !r; $('dHint').textContent = r && r.updated_at ? '수정 ' + LP.date(r.updated_at) : '';
     FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; const v = r ? r[k] : ''; el.value = (k === 'paid') ? String(!!v) : (v == null ? '' : v); });
     if (!r) { $('f_year').value = year || thisYear; $('f_status').value = 'done'; $('f_role').value = '강사'; $('f_main').value = '염제명'; }
+    $('f_lunch').value = '1'; $('f_lunch').dataset.touched = ''; $('f_hours').dataset.auto = r && r.hours != null ? '' : '1';
     $('dlg').hidden = false; $('f_d').focus();
   }
+  function calcHours() {
+    const h = $('f_hours'); if (!h.dataset.auto) return;
+    const m = $('f_time_text').value.match(/(\d{1,2})(?::(\d{2}))?\s*[~\-–]\s*(\d{1,2})(?::(\d{2}))?/); if (!m) return;
+    const st = +m[1] + (+m[2] || 0) / 60, en = +m[3] + (+m[4] || 0) / 60; let t = en - st; if (t <= 0) return;
+    if (!$('f_lunch').dataset.touched) $('f_lunch').value = st <= 12 && en >= 13 ? '1' : '0';
+    t -= +$('f_lunch').value; if (t <= 0) return;
+    const a = $('f_d').value, b = $('f_d_end').value, days = /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b) ? Math.max(1, Math.round((new Date(b) - new Date(a)) / 864e5) + 1) : 1;
+    h.value = Math.round(t * days * 2) / 2;
+  }
+  ['f_time_text', 'f_lunch', 'f_d', 'f_d_end'].forEach(id => $(id).addEventListener('input', calcHours));
+  $('f_lunch').addEventListener('change', e => { e.target.dataset.touched = '1'; $('f_hours').dataset.auto = '1'; calcHours(); });
+  $('f_hours').addEventListener('input', e => e.target.dataset.auto = e.target.value === '' ? '1' : '');
   function readForm() {
     const o = {}; FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; let v = el.value.trim(); if (k === 'paid') v = v === 'true'; else if (['hours', 'hours_actual', 'amount', 'per_run', 'year'].includes(k)) v = v === '' ? null : +v; o[k] = v; });
     if (!o.year) o.year = +(o.d || '').slice(0, 4) || year || thisYear;
