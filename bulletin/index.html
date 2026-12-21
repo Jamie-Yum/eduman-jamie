@@ -42,7 +42,7 @@ async function enter() {
   if (!r) { $('vJoin').hidden = false; $('vBoard').hidden = true; if (code) LP.toast('코드를 확인해 주세요', true); return; }
   history.replaceState(null, '', '?c=' + code);
   $('vJoin').hidden = true; $('vBoard').hidden = false;
-  apply(r); setInterval(load, 3000);
+  apply(r); setInterval(() => { if (!document.hidden) load(); }, 3000);
 }
 async function load() { if (BL.busy()) return; const r = await LP.rpc('bl_board', { p_code: code, p_client: BL.client }).catch(() => null); if (r) apply(r); }
 function apply(r) { D = r; const k = JSON.stringify(r); if (k === last) return; last = k; render(); }

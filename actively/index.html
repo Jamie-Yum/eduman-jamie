@@ -3105,7 +3105,7 @@ async function refreshResponderNames() {
   if (sig === _namesSig) return;
   _namesSig = sig; _renderNames(rows);
 }
-setInterval(() => { refreshResponderNames().catch(() => {}); }, 4000);
+setInterval(() => { if (!document.hidden) refreshResponderNames().catch(() => {}); }, 4000);
 
 function showScreen(name) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+name).classList.add('active'); }
 function goToSetup() { startAsHost('edu','poll'); }

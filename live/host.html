@@ -363,7 +363,7 @@ async function qaLoad() {
 async function qaShow(id) { QA.shown = id; qaDraw(); qaPost(); if (id) { const q = QA.items.find(x => x.id === id); if (q && !q.done) { q.done = true; qaDraw(); qop('done', { id, done: true }).catch(() => {}); } } await qop('show', { id: id || '' }).catch(() => toast('화면 반영 실패', 1)); }
 $('qaQr').onclick = async () => { QA.qr = !QA.qr; qaDraw(); qaPost(); await qop('qr', { on: QA.qr }).catch(() => toast('저장 실패', 1)); };
 $('qaHide').onclick = () => qaShow(null);
-setInterval(qaLoad, 4000);
+setInterval(() => { if (!document.hidden) qaLoad(); }, 4000);
 let sendT = null;
 async function go(i, force) {
   i = Math.max(0, Math.min(D.slides.length - 1, i)); if (i === idx && !force) return;

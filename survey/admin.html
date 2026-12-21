@@ -202,7 +202,7 @@
       }).join('')}</div>` : ''}`;
     };
     const load = async () => { try { rows = await rpc('sv_admin_results', { p_admin: pw(), p_id: s.id }); draw(); } catch (e) { toast(e.message, 1); } };
-    await load(); timer = setInterval(load, 5000);
+    await load(); timer = setInterval(() => { if (!document.hidden) load(); }, 5000);
     if (present) return;
     const delResp = async (ids, msg) => {
       if (!confirm(msg)) return;

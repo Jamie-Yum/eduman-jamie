@@ -237,7 +237,7 @@ $('back').onclick = home;
 
 async function openRoom(id) {
   cur = id; history.replaceState(null, '', '?s=' + id); show('room');
-  await load(true); clearInterval(poll); poll = setInterval(load, 4000);
+  await load(true); clearInterval(poll); poll = setInterval(() => { if (!document.hidden) load(); }, 4000);
 }
 async function load(first) {
   let D; try { D = await host('get', { id: cur }); } catch (e) { return LP.toast(e.message, true); }

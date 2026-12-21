@@ -120,7 +120,7 @@ $('create').onclick = async () => {
 $('list').onclick = e => { const r = e.target.closest('.row'); if (r) openRoom(r.dataset.id); };
 $('back').onclick = home;
 
-async function openRoom(id) { cur = id; last = ''; history.replaceState(null, '', '?b=' + id); show('room'); await load(true); clearInterval(poll); poll = setInterval(load, 3000); }
+async function openRoom(id) { cur = id; last = ''; history.replaceState(null, '', '?b=' + id); show('room'); await load(true); clearInterval(poll); poll = setInterval(() => { if (!document.hidden) load(); }, 3000); }
 async function load(first) {
   if (!first && BL.busy()) return;
   let r; try { r = await host('get', { id: cur, client: BL.client }); } catch (e) { return LP.toast(e.message, true); }

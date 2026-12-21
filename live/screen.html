@@ -125,7 +125,7 @@ addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeo
   ch.postMessage({ t: 'hello' });
   // 다른 기기에서 열었을 때를 대비해 서버 상태도 확인
   const poll = async () => { const s = await LP.rpc('live_state', { p_code: code }).catch(() => null); if (s && s.idx !== idx && Date.now() - lastBc > 10000) apply({ t: 'go', idx: s.idx, qr: qrOn, at: Date.now() - (new Date(s.now) - new Date(s.at)) }); if (s && !s.on) apply({ t: 'end' }); if (s && Date.now() - lastBc > 10000) applyQa(s.ask_qr, s.q); };
-  poll(); setInterval(poll, 4000);
+  poll(); setInterval(() => { if (!document.hidden) poll(); }, 4000);
 })();
 </script>
 </body>

@@ -104,7 +104,7 @@ async function tick() {
   if (act === 'qa' || (!act && qa.length)) return paint('질문', '', qa.length ? `<div class="cards">${qa.map((x, i) => `<div class="${i === 0 && x.votes ? 'hot' : ''}">${esc(x.question)}<small>${esc(x.author || '익명')}${x.votes ? ` · ♥ ${x.votes}` : ''}${x.answered ? ' · 답변함' : ''}</small></div>`).join('')}</div>` : '<p class="wait">질문을 기다리는 중입니다</p>', who);
   paint('ACTIVELY', '', '<p class="wait">진행자가 활동을 시작하면 결과가 여기에 나타납니다</p>', who);
 }
-if (!ROOM) paint('ACTIVELY', '', '<p class="wait">세션 코드가 없습니다</p>'); else { tick(); setInterval(tick, 2000); }
+if (!ROOM) paint('ACTIVELY', '', '<p class="wait">세션 코드가 없습니다</p>'); else { tick(); setInterval(() => { if (!document.hidden) tick(); }, 2000); }
 </script>
 </body>
 </html>

@@ -117,7 +117,7 @@ $('create').onclick = async () => {
 $('list').onclick = e => { const r = e.target.closest('.row'); if (r) open(r.dataset.id); };
 $('back').onclick = home;
 
-async function open(id) { cur = id; history.replaceState(null, '', '?s=' + id); show('room'); await load(true); clearInterval(timer); timer = setInterval(load, 5000); }
+async function open(id) { cur = id; history.replaceState(null, '', '?s=' + id); show('room'); await load(true); clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(); }, 5000); }
 async function load(first) {
   try { D = await host('board', { id: cur }); } catch (e) { return LP.toast(e.message, true); }
   if (!D) return home();

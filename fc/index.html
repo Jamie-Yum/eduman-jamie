@@ -123,7 +123,7 @@ async function join() {
   if (!r) { LP.toast('코드를 확인해 주세요', true); $('vJoin').hidden = false; return; }
   if (!PREVIEW) history.replaceState(null, '', '?c=' + code); else $('pvBar').hidden = false;
   $('vJoin').hidden = true; $('vCard').hidden = false; $('sTitle').textContent = r.title;
-  apply(r); if (!PREVIEW) loadMine(); setInterval(refresh, 2000);
+  apply(r); if (!PREVIEW) loadMine(); setInterval(() => { if (!document.hidden) refresh(); }, 2000);
 }
 async function refresh() { try { const r = await LP.rpc('fc_join', { p_code: code }); if (r) apply(r); if (K === 'like') loadLikes(); } catch (e) {} }
 function apply(r) {
