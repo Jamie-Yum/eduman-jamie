@@ -327,6 +327,8 @@ tfoot td{font-weight:700;background:#faf9f6}
     try {
       if (f.name.endsWith('.json') || txt.trim().startsWith('[')) out = JSON.parse(txt);
       else out = csvRows(txt);
+      const clean = v => typeof v === 'string' ? v.replace(/_x[0-9A-Fa-f]{4}_/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim() : v;
+      out = out.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, clean(v)])));
     } catch (e) { $('iLog').hidden = false; $('iLog').textContent = '파일을 읽지 못했습니다: ' + e.message; return; }
     impRows = out.filter(r => r && r.title);
     const ys = {}; impRows.forEach(r => { ys[r.year] = (ys[r.year] || 0) + 1; });
