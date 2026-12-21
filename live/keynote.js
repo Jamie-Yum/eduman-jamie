@@ -11,6 +11,7 @@
    @matrix    → 4줄 "제목 | 설명" (2×2, 왼쪽 위부터)
    @venn      → 줄마다 원 이름 2~3개, 제목은 겹치는 가운데 글자
    @timeline  → 줄마다 "시점 | 제목 | 설명" (가로 시간선)
+   @tree      → 4줄 "부위 | 제목 | 설명" 위에서부터 열매·가지·토양·뿌리 (뿌리부터 차례로 등장)
    @quote     → 제목이 인용문, 다음 줄은 출처
    @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨) · @cover center 는 가운데 정렬
    @part      → 파트 전환 (첫 줄 번호, 다음 줄 부제)
@@ -111,6 +112,12 @@
 .kn .tml .c b{display:block;font-size:64px;font-weight:800;color:var(--kn-ac);line-height:1}
 .kn .tml .c h2{font-size:50px;font-weight:800;margin:22px 0 0}.kn .tml .c p{font-size:32px;color:var(--kn-dim);margin:14px 0 0;line-height:1.45}
 .kn .hf{position:absolute;left:70px;font-size:26px;font-weight:600;color:var(--kn-dim);letter-spacing:.02em;max-width:1400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kn .hf.t{top:40px}.kn .hf.b{bottom:44px}.kn .hf.t.r{left:auto;right:70px}
+.kn .tre{padding:0}.kn .tre svg{position:absolute;left:150px;top:110px;width:640px;height:860px}
+.kn .tre .hd{position:absolute;left:900px;top:96px;margin:0}
+.kn .tre .lb{position:absolute;left:900px;right:120px;transform:translateY(-50%)}
+.kn .tre .lb small{display:block;font-size:28px;font-weight:700;letter-spacing:.12em;color:var(--kn-ac)}
+.kn .tre .lb h2{font-size:58px;font-weight:800;margin:4px 0 0;line-height:1.15}.kn .tre .lb p{font-size:32px;color:var(--kn-dim);margin:8px 0 0;line-height:1.4}
+.kn .tre .ln{position:absolute;height:0;border-top:3px dashed var(--kn-dim);opacity:.5}
 .kn .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--kn-ac);transition:width .6s ease}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -159,6 +166,15 @@
         return `<div class="o z" style="left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;--i:${k}"></div><div class="lb a" style="--i:${k + 0.5};left:${x + dx / L * R * (three ? 0.5 : 0.52)}px;top:${y + dy / L * R * 0.5}px">${em(t[0])}${t[1] ? `<small>${em(t[1]).replace(/ · /g, '<br>')}</small>` : ''}</div>`; }).join('')}${T ? `<div class="ct a" style="--i:${r.length + 0.5};left:${mx}px;top:${my}px">${T}</div>` : ''}</div></div>`; }
     if (mode === 'timeline') { const r = lines.slice(0, 6).map(parts);
       return `<div class="sc tml">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b>${esc(c[0])}</b><h2>${em(c[1] || '')}</h2>${c[2] ? `<p>${em(c[2])}</p>` : ''}</div>`).join('')}</div></div>`; }
+    if (mode === 'tree') { const r = lines.slice(0, 4).map(parts), A = [[175, 470], [390, 395], [605, 645], [815, 345]];
+      const svg = `<svg viewBox="0 0 640 860"><rect x="0" y="598" width="640" height="262" rx="20" fill="#6b4a2f" opacity=".28"/><rect x="0" y="592" width="640" height="12" rx="6" fill="#6b4a2f"/>
+<g stroke="#8a5a3b" stroke-width="11" stroke-linecap="round" fill="none"><path d="M330 600 C330 680 250 700 200 790"/><path d="M330 600 C340 690 420 700 470 800"/><path d="M330 600 L330 830"/><path d="M305 608 C260 650 180 660 110 700"/><path d="M355 608 C400 650 480 660 550 700"/></g>
+<path d="M285 598 L300 380 L245 318 L262 306 L316 362 L320 290 L342 290 L346 362 L398 306 L414 318 L362 380 L377 598 Z" fill="#8a5a3b"/>
+<g fill="#3f8a4f"><circle cx="320" cy="205" r="150"/><circle cx="195" cy="255" r="112"/><circle cx="445" cy="255" r="112"/></g><g fill="#5aa86a"><circle cx="255" cy="140" r="100"/><circle cx="390" cy="140" r="100"/><circle cx="320" cy="250" r="96"/></g>
+<g fill="#E8A33D"><circle cx="225" cy="205" r="16"/><circle cx="385" cy="160" r="16"/><circle cx="455" cy="285" r="16"/><circle cx="300" cy="300" r="16"/><circle cx="170" cy="305" r="16"/><circle cx="315" cy="105" r="16"/></g></svg>`;
+      const n = r.length; i = 1;
+      return `<div class="sc tre"><div class="z" style="--i:0">${svg}</div>${T ? `<div class="hd a" style="--i:0">${T}</div>` : ''}${r.map((c, k) => { const [y, x] = A[k], o = n - k;
+        return `<div class="ln a" style="--i:${o};left:${150 + x}px;width:${880 - 150 - x - 10}px;top:${110 + y}px"></div><div class="lb a" style="--i:${o};top:${110 + y}px">${c[0] ? `<small>${esc(c[0])}</small>` : ''}<h2>${em(c[1] || '')}</h2>${c[2] ? `<p>${em(c[2])}</p>` : ''}</div>`; }).join('')}</div>`; }
     const long = (s.title || '').length > 14;
     return `<div class="sc key"><h1 class="z ${long ? 'l' : ''}" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
   }
@@ -182,7 +198,7 @@
     const media = img ? `<img src="${img}" alt="">` : !lk ? '' : yt ? (opts.still ? `<div class="yt"><img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt=""><i>▶</i></div>` : `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`)
       : /\.(jpe?g|png|gif|webp|avif|svg)(\?|#|$)/i.test(lk) ? `<img src="${esc(lk)}" alt="">` : `<a class="lkc" href="${esc(lk)}" target="_blank" rel="noopener"><b>${esc(lk.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0])}</b><span>${esc(lk)}</span></a>`;
     const bare = media && !String(s.title || '').trim() && !String(s.body || '').trim();
-    const wide = /^@(steps|vs|count|cloud|wheel|flow|pyramid|funnel|matrix|venn|timeline)\b/i.test(String(s.body || '').trim());
+    const wide = /^@(steps|vs|count|cloud|wheel|flow|pyramid|funnel|matrix|venn|timeline|tree)\b/i.test(String(s.body || '').trim());
     const pos = ['r', 'l', 'bg'].includes(s.imgPos) ? s.imgPos : wide ? 'bg' : 'r';
     const inner = bare ? `<div class="phf f">${media}</div>` : !media ? html(s) : pos === 'bg' ? `<div class="phb f">${media}</div>` + html(s) : html(s) + `<div class="ph f" style="--i:1">${media}</div>`;
     const cls = !media || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
