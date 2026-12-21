@@ -125,9 +125,9 @@ tfoot td{font-weight:700;background:#faf9f6}
     <div><label>정산일</label><input id="f_pay_date" placeholder="2026-04-10"></div>
     <div><label>정산 여부</label><select id="f_paid"><option value="false">미정산</option><option value="true">정산 완료</option></select></div>
     <div class="w2"><label>비고</label><input id="f_note"></div>
-    <div class="w4"><label>날짜 원문 (장부에 적힌 그대로, 선택)</label><input id="f_date_text"></div>
+    <div class="w4"><label>날짜 메모 (선택 · 예: 4월 중, 미정)</label><input id="f_date_text"></div>
   </div>
-  <div class="row"><span class="hint" id="dHint"></span><span class="spacer"></span><button class="btn danger" id="dDel" hidden>삭제</button><button class="btn" id="dNo">취소</button><button class="btn pri" id="dOk">저장</button></div>
+  <div class="row"><span class="hint" id="dHint"></span><span class="spacer"></span><button class="btn danger" id="dDel" hidden>삭제</button><button class="btn" id="dDup" hidden>복제</button><button class="btn" id="dNo">취소</button><button class="btn pri" id="dOk">저장</button></div>
 </div></div>
 
 <div class="bg" id="imp" hidden><div class="box">
@@ -236,7 +236,7 @@ tfoot td{font-weight:700;background:#faf9f6}
   // ---- 입력 폼
   let cur = null;
   function openForm(r) {
-    cur = r || null; $('dTitle').textContent = r ? '기록 수정' : '새 기록'; $('dDel').hidden = !r; $('dHint').textContent = r && r.updated_at ? '수정 ' + LP.date(r.updated_at) : '';
+    cur = r || null; $('dTitle').textContent = r ? '기록 수정' : '새 기록'; $('dDel').hidden = $('dDup').hidden = !r; $('dHint').textContent = r && r.updated_at ? '수정 ' + LP.date(r.updated_at) : '';
     FIELDS.forEach(k => { const el = $('f_' + k); if (!el) return; const v = r ? r[k] : ''; el.value = (k === 'paid') ? String(!!v) : (v == null ? '' : v); });
     if (!r) { $('f_year').value = year || thisYear; $('f_status').value = 'done'; $('f_role').value = '강사'; $('f_main').value = '염제명'; }
     $('dlg').hidden = false; $('f_d').focus();
@@ -250,6 +250,10 @@ tfoot td{font-weight:700;background:#faf9f6}
   }
   $('dOk').onclick = async () => { try { const o = readForm(); $('dOk').disabled = true; await api('save', o); $('dlg').hidden = true; toast('저장했습니다'); if (o.year !== year && year) { year = o.year; } await load(true); } catch (e) { toast(e.message, 1); } $('dOk').disabled = false; };
   $('dNo').onclick = () => $('dlg').hidden = true;
+  $('dDup').onclick = () => {
+    cur = null; $('dTitle').textContent = '새 기록 (복제)'; $('dDel').hidden = $('dDup').hidden = true; $('dHint').textContent = '날짜를 바꾼 뒤 저장하세요';
+    ['d', 'd_end', 'date_text', 'pay_date'].forEach(k => $('f_' + k).value = ''); $('f_paid').value = 'false'; $('f_status').value = 'planned'; $('f_d').focus();
+  };
   $('dDel').onclick = async () => { if (!cur || !confirm(`"${cur.title}" 기록을 삭제할까요? 되돌릴 수 없습니다.`)) return; try { await api('delete', { id: cur.id }); $('dlg').hidden = true; toast('삭제했습니다'); await load(true); } catch (e) { toast(e.message, 1); } };
   $('bNew').onclick = () => openForm(null);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('dlg').hidden = true; $('imp').hidden = true; } });
