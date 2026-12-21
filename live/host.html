@@ -88,6 +88,8 @@
 .pos.typing{color:#b3261e}
 .clock{font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:900px){.run{grid-template-columns:1fr}.sl{grid-template-columns:28px 1fr auto}.sl .th{grid-column:2;width:100%}.sl .f{grid-column:2}}
+#printBox{position:fixed;left:-30000px;top:0}#printBox .pp{width:1280px;height:720px;position:relative;overflow:hidden;background:#000}
+@media print{@page{size:1280px 720px;margin:0}html,body{margin:0!important;padding:0!important;background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#printBox){display:none!important}#printBox{position:static}#printBox .pp{break-after:page}}
 </style>
 </head>
 <body>
@@ -115,7 +117,7 @@
       <div>
         <div class="pvlab"><b>진행자 미리보기</b><span>지금 송출 창(빔 화면)에 나가는 장표 · 참여자 휴대폰에는 보이지 않음</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <h4 class="gridh">전체 슬라이드 <small style="font-weight:400;color:var(--sub)">누르면 그 장표로 · 마우스를 올리면 편집 버튼(또는 두 번 클릭)으로 고치기·사진 · 끌어서 순서 바꾸기</small></h4><div class="grid" id="rGrid"></div>
@@ -396,6 +398,14 @@ function paint() {
 }
 let pgOn = localStorage.getItem('live_pg') !== '0';
 const pgBtn = () => { $('rPg').textContent = pgOn ? '쪽 번호 끄기' : '쪽 번호 켜기'; $('rPg').classList.toggle('pri', !pgOn); };
+async function savePdf() {
+  const B = $('printBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printBox' }));
+  B.innerHTML = ''; toast('PDF 준비 중…');
+  for (let i = 0; i < D.slides.length; i++) { const p = document.createElement('div'); p.className = 'pp'; B.appendChild(p); await preview(p, D.slides[i], 1, pgOn ? `${i + 1} / ${D.slides.length}` : ''); }
+  await new Promise(r => setTimeout(r, 500));
+  const t = document.title; document.title = D.title || '슬라이드'; print(); document.title = t; B.innerHTML = '';
+}
+$('rPdf').onclick = savePdf;
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
 const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
 $('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
