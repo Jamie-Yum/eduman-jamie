@@ -118,7 +118,7 @@
       <div>
         <div class="pvlab"><b>진행자 미리보기</b><span>지금 송출 창(빔 화면)에 나가는 장표 · 참여자 휴대폰에는 보이지 않음</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rShare" title="외부인에게 보기 전용 링크로 장표 공유">공유 링크</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 참여 QR ↔ 실시간 결과 (R)" hidden>결과 보기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rShare" title="외부인에게 보기 전용 링크로 장표 공유">공유 링크</button><button class="btn sm" id="rPdf" title="전체 장표를 PDF로 저장 (인쇄 창에서 'PDF로 저장' 선택)">PDF 저장</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <h4 class="gridh">전체 슬라이드 <small style="font-weight:400;color:var(--sub)">누르면 그 장표로 · 마우스를 올리면 편집 버튼(또는 두 번 클릭)으로 고치기·사진 · 끌어서 순서 바꾸기</small></h4><div class="grid" id="rGrid"></div>
@@ -396,7 +396,7 @@ function paint() {
   const SC = secs(), cs = SC.filter(c => c.at <= idx).pop();
   $('rPos').classList.remove('typing'); numBuf = '';
   $('rPos').innerHTML = `${idx + 1} / ${D.slides.length}${SC.length > 1 && cs ? `<span class="sn">${esc(cs.name)}</span>` : ''}`;
-  $('rRes').hidden = !(s && s.k === 'act' && LV.resUrl(s.url)); $('rRes').textContent = resOn ? '참여 QR 보기 (R)' : '결과 보기 (R)'; $('rRes').classList.toggle('pri', resOn);
+  $('rRes').hidden = !(s && s.k === 'act' && LV.resUrl(s.url)); $('rRes').textContent = resOn ? 'QR 함께 보기 (R)' : '결과 크게 (R)'; $('rRes').classList.toggle('pri', resOn);
   preview($('rStage'), s, 0, pgOn ? `${idx + 1} / ${D.slides.length}` : ''); preview($('rNext2'), D.slides[idx + 1], 1);
   $('rNote').textContent = (s && s.note) || '—';
   $('rJump').innerHTML = D.slides.map((x, i) => (SC.length > 1 && SC.find(c => c.at === i) ? `<div class="sec">${esc(SC.find(c => c.at === i).name)}</div>` : '') + `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
