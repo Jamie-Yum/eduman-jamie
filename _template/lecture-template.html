@@ -342,7 +342,7 @@ hr{border:0;border-top:1px solid var(--line);margin:26px 0}
     const html=serialize();
     if(window.LEC_DB){
       try{
-        const r=await fetch(LEC_DB.url+'lec_save',{method:'POST',headers:{apikey:LEC_DB.key,Authorization:'Bearer '+LEC_DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_admin:sessionStorage.getItem('lp_admin')||'',p_id:LEC_DB.id,p_html:html})});
+        const r=await fetch(LEC_DB.url+'lec_save',{method:'POST',headers:{apikey:LEC_DB.key,Authorization:'Bearer '+LEC_DB.key,'Content-Type':'application/json'},body:JSON.stringify({p_admin:(localStorage.getItem('lp_admin')||sessionStorage.getItem('lp_admin'))||'',p_id:LEC_DB.id,p_html:html})});
         if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message==='not admin'?'관리자 비밀번호를 다시 입력해 주세요':(d.message||r.status))}
         ls.del(KEY); banner.classList.remove('show'); say('저장했습니다');
       }catch(e){ say('저장 실패: '+e.message); }
