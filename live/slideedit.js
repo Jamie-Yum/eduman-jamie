@@ -39,7 +39,7 @@
 .se .tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .se .tb button,.se .rows .x,.se .add{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
 .se .tb .emb{color:#2997ff;font-weight:800}
-.se .rows{display:grid;gap:6px}.se .row{display:grid;gap:6px;align-items:center}.se .row i{font-style:normal;color:var(--sub);font-size:12px;width:16px}
+.se .rows{display:grid;gap:6px}.se .se-row{display:grid;gap:6px;align-items:center}.se .se-row i{font-style:normal;color:var(--sub);font-size:12px;width:16px}
 .se .drop{border:2px dashed var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
 .se .drop.over{border-color:var(--accent);background:var(--accent-soft)}.se .drop img{height:56px;border-radius:6px}
 .se .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.se .seg button{border:0;background:#fff;padding:5px 10px;cursor:pointer;font:inherit;font-size:12.5px}.se .seg button.on{background:var(--accent);color:#fff}
@@ -54,7 +54,7 @@
       let mid = '';
       if (m.cols) {
         const rows = L.filter(l => l.trim()).map(l => l.split('|').map(x => x.trim()));
-        mid = `<div class="fld"><span>${m.n} 항목 · 최대 ${m.max}개</span><div class="rows">${rows.map((r, k) => `<div class="row" style="grid-template-columns:16px ${m.cols.map(c => c === '설명' ? '2fr' : '1fr').join(' ')} auto"><i>${k + 1}</i>${m.cols.map((c, j) => `<input data-r="${k}" data-c="${j}" placeholder="${c}" value="${esc(r[j] || '')}">`).join('')}<button class="x" data-del="${k}" title="이 항목 빼기">✕</button></div>`).join('')}</div>
+        mid = `<div class="fld"><span>${m.n} 항목 · 최대 ${m.max}개</span><div class="rows">${rows.map((r, k) => `<div class="se-row" style="grid-template-columns:16px ${m.cols.map(c => c === '설명' ? '2fr' : '1fr').join(' ')} auto"><i>${k + 1}</i>${m.cols.map((c, j) => `<input data-r="${k}" data-c="${j}" placeholder="${c}" value="${esc(r[j] || '')}">`).join('')}<button class="x" data-del="${k}" title="이 항목 빼기">✕</button></div>`).join('')}</div>
           ${rows.length < m.max ? '<button class="add">+ 항목 추가</button>' : ''}</div>`;
       } else if (P.mode === 'cover') {
         mid = `<label class="fld"><span>제목 위 작은 글씨</span><input data-l="0" value="${esc(L[0] || '')}"></label>
