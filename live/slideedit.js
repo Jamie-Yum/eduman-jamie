@@ -68,7 +68,7 @@
       }
       box.innerHTML = `<div class="se">
         <div class="fld"><h5>장면</h5><div class="modes">${Object.entries(M).map(([k, v]) => `<button data-m="${k}" class="${k === P.mode ? 'on' : ''}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div></div>
-        <div class="tb"><span class="sub" style="font-size:12.5px">글 정렬</span><div class="seg">${[['left', '왼쪽'], ['center', '가운데']].map(([k, n]) => `<button data-a="${k}" class="${(s.align === 'center' || P.mode === 'cover' && P.center ? 'center' : 'left') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <div class="tb"><span class="sub" style="font-size:12.5px">글 정렬</span><div class="seg">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([k, n]) => `<button data-a="${k}" class="${(s.align === 'right' ? 'right' : s.align === 'center' || P.mode === 'cover' && P.center ? 'center' : 'left') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
           <button class="emb" title="고른 글자를 파란색으로 강조" style="margin-left:8px">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
         <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
         ${mid}
@@ -106,8 +106,8 @@
         const a = x.selectionStart, z = x.selectionEnd, v = x.value, t = v.slice(a, z);
         x.value = /^\*.*\*$/.test(t) ? v.slice(0, a) + t.slice(1, -1) + v.slice(z) : v.slice(0, a) + '*' + t + '*' + v.slice(z);
         x.dispatchEvent(new Event('input')); x.focus(); }; });
-      q('[data-a]').forEach(b => b.onclick = () => { const c = b.dataset.a === 'center', P2 = parse(s.body);
-        if (c) s.align = 'center'; else delete s.align;
+      q('[data-a]').forEach(b => b.onclick = () => { const v = b.dataset.a, c = v === 'center', P2 = parse(s.body);
+        if (v === 'left') delete s.align; else s.align = v;
         if (P2.mode === 'cover') s.body = build('cover', P2.lines, c); ch(); draw(); });
       q('[data-p]').forEach(b => b.onclick = () => { s.imgPos = b.dataset.p; ch(); draw(); });
       const take = async f => { if (!f || !/^image\//.test(f.type)) return; const msg = box.querySelector('#seImgMsg'); msg.textContent = '사진 줄이는 중…';

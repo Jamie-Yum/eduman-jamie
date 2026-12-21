@@ -23,7 +23,7 @@
 .kn .wimg.l .sc{left:860px;right:0;padding-left:40px;padding-right:170px}.kn .wimg.l .ph{right:auto;left:130px}
 .kn .phb{position:absolute;inset:0}.kn .phb img{width:100%;height:100%;object-fit:cover;opacity:.42}
 .kn .wbg .sc{text-shadow:0 4px 30px rgba(0,0,0,.6)}
-.kn .actr .sc:not(.whl){align-items:center;text-align:center}.kn .actr .cover .eb,.kn .actr .part .eb{align-self:center}
+.kn .actr .sc:not(.whl){align-items:center;text-align:center}.kn .argt .sc:not(.whl){align-items:flex-end;text-align:right}.kn .argt .cover .eb,.kn .argt .part .eb{align-self:flex-end}.kn .actr .cover .eb,.kn .actr .part .eb{align-self:center}
 .kn em{font-style:normal;color:var(--kn-ac)}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade .7s ease forwards;animation-delay:calc(var(--i,0)*.3s + .1s)}
 @keyframes kn-fade{to{opacity:1}}
@@ -129,7 +129,7 @@
     const pos = wide ? 'bg' : s.imgPos === 'l' || s.imgPos === 'bg' ? s.imgPos : 'r';
     const inner = bare ? `<div class="phf f"><img src="${img}" alt=""></div>` : !img ? html(s) : pos === 'bg' ? `<div class="phb f"><img src="${img}" alt=""></div>` + html(s) : html(s) + `<div class="ph f" style="--i:1"><img src="${img}" alt=""></div>`;
     const cls = !img || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
-    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
+    el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : s.align === 'right' ? ' argt' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
