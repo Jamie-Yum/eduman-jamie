@@ -44,13 +44,16 @@
 .pv h2{margin:0 0 .4em;font-size:clamp(18px,3vw,38px)}.pv p{margin:0;white-space:pre-wrap;font-size:clamp(13px,1.6vw,20px);opacity:.85;text-align:left}
 .pv.act{background:var(--accent)}.pv.timer{background:#fff4e5;color:#8a5300}.pv .big{font-size:clamp(40px,9vw,110px);font-weight:800}
 .ctl{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
-.film{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 10px;margin:4px 0 14px}
-.film .sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:800;color:var(--accent);margin-top:8px}.film .sec:first-child{margin-top:0}.film .sec::after{content:'';flex:1;height:1.5px;background:var(--accent);opacity:.25}
-.film .fi{cursor:pointer;min-width:0}
-.film .fb{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:-1px}
-.film .fi.on .fb{outline-color:#2997ff}.film .fi:hover .fb{outline-color:#9cc8ff}
-.film .fi small{display:block;font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.film .fi.on small{color:var(--accent);font-weight:700}
+.film{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 8px;scroll-behavior:smooth}
+.film .fi{flex:none;width:176px}.film .sec{flex:none;writing-mode:vertical-rl;font-size:11.5px;font-weight:800;color:var(--accent);padding:4px 2px;border-left:2px solid var(--accent);opacity:.8;max-height:100px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 10px;margin:6px 0 14px}
+.gridh{font-size:15px;margin:22px 0 4px}
+.grid .sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:800;color:var(--accent);margin-top:8px}.grid .sec:first-child{margin-top:0}.grid .sec::after{content:'';flex:1;height:1.5px;background:var(--accent);opacity:.25}
+.fi{cursor:pointer;min-width:0}
+.fb{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:-1px}
+.fi.on .fb{outline-color:#2997ff}.fi:hover .fb{outline-color:#9cc8ff}
+.fi small{display:block;font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi.on small{color:var(--accent);font-weight:700}
 .ctl .pos{font-weight:800;font-size:18px;min-width:80px;text-align:center}
 .side{display:grid;gap:12px;align-content:start}
 .side .card{padding:14px}
@@ -106,6 +109,7 @@
         <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
+        <h4 class="gridh">전체 슬라이드</h4><div class="grid" id="rGrid"></div>
       </div>
       <div class="side">
         <div class="codepill" id="rCode"><div><small>참여 코드</small><b></b></div><div class="q" id="rQ"></div></div>
@@ -400,19 +404,22 @@ addEventListener('resize', () => { if (!$('vRun').hidden) { paint(); clearTimeou
 let filmFor = null;
 function filmDraw() {
   const f = $('rFilm'); f.hidden = localStorage.getItem('live_film') !== '1';
-  $('rFilmBtn').textContent = f.hidden ? '전체 슬라이드 보기' : '전체 슬라이드 닫기';
-  if (f.hidden || filmFor === D) return filmMark(); filmFor = D;
-  const SC = secs();
-  f.innerHTML = D.slides.map((x, i) => { const c = SC.length > 1 && SC.find(c => c.at === i);
-    return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
-  f.querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; preview(el.querySelector('.fb'), D.slides[i], 1); el.onclick = () => go(i); });
+  $('rFilmBtn').textContent = f.hidden ? '슬라이드 여러 장 보기' : '여러 장 보기 닫기';
+  if (filmFor !== D) {
+    filmFor = D; const SC = secs();
+    const html = D.slides.map((x, i) => { const c = SC.length > 1 && SC.find(c => c.at === i);
+      return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
+    f.innerHTML = html; $('rGrid').innerHTML = html;
+    [f, $('rGrid')].forEach(box => { if (box.hidden) return; box.querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; preview(el.querySelector('.fb'), D.slides[i], 1); el.onclick = () => go(i); }); });
+    if (f.hidden) filmFor = 'grid';
+  }
   filmMark();
 }
 function filmMark() {
-  const f = $('rFilm'); if (f.hidden) return;
-  f.querySelectorAll('.fi').forEach(el => el.classList.toggle('on', +el.dataset.j === idx));
+  document.querySelectorAll('#rFilm .fi, #rGrid .fi').forEach(el => el.classList.toggle('on', +el.dataset.j === idx));
+  const f = $('rFilm'), on = f.querySelector('.fi.on'); if (!f.hidden && on) f.scrollLeft = on.offsetLeft - f.offsetLeft - f.clientWidth / 2 + 88;
 }
-$('rFilmBtn').onclick = () => { localStorage.setItem('live_film', $('rFilm').hidden ? '1' : '0'); filmDraw(); };
+$('rFilmBtn').onclick = () => { localStorage.setItem('live_film', $('rFilm').hidden ? '1' : '0'); filmFor = null; filmDraw(); };
 
 // ---------- 시작 ----------
 (async () => {
