@@ -69,7 +69,7 @@
 
   <section id="vEdit" hidden>
     <div class="ebar"><button class="btn sm" id="eBack">← 목록</button><input id="eTitle" maxlength="100" placeholder="강의 제목"><span class="saved" id="eSaved"></span><button class="btn pri" id="eRun">진행 시작 ▶</button></div>
-    <div class="pdfbox"><button class="btn sm" id="ePdfBtn">PDF 장표 올리기</button><input type="file" id="ePdf" accept="application/pdf" hidden><span id="ePdfName"></span></div>
+    <div class="pdfbox"><button class="btn sm" id="ePdfBtn">PDF 장표 올리기</button><input type="file" id="ePdf" accept="application/pdf" hidden><span id="ePdfName"></span><button class="btn sm" id="eFromLec" style="margin-left:auto">강의안에서 장표 만들기</button></div>
     <div id="slides"></div>
     <div class="addbar"><span class="sub" style="align-self:center">선택한 장표 뒤에 추가 →</span><button class="btn sm" data-add="text">+ 글 장표</button><button class="btn sm" data-add="act">+ 활동 (투표·게시판·카드)</button><button class="btn sm" data-add="timer">+ 타이머</button></div>
   </section>
@@ -92,6 +92,16 @@
   </section>
 </div>
 
+<div id="lecModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px">
+  <div class="card" style="width:100%;max-width:460px;display:grid;gap:10px">
+    <b style="font-size:17px">강의안에서 장표 만들기</b>
+    <p class="sub" style="margin:0">표지·목표·순서, 세션마다 제목·핵심 내용·투표 질문을 글 장표로 만들고, 진행 흐름·멘트·막힐 때 팁은 진행 메모에 넣습니다. 선택한 장표 뒤에 붙습니다.</p>
+    <select id="lecSel"><option>불러오는 중…</option></select>
+    <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lecHead" checked style="width:auto"> 표지·목표·순서 장표 포함</label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="lecNo">취소</button><button class="btn pri" id="lecGo">만들기</button></div>
+  </div>
+</div>
+
 <div id="qrModal" hidden style="position:fixed;inset:0;background:rgba(15,22,40,.7);display:flex;align-items:center;justify-content:center;z-index:50" onclick="this.hidden=true">
   <div style="background:#fff;border-radius:24px;padding:28px 32px;text-align:center"><div id="qrBig"></div><div style="font-size:56px;font-weight:800;letter-spacing:.18em;color:var(--accent)" id="qrCode"></div><div class="sub" id="qrUrl"></div></div>
 </div>
@@ -100,6 +110,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=1"></script>
+<script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
 const op = (o, d = {}) => rpc('live_admin', { p_admin: admin.get(), p_op: o, p_data: d });
@@ -195,6 +206,54 @@ $('ePdf').onchange = async () => {
 };
 $('eBack').onclick = async () => { if (saveT) await save(); list(); };
 $('eRun').onclick = async () => { if (saveT) await save(); start(D.id, null); };
+
+
+// ---------- 강의안 → 장표 ----------
+const clip = (t, n) => String(t || '').trim().slice(0, n);
+const bullets = a => (a || []).filter(Boolean).map(x => '• ' + x).join('\n');
+function fromSpec(sp, head) {
+  const out = [], T = (title, body, note) => out.push({ k: 'text', title: clip(title, 200), body: clip(body, 3000), note: clip(note, 3000) });
+  if (head) {
+    T(sp.title, [sp.summary, [sp.audience, sp.duration].filter(Boolean).join(' · ')].filter(Boolean).join('\n\n'), sp.intro || '');
+    if ((sp.goals || []).length) T('오늘의 목표', bullets(sp.goals));
+    if ((sp.modules || []).length) T('오늘의 순서', sp.modules.map((m, i) => `${m[0] || i + 1}. ${m[1]}${m[3] ? '  (' + m[3] + ')' : ''}`).join('\n'));
+  }
+  for (const s of sp.sessions || []) {
+    const note = [s.time && '시간 ' + s.time, s.prep && '준비물 ' + s.prep,
+      (s.flow || []).length && '[진행 흐름]\n' + s.flow.map(f => `${f[0]} ${f[1]}${f[2] ? ' — ' + f[2] : ''}`).join('\n'),
+      (s.say || []).length && '[멘트]\n' + s.say.join('\n'),
+      s.practice && '[실습] ' + s.practice,
+      (s.stuck || []).length && '[막힐 때]\n' + s.stuck.map(x => `${x[0]} → ${x[1]}`).join('\n')].filter(Boolean).join('\n\n');
+    T(s.title, [s.lead, (s.goals || []).length && bullets(s.goals)].filter(Boolean).join('\n\n'), note);
+    if (s.live && s.live[1]) out.push({ k: 'act', label: clip(s.live[1], 100), url: '', note: clip(`${s.live[0] || '활동'}: ${s.live[1]}\n→ 도구에서 세션을 만들고 참여 링크를 붙여넣으세요`, 3000) });
+    if (s.key && s.key[0]) T(s.key[0], bullets(s.key[1]), (s.say || []).join('\n'));
+  }
+  return out;
+}
+let lecList = [];
+$('eFromLec').onclick = async () => {
+  $('lecModal').hidden = false;
+  try { lecList = await rpc('lec_admin_list', { p_admin: admin.get() }); } catch (e) { lecList = []; }
+  if (!lecList.length) lecList = await fetch('../lectures/seed/index.json').then(r => r.json()).catch(() => []);
+  $('lecSel').innerHTML = lecList.map(l => `<option value="${esc(l.id)}">${esc(l.title)}${l.category ? ' · ' + esc(l.category) : ''}</option>`).join('') || '<option value="">강의안이 없습니다</option>';
+};
+$('lecNo').onclick = () => $('lecModal').hidden = true;
+$('lecGo').onclick = async () => {
+  const id = $('lecSel').value; if (!id) return;
+  $('lecGo').disabled = true;
+  try {
+    let sp = null;
+    try { const d = await rpc('lec_get', { p_admin: admin.get(), p_id: id }); sp = LecGen.extract(d.html); } catch (e) {}
+    if (!sp || !(sp.sessions || []).length) sp = await fetch(`../lectures/seed/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!sp || !(sp.sessions || []).length) throw new Error('이 강의안에서 세션 내용을 찾지 못했습니다');
+    const add = fromSpec(sp, $('lecHead').checked);
+    if (D.slides.length + add.length > 500) throw new Error('장표가 500장을 넘습니다');
+    D.slides.splice(sel + 1, 0, ...add); sel += add.length;
+    if (!D.title.trim()) { D.title = sp.title || ''; $('eTitle').value = D.title; }
+    $('lecModal').hidden = true; await save(); drawSlides(); toast(`장표 ${add.length}장을 만들었습니다`);
+  } catch (e) { toast(e.message, 1); }
+  $('lecGo').disabled = false;
+};
 
 // ---------- 진행 ----------
 async function start(id, live) {
