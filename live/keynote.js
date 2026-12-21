@@ -100,10 +100,10 @@
 .kn .mtx .c i{font-style:normal;font-size:28px;font-weight:700;color:var(--kn-ac);letter-spacing:.1em}
 .kn .mtx .c h2{font-size:60px;font-weight:800;margin:10px 0 0}.kn .mtx .c p{font-size:34px;color:var(--kn-dim);margin:14px 0 0;line-height:1.45}
 .kn .vnn{align-items:center}.kn .vnn .hd{margin:0 0 10px}
-.kn .vnn .v{position:relative;width:980px;height:760px}
+.kn .vnn .v{position:relative;width:980px;height:800px}
 .kn .vnn .o{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--kn-ac) 24%,transparent);border:3px solid var(--kn-ac)}
 .kn .vnn .lb{position:absolute;transform:translate(-50%,-50%);font-size:54px;font-weight:800;text-align:center;width:340px;line-height:1.2}
-.kn .vnn .lb small{display:block;font-size:30px;font-weight:500;color:var(--kn-dim);margin-top:10px;line-height:1.35}
+.kn .vnn .lb small{display:block;font-size:32px;font-weight:500;color:var(--kn-dim);margin-top:10px;line-height:1.35}
 .kn .vnn .ct{position:absolute;transform:translate(-50%,-50%);font-size:46px;font-weight:800;color:var(--kn-fg);text-align:center;width:260px;line-height:1.15}
 .kn .tml .kn-row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:40px;position:relative;padding-top:80px}
 .kn .tml .kn-row::before{content:'';position:absolute;left:0;right:0;top:18px;height:4px;background:var(--kn-dim);opacity:.6}
@@ -152,10 +152,10 @@
     if (mode === 'matrix') { const r = lines.slice(0, 4).map(parts);
       return `<div class="sc mtx">${T ? `<div class="hd a" ${d()} style="margin-bottom:40px">${T}</div>` : ''}<div class="kn-row">${r.map((c, k) => `<div class="c a" ${d()}><i>${['A', 'B', 'C', 'D'][k]}</i><h2>${em(c[0])}</h2>${c[1] ? `<p>${em(c[1])}</p>` : ''}</div>`).join('')}</div></div>`; }
     if (mode === 'venn') { const r = lines.slice(0, 3).map(parts), three = r.length > 2;
-      const C = three ? [[490, 270], [350, 500], [630, 500]] : [[360, 380], [620, 380]], R = three ? 230 : 280;
+      const C = three ? [[490, 270], [350, 500], [630, 500]] : [[320, 400], [660, 400]], R = three ? 240 : 330;
       const mx = C.reduce((a, c) => a + c[0], 0) / C.length, my = C.reduce((a, c) => a + c[1], 0) / C.length;
       return `<div class="sc vnn"><div class="v">${r.map((t, k) => { const [x, y] = C[k], dx = x - mx, dy = y - my, L = Math.hypot(dx, dy) || 1;
-        return `<div class="o z" style="left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;--i:${k}"></div><div class="lb a" style="--i:${k + 0.5};left:${x + dx / L * R * 0.5}px;top:${y + dy / L * R * 0.5}px">${em(t[0])}${t[1] ? `<small>${em(t[1])}</small>` : ''}</div>`; }).join('')}${T ? `<div class="ct a" style="--i:${r.length + 0.5};left:${mx}px;top:${my}px">${T}</div>` : ''}</div></div>`; }
+        return `<div class="o z" style="left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;--i:${k}"></div><div class="lb a" style="--i:${k + 0.5};left:${x + dx / L * R * (three ? 0.5 : 0.52)}px;top:${y + dy / L * R * 0.5}px">${em(t[0])}${t[1] ? `<small>${em(t[1]).replace(/ · /g, '<br>')}</small>` : ''}</div>`; }).join('')}${T ? `<div class="ct a" style="--i:${r.length + 0.5};left:${mx}px;top:${my}px">${T}</div>` : ''}</div></div>`; }
     if (mode === 'timeline') { const r = lines.slice(0, 6).map(parts);
       return `<div class="sc tml">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b>${esc(c[0])}</b><h2>${em(c[1] || '')}</h2>${c[2] ? `<p>${em(c[2])}</p>` : ''}</div>`).join('')}</div></div>`; }
     const long = (s.title || '').length > 14;
