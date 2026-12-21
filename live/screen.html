@@ -89,7 +89,11 @@ let lastBc = 0;
 ch.onmessage = e => { lastBc = Date.now(); apply(e.data || {}); };
 
 // 송출 창에서 누른 키(프레젠터 리모컨 포함)는 진행자 화면으로 전달
+let typed = '';
 document.addEventListener('keydown', e => {
+  if (/^[0-9]$/.test(e.key)) { typed += e.key; clearTimeout(window._tt); window._tt = setTimeout(() => typed = '', 4000); ch.postMessage({ t: 'num', k: e.key }); return; }
+  if (e.key === 'Enter' && typed) { e.preventDefault(); typed = ''; ch.postMessage({ t: 'num', k: 'Enter' }); return; }
+  if (e.key === 'Escape') typed = '';
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); ch.postMessage({ t: 'nav', d: 1 }); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); ch.postMessage({ t: 'nav', d: -1 }); }
   else if (e.key === 'f' || e.key === 'F') full();
