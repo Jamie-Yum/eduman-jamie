@@ -49,6 +49,11 @@
 .codepill b{font-size:30px;letter-spacing:.14em;line-height:1}.codepill small{display:block;font-size:11px;opacity:.75;font-weight:700}
 .codepill .q{background:#fff;border-radius:8px;padding:4px;margin-left:auto}.codepill .q img,.codepill .q canvas{display:block;width:60px;height:60px}
 .jump{display:grid;gap:4px;max-height:260px;overflow:auto}
+.qa h4{display:flex;align-items:center;gap:8px}.qa h4 .n{background:#b3261e;color:#fff;border-radius:99px;padding:0 8px;font-size:12px}.qa h4 .n:empty{display:none}
+.qa .qbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.qa .on{background:var(--accent);color:#fff}
+.qlist{display:grid;gap:6px;max-height:300px;overflow:auto}.qlist:empty::before{content:'아직 질문이 없습니다';color:var(--sub);font-size:13px}
+.qi{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.5}.qi.done{opacity:.45}.qi.shown{border-color:var(--accent);background:#eef1f6}
+.qi small{color:var(--sub)}.qi .ops{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.qi .ops button{font-size:12px;padding:3px 8px}
 .jump div{display:flex;gap:8px;font-size:13.5px;padding:5px 8px;border-radius:7px;cursor:pointer}
 .jump div:hover{background:var(--accent-soft)}.jump div.on{background:var(--accent);color:#fff}
 .jump i{font-style:normal;color:inherit;opacity:.6;width:22px}
@@ -84,6 +89,9 @@
       </div>
       <div class="side">
         <div class="codepill" id="rCode"><div><small>참여 코드</small><b></b></div><div class="q" id="rQ"></div></div>
+        <div class="card qa"><h4>질문 <span class="n" id="qaN"></span></h4>
+          <div class="qbar"><button class="btn sm" id="qaQr" title="송출 화면 구석에 질문용 QR을 계속 띄웁니다">질문 QR 띄우기</button><button class="btn sm" id="qaHide" hidden>화면의 질문 내리기</button></div>
+          <div class="qlist" id="qaList"></div></div>
         <div class="card"><h4>다음 장표</h4><div class="nxt" id="rNext2"></div></div>
         <div class="card"><h4>진행 메모</h4><div class="note" id="rNote"></div></div>
         <div class="card"><h4>전체 장표</h4><div class="jump" id="rJump"></div></div>
@@ -269,9 +277,33 @@ async function start(id, live) {
   new QRCode($('rQ'), { text: LV.joinUrl(S.code), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
   ch && ch.close(); ch = LV.chan(S.id);
   ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') go(idx + m.d); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } };
-  go(idx, true);
+  go(idx, true); qaLoad();
 }
-const post = () => ch && ch.postMessage({ t: 'go', idx, qr: qrOn, at: Date.now() });
+const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
+
+// ---------- 질문 ----------
+const QA = { items: [], qr: false, shown: null, seen: 0, shownQ() { const q = this.items.find(x => x.id === this.shown); return q ? { body: q.body, name: q.name } : null; } };
+const qop = (o, d = {}) => rpc('live_qa_admin', { p_admin: admin.get(), p_op: o, p_data: Object.assign({ sid: S && S.id }, d) });
+const qaPost = () => ch && ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() });
+function qaDraw() {
+  $('qaQr').textContent = QA.qr ? '질문 QR 내리기' : '질문 QR 띄우기'; $('qaQr').classList.toggle('on', QA.qr);
+  $('qaHide').hidden = !QA.shown;
+  const open = QA.items.filter(x => !x.done).length; $('qaN').textContent = open || '';
+  $('qaList').innerHTML = QA.items.slice().reverse().map(q => `<div class="qi${q.done ? ' done' : ''}${q.id === QA.shown ? ' shown' : ''}">${esc(q.body)}${q.name ? ` <small>— ${esc(q.name)}</small>` : ''}
+    <div class="ops"><button class="btn sm" data-qs="${q.id}">${q.id === QA.shown ? '화면에서 내리기' : '화면에 띄우기'}</button><button class="btn sm" data-qd="${q.id}">${q.done ? '답변 전으로' : '답변 완료'}</button><button class="btn sm" data-qx="${q.id}">삭제</button></div></div>`).join('');
+  $('qaList').querySelectorAll('[data-qs]').forEach(b => b.onclick = () => qaShow(b.dataset.qs === QA.shown ? null : b.dataset.qs));
+  $('qaList').querySelectorAll('[data-qd]').forEach(b => b.onclick = async () => { const q = QA.items.find(x => x.id === b.dataset.qd); q.done = !q.done; qaDraw(); await qop('done', { id: q.id, done: q.done }).catch(() => toast('저장 실패', 1)); });
+  $('qaList').querySelectorAll('[data-qx]').forEach(b => b.onclick = async () => { if (!confirm('이 질문을 지울까요?')) return; await qop('delete', { id: b.dataset.qx }).catch(() => {}); if (QA.shown === b.dataset.qx) { QA.shown = null; qaPost(); } qaLoad(); });
+}
+async function qaLoad() {
+  if (!S || $('vRun').hidden) return;
+  try { const r = await qop('list'); QA.items = r.items || []; QA.qr = !!r.ask_qr; QA.shown = r.shown_q || null;
+    if (QA.items.length > QA.seen && QA.seen) toast(`새 질문 ${QA.items.length - QA.seen}개`); QA.seen = QA.items.length; qaDraw(); } catch (e) {}
+}
+async function qaShow(id) { QA.shown = id; qaDraw(); qaPost(); if (id) { const q = QA.items.find(x => x.id === id); if (q && !q.done) { q.done = true; qaDraw(); qop('done', { id, done: true }).catch(() => {}); } } await qop('show', { id: id || '' }).catch(() => toast('화면 반영 실패', 1)); }
+$('qaQr').onclick = async () => { QA.qr = !QA.qr; qaDraw(); qaPost(); await qop('qr', { on: QA.qr }).catch(() => toast('저장 실패', 1)); };
+$('qaHide').onclick = () => qaShow(null);
+setInterval(qaLoad, 4000);
 let sendT = null;
 async function go(i, force) {
   i = Math.max(0, Math.min(D.slides.length - 1, i)); if (i === idx && !force) return;

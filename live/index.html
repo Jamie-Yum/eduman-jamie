@@ -24,19 +24,32 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 input{font:inherit;font-size:28px;text-align:center;letter-spacing:.3em;border:1.5px solid var(--line);border-radius:12px;padding:12px;width:200px}
 button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:13px 26px;font-size:16px;margin-top:12px}
 .err{color:#b3261e;min-height:22px;margin-top:8px}
+#askB{position:fixed;right:16px;bottom:18px;z-index:5;margin:0;border-radius:999px;padding:12px 20px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#askS{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+#askS .sh{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:20px 18px 24px;max-width:560px;margin:0 auto}
+#askS h3{margin:0 0 4px;font-size:18px}#askS p{margin:0 0 12px;color:var(--sub);font-size:13px}
+#askS textarea,#askS input{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px;letter-spacing:0;text-align:left}
+#askS textarea{height:110px;resize:none}#askS input{margin-top:8px}
+#askS .row{display:flex;gap:8px;justify-content:flex-end}#askS .row button{margin-top:12px}#askS .row .no{background:#eceae5;color:var(--ink)}
 </style>
 </head>
 <body>
 <header><b id="hT">강의 참여</b><span id="hP"></span></header>
 <main id="m"></main>
+<button id="askB" hidden>질문하기</button>
+<div id="askS" hidden><div class="sh"><h3>강사에게 질문</h3><p>이름 없이 보내도 됩니다. 강사 화면에 바로 전달됩니다.</p>
+<textarea id="askT" maxlength="300" placeholder="궁금한 점을 적어 주세요"></textarea><input id="askN" maxlength="20" placeholder="이름 (선택)">
+<div class="err" id="askE"></div><div class="row"><button class="no" id="askX">닫기</button><button id="askGo">보내기</button></div></div></div>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc, m = $('m');
-let code = new URLSearchParams(location.search).get('c') || '', key = '', tick = null, skew = 0, miss = 0, actOn = '';
+const Q0 = new URLSearchParams(location.search);
+let askAuto = Q0.get('ask') === '1';
+let code = Q0.get('c') || '', key = '', tick = null, skew = 0, miss = 0, actOn = '';
 
 function ask(err) {
-  key = ''; actOn = ''; $('hT').textContent = '강의 참여'; $('hP').textContent = '';
+  $('askB').hidden = true; key = ''; actOn = ''; $('hT').textContent = '강의 참여'; $('hP').textContent = '';
   m.innerHTML = `<div class="box" style="padding-top:14vh"><h2>참여 코드</h2><p style="color:var(--sub)">앞 화면에 보이는 4자리 숫자</p>
     <input id="cIn" inputmode="numeric" maxlength="4" value="${esc(code)}"><br><button id="cGo">들어가기</button><div class="err">${esc(err || '')}</div></div>`;
   $('cGo').onclick = () => { code = $('cIn').value.trim(); history.replaceState(null, '', '?c=' + code); poll(); };
@@ -46,6 +59,8 @@ function render(st) {
   const s = st.slide || {}, at = new Date(st.at).getTime() + skew;
   const k = !st.on ? 'end' : s.k === 'act' && s.url ? 'act:' + s.url : s.k === 'timer' ? 'timer:' + st.idx + st.at : 'wait';
   $('hT').textContent = st.title || '강의';
+  $('askB').hidden = !st.on;
+  if (askAuto && st.on) { askAuto = false; openAsk(); }
   const pos = st.on ? `${st.idx + 1} / ${st.total}` : '';
   if (!(actOn && s.k === 'timer' && st.on)) $('hP').textContent = pos;
   if (k === key) return; key = k; clearInterval(tick);
@@ -61,6 +76,16 @@ function render(st) {
     }
   } else if (!actOn) m.innerHTML = `<div class="box wait"><div class="dot"></div><h2>앞 화면을 봐 주세요</h2><p>활동이 시작되면 이 화면이 자동으로 바뀝니다.</p></div>`;
 }
+function openAsk() { $('askS').hidden = false; $('askE').textContent = ''; $('askN').value = localStorage.getItem('live_name') || ''; setTimeout(() => $('askT').focus(), 50); }
+$('askB').onclick = openAsk;
+$('askX').onclick = () => $('askS').hidden = true;
+$('askGo').onclick = async () => {
+  const b = $('askT').value.trim(); if (!b) { $('askE').textContent = '질문을 적어 주세요'; return; }
+  $('askGo').disabled = true;
+  try { await LP.rpc('live_ask', { p_code: code, p_body: b, p_name: $('askN').value.trim() }); localStorage.setItem('live_name', $('askN').value.trim()); $('askT').value = ''; $('askS').hidden = true; $('askB').textContent = '질문 보냄 ✓'; setTimeout(() => $('askB').textContent = '질문하기', 2500); }
+  catch (e) { $('askE').textContent = '보내지 못했습니다. 잠시 후 다시 시도해 주세요'; }
+  $('askGo').disabled = false;
+};
 async function poll() {
   if (!/^\d{4}$/.test(code)) return ask(code ? '4자리 숫자를 입력해 주세요' : '');
   try {

@@ -24,12 +24,20 @@ body:hover{cursor:default}
 #qr h1{font-size:5vh;margin:0 0 2vh}
 #hint{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);background:rgba(255,255,255,.12);padding:1vh 2vh;border-radius:1vh;font-size:15px;transition:opacity .4s}
 #end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:5vh;background:var(--accent)}
+#askC{position:fixed;left:2.4vw;bottom:3vh;z-index:3;display:flex;align-items:center;gap:1.4vh;background:rgba(255,255,255,.94);color:#111;border-radius:1.6vh;padding:1.2vh 1.8vh 1.2vh 1.2vh}
+#askC .qbox{padding:0;border-radius:0}#askC .qbox img,#askC .qbox canvas{width:13vh!important;height:13vh!important}
+#askC b{display:block;font-size:2.6vh}#askC span{font-size:1.8vh;color:#555}
+#qShow{position:fixed;left:6vw;right:6vw;bottom:6vh;z-index:4;background:#f5f5f7;color:#111;border-radius:2.4vh;padding:3.4vh 4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5);animation:qin .5s ease}
+#qShow small{display:block;font-size:2.2vh;font-weight:700;color:#2997ff;letter-spacing:.12em;margin-bottom:1vh}#qShow p{margin:0;font-size:4.6vh;font-weight:700;line-height:1.4;white-space:pre-wrap}#qShow i{display:block;font-style:normal;font-size:2.4vh;color:#666;margin-top:1.2vh}
+@keyframes qin{from{opacity:0}to{opacity:1}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="st"></div>
 <div id="qr" hidden><h1>휴대폰으로 참여하세요</h1><div class="join"><div class="qbox" id="qrq"></div><div class="c"><small>참여 코드</small><b id="qrc"></b><br><span id="qru"></span></div></div></div>
+<div id="askC" hidden><div class="qbox" id="askQ"></div><div><b>질문하기</b><span>QR을 찍으면 바로 질문할 수 있어요</span></div></div>
+<div id="qShow" hidden><small>QUESTION</small><p id="qBody"></p><i id="qName"></i></div>
 <div id="end" hidden>함께해 주셔서 감사합니다</div>
 <div id="hint">클릭하거나 F를 누르면 전체 화면 · ←/→ 넘기기 · Q 참여 QR</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -62,7 +70,15 @@ async function render() {
     f(); tick = setInterval(f, 250);
   }
 }
+let qaKey = '';
+function applyQa(qr, q) {
+  $('askC').hidden = !qr;
+  const k = q ? q.body + '|' + q.name : '';
+  if (k === qaKey) return; qaKey = k;
+  $('qShow').hidden = !q; if (q) { $('qBody').textContent = q.body; $('qName').textContent = q.name ? '— ' + q.name : ''; }
+}
 function apply(m) {
+  if (m.t === 'qa') { applyQa(m.qr, m.q); return; }
   if (m.t === 'end') { $('end').hidden = false; return; }
   if (m.t !== 'go') return;
   $('end').hidden = true;
@@ -85,12 +101,12 @@ setTimeout(() => $('hint').style.opacity = 0, 5000);
 addEventListener('resize', () => { clearTimeout(window._r); window._r = setTimeout(render, 150); });
 
 (async () => {
-  qrInto($('qrq'), 600); $('qrc').textContent = code; $('qru').textContent = joinUrl.replace(/^https?:\/\//, '');
+  qrInto($('qrq'), 600); new QRCode($('askQ'), { text: joinUrl + '&ask=1', width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); $('qrc').textContent = code; $('qru').textContent = joinUrl.replace(/^https?:\/\//, '');
   D = await LP.rpc('live_admin', { p_admin: LP.admin.get(), p_op: 'get', p_data: { id: did } }).catch(() => null);
   if (!D) { $('st').innerHTML = '<div class="pv"><h1>장표를 불러오지 못했습니다</h1><p>진행자 화면에서 송출 창을 다시 열어 주세요.</p></div>'; return; }
   ch.postMessage({ t: 'hello' });
   // 다른 기기에서 열었을 때를 대비해 서버 상태도 확인
-  const poll = async () => { const s = await LP.rpc('live_state', { p_code: code }).catch(() => null); if (s && s.idx !== idx && Date.now() - lastBc > 10000) apply({ t: 'go', idx: s.idx, qr: qrOn, at: Date.now() - (new Date(s.now) - new Date(s.at)) }); if (s && !s.on) apply({ t: 'end' }); };
+  const poll = async () => { const s = await LP.rpc('live_state', { p_code: code }).catch(() => null); if (s && s.idx !== idx && Date.now() - lastBc > 10000) apply({ t: 'go', idx: s.idx, qr: qrOn, at: Date.now() - (new Date(s.now) - new Date(s.at)) }); if (s && !s.on) apply({ t: 'end' }); if (s && Date.now() - lastBc > 10000) applyQa(s.ask_qr, s.q); };
   poll(); setInterval(poll, 4000);
 })();
 </script>
