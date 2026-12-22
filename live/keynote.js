@@ -35,7 +35,7 @@
 .kn em{font-style:normal;color:var(--kn-ac)}.kn[data-tone=act] p em{font-weight:800}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade var(--du,.7s) ease forwards;animation-delay:calc(var(--i,0)*var(--gp,.3s) + .1s)}
 .kn[data-spd=fast]{--du:.35s;--gp:.15s}.kn[data-spd=slow]{--du:1.2s;--gp:.6s}
-.kn[data-fx=cut] :is(.a,.z,.f){animation-duration:.01s}.kn[data-fx=cut] .whl svg{animation:none}.kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
+.kn[data-fx=cut] :is(.a,.z,.f){animation-duration:.01s}.kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
 @keyframes kn-up{from{opacity:0;translate:0 70px}to{opacity:1;translate:0 0}}
 @keyframes kn-zoom{from{opacity:0;scale:.75}to{opacity:1;scale:1}}
 @keyframes kn-wipe{from{opacity:1;clip-path:inset(-10% 110% -10% -10%)}to{opacity:1;clip-path:inset(-10%)}}
@@ -195,11 +195,13 @@
     });
   }
   // 플라이휠: 처음엔 천천히, 점점 빨라져 관성으로 돈다 (30초에 한 바퀴 → 2.5초에 한 바퀴)
-  function spinUp(root) {
+  // 플라이휠은 항목이 다 뜬 뒤(wait ms)에 돌기 시작한다. on이 false면 멈추고 처음 자리로
+  function spinUp(root, on, wait = 0) {
     const g = root.querySelector('.whl svg'); if (!g) return;
-    g.style.animation = 'none';
-    const t0 = performance.now() + 900, w0 = 12, w1 = 144, T = 14000; let a = 0, last = performance.now();
-    const f = now => { if (!g.isConnected) return; const dt = (now - last) / 1000; last = now;
+    const id = g._spin = (g._spin || 0) + 1; g.style.animation = 'none'; g.style.transform = '';
+    if (!on) return;
+    const t0 = performance.now() + wait, w0 = 12, w1 = 144, T = 14000; let a = 0, last = t0;
+    const f = now => { if (!g.isConnected || g._spin !== id) return; if (now < t0) return requestAnimationFrame(f); const dt = (now - last) / 1000; last = now;
       const p = Math.min(1, Math.max(0, (now - t0) / T)); a = (a + (w0 + (w1 - w0) * p * p) * dt) % 360;
       g.style.transform = `rotate(${a}deg)`; requestAnimationFrame(f); };
     requestAnimationFrame(f);
@@ -238,11 +240,13 @@
     if (opts.still || an.how === 'none') kn.querySelectorAll('.a,.z,.f').forEach(show);
     else if (an.how === 'click') { G.forEach((g, k) => k > cur ? g.forEach(hide) : (cur || cut) && g.forEach(show)); if (!cur) (G[0] || []).forEach(count); }
     else count(kn);
-    if (!opts.still && !cut) spinUp(kn);
+    // 마지막 항목이 다 뜨기까지 남은 시간
+    const left = () => Math.max(0, ...[...kn.querySelectorAll('.a,.z,.f')].map(x => { const c = getComputedStyle(x); return c.animationName === 'none' ? 0 : (parseFloat(c.animationDelay) + parseFloat(c.animationDuration)) * 1000; }));
+    if (!opts.still) spinUp(kn, cur === last, left());
     el._kn = { last, get cur() { return cur; }, to(n) {
       n = Math.max(0, Math.min(last, n)); if (n === cur) return;
       G.forEach((g, k) => { if (k > n) g.forEach(hide); else if (k > cur) g.forEach(x => { if (n - cur === 1 && !cut) { play(x); countUp(x); } else show(x); }); else if (n < cur) g.forEach(show); });
-      cur = n; } };
+      const was = cur === last; cur = n; if (was !== (n === last)) spinUp(kn, n === last, left()); } };
   }
   function markup(s, opts) {
     const img = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s.img || '') ? s.img : '';
