@@ -77,6 +77,12 @@
 .stp{font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:5px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:860px){#seAn .g{grid-template-columns:1fr 1fr 1fr}#seAn b{display:none}}
 .col label{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}.col input[type=color]{width:44px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}.col input[type=text]{width:92px;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+/* 활동 편집 */
+.ae-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.ae-ks button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}.ae-ks button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.ae-ks button:disabled{opacity:.5;cursor:default}
+.ae-ks b{display:block;font-size:13.5px}.ae-ks small{font-size:11.5px;opacity:.7}.ae-m{margin:6px 0;font-size:12.5px;color:var(--sub);line-height:1.5}.ae-m a{color:var(--accent);font-weight:700}
+#seBox:has(.ae-ks){display:grid;gap:10px}#seBox:has(.ae-ks) p,#seBox .ae-ks{margin:0}#seModal label.ck{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}#seModal label.ck input{width:auto;margin:0}
+.ae-o{display:grid;gap:6px;font-size:12.5px;color:var(--sub)}.ae-o>div{display:flex;gap:6px}.ae-o input{flex:1;min-width:0}.ae-o>div button{border:1px solid var(--line);background:#fff;border-radius:8px;width:38px;cursor:pointer;color:var(--sub)}.ae-o>div button:disabled{opacity:.3}.ae-o .btn{justify-self:start}
+@media(max-width:860px){.ae-ks{grid-template-columns:repeat(2,1fr)}}
 /* 편집 창: 크기·위치 고정, 왼쪽 입력 칸만 스크롤 */
 #seModal>.card{width:100%;max-width:1220px;height:min(820px,calc(100vh - 32px));height:min(820px,calc(100dvh - 32px));box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
 #seModal .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:18px;min-height:0}
@@ -183,6 +189,7 @@
 <script src="live.js?v=3"></script>
 <script src="keynote.js?v=24"></script>
 <script src="slideedit.js?v=9"></script>
+<script src="actedit.js?v=1"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
@@ -245,7 +252,7 @@ document.addEventListener('pointerdown', e => { if (popEl && !popEl.contains(e.t
 addEventListener('scroll', popX, { passive: true });
 document.addEventListener('keydown', e => { if (popEl && e.key === 'Escape') { e.stopPropagation(); popX(); } }, true);
 // at 자리에 새 장표 (저장해야 들어감)
-const addMenu = (btn, at) => pop(btn, [['글 장표', () => seOpen(at, { k: 'text', title: '', body: '' })], ['활동', () => seOpen(at, { k: 'act', label: '', url: '' }), '투표·게시판·카드'], ['타이머', () => seOpen(at, { k: 'timer', label: '', min: '5' })]]);
+const addMenu = (btn, at) => pop(btn, [['글 장표', () => seOpen(at, { k: 'text', title: '', body: '' })], ['활동', () => seOpen(at, { k: 'act', label: '', url: '' }), '투표·워드클라우드·게시판 등'], ['타이머', () => seOpen(at, { k: 'timer', label: '', min: '5' })]]);
 $('rAdd').onclick = () => addMenu($('rAdd'), D.slides.length ? idx + 1 : 0);
 $('rMore').onclick = () => pop($('rMore'), [
   ['PDF 장표 올리기', () => $('ePdf').click(), D.pdf_name || 'PPT는 PDF로 내보내서 올리기'],
@@ -484,7 +491,7 @@ async function preview(box, s, small, page) {
     box.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:#000"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과" style="width:1920px;height:1080px;border:0;transform:scale(${k});transform-origin:0 0"></iframe></div>`;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
   }
-  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `${s.desc ? s.desc + '\n' : ''}활동 · ${LV.actName(s.url)}${s.desc ? '' : '\n참여자 휴대폰이 자동으로 바뀝니다'}` }, { still: 1, page, tone: 'act' });
+  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `${s.desc ? s.desc + '\n' : ''}활동 · ${AE.name(s)}${s.desc ? '' : '\n참여자 휴대폰이 자동으로 바뀝니다'}` }, { still: 1, page, tone: 'act' });
   else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1, page, tone: 'act' });
 }
 function paint() {
@@ -650,7 +657,7 @@ function shrink(file) {
     if (u.length > 1400000) u = c.toDataURL('image/jpeg', .6); URL.revokeObjectURL(im.src); u.length > 1400000 ? no(new Error('사진이 너무 큽니다')) : ok(u); };
     im.onerror = () => no(new Error('사진을 읽지 못했습니다')); im.src = URL.createObjectURL(file); });
 }
-let seApi = null;
+let seApi = null, seAct = null, seBusy = false;
 function seOpen(i, fresh) {   // fresh: i 자리에 새로 넣을 장표
   seNew = !!fresh; seI = i; seS = JSON.parse(JSON.stringify(fresh || D.slides[i])); const s = seS;
   $('seH').textContent = seNew ? `새 ${kname[s.k]} 장표 (${i + 1}번 자리)` : `${i + 1} / ${D.slides.length} 장표 편집`;
@@ -662,12 +669,13 @@ function seOpen(i, fresh) {   // fresh: i 자리에 새로 넣을 장표
     $('seF').innerHTML = '<div id="seBox"></div><label style="display:grid;gap:4px;font-size:12.5px;color:var(--sub)">진행 메모 (진행자만 보임)<textarea id="seNote" rows="3" maxlength="3000"></textarea></label>';
     seApi = SE.mount($('seBox'), seS, later, shrink);
   } else {
-    $('seF').innerHTML = (s.k === 'act' ? `<label>활동 이름<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>설명 (화면에 제목 아래 표시)<input data-f="desc" value="${esc(s.desc || '')}" maxlength="200"></label><label>참여 링크<input data-f="url" value="${esc(s.url || '')}" placeholder="도구에서 만든 참여 링크 붙여넣기 (나중에 넣어도 됩니다)"></label>`
+    $('seF').innerHTML = (s.k === 'act' ? '<div id="seBox"></div>'
       : s.k === 'timer' ? `<label>무엇을 하는 시간인지<input data-f="label" value="${esc(s.label || '')}" maxlength="100"></label><label>분<input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}"></label>`
       : `<small class="sub">PDF ${s.p}쪽 · 내용은 PDF에서 고쳐 주세요</small>`) + '<label>진행 메모 (진행자만 보임)<textarea id="seNote" rows="10" maxlength="3000"></textarea></label>';
     $('seF').querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => { const k = inp.dataset.f;
-      if (k === 'url') seS.url = LV.actUrl(inp.value); else if (k === 'min') seS.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1))); else seS[k] = inp.value; later(); });
+      if (k === 'min') seS.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1))); else seS[k] = inp.value; later(); });
   }
+  seAct = s.k === 'act' ? AE.mount($('seBox'), seS, later) : null;
   $('seNote').value = s.note || ''; $('seNote').oninput = () => seS.note = $('seNote').value;
   const seq = async () => { pv(true); const k = $('sePv')._kn; if (s.k !== 'text' || !k || KN.anim(D, seS).how !== 'click') return;
     k.to(0); while (k === $('sePv')._kn && k.cur < k.last && !$('seModal').hidden) { await new Promise(r => setTimeout(r, 900)); if (k === $('sePv')._kn) k.to(k.cur + 1); } };
@@ -679,7 +687,9 @@ function seOpen(i, fresh) {   // fresh: i 자리에 새로 넣을 장표
   $('seModal').hidden = false; $('seF').scrollTop = 0; setTimeout(pv, 30);
 }
 async function seCommit() {
-  if (seS.k === 'act' && !seS.url && $('seF').querySelector('[data-f="url"]').value.trim()) { toast('참여 링크를 확인해 주세요', 1); return false; }
+  if (seBusy) return false; seBusy = true; const my = seS;
+  try { if (seAct && !await seAct.commit()) return false; } finally { seBusy = false; }
+  if (my !== seS || $('seModal').hidden) return false;
   if (seNew) { const cur = D.slides[idx]; D.slides.splice(seI, 0, seS); seNew = false; await deckSave(S ? cur : seS); return true; }
   if (JSON.stringify(seS) === JSON.stringify(D.slides[seI])) return true;
   const cur = seI === idx ? seS : D.slides[idx]; D.slides[seI] = seS; await deckSave(cur); return true;
