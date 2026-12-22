@@ -187,7 +187,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=25"></script>
+<script src="keynote.js?v=26"></script>
 <script src="slideedit.js?v=9"></script>
 <script src="actedit.js?v=1"></script>
 <script src="../lectures/lecgen.js"></script>
@@ -272,7 +272,7 @@ async function colSave(c) {
 }
 const postMain = () => ch && ch.postMessage({ t: 'opts', o: D.opts });
 // 애니메이션: 강의 전체는 opts.anim, 장표 하나만 다르게는 slide.an
-const ANS = { how: ['나타나는 방식', { auto: '자동으로 차례차례', click: '다음을 누를 때마다 하나씩', none: '한 번에 (애니메이션 없음)' }], fx: ['효과', { fade: '서서히 나타나기', up: '아래에서 올라오기', zoom: '커지면서 나타나기', wipe: '왼쪽부터 펼치기' }], spd: ['속도', { slow: '느리게', normal: '보통', fast: '빠르게' }] };
+const ANS = { how: ['나타나는 방식', { auto: '자동으로 차례차례', click: '다음을 누를 때마다 하나씩', none: '한 번에 (애니메이션 없음)' }], fx: ['효과', { fade: '서서히 나타나기', cut: '바로 나타내기 (PPT의 나타내기)', up: '아래에서 올라오기', zoom: '커지면서 나타나기', wipe: '왼쪽부터 펼치기' }], spd: ['속도', { slow: '느리게', normal: '보통', fast: '빠르게' }] };
 const anSel = (k, v, inherit) => `<label>${ANS[k][0]}<select data-an="${k}">${inherit ? `<option value="">전체 설정대로 (${ANS[k][1][KN.anim(D)[k]]})</option>` : ''}${Object.entries(ANS[k][1]).map(([x, n]) => `<option value="${x}" ${x === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
 const anBtn = () => $('rAn').textContent = `애니메이션 · ${{ auto: '자동', click: '하나씩', none: '없음' }[KN.anim(D).how]} ▾`;
 $('rAn').onclick = () => pop($('rAn'), m => {

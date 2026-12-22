@@ -35,7 +35,7 @@
 .kn em{font-style:normal;color:var(--kn-ac)}.kn[data-tone=act] p em{font-weight:800}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade var(--du,.7s) ease forwards;animation-delay:calc(var(--i,0)*var(--gp,.3s) + .1s)}
 .kn[data-spd=fast]{--du:.35s;--gp:.15s}.kn[data-spd=slow]{--du:1.2s;--gp:.6s}
-.kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
+.kn[data-fx=cut] :is(.a,.z,.f){animation-duration:.01s}.kn[data-fx=cut] .whl svg{animation:none}.kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
 @keyframes kn-up{from{opacity:0;translate:0 70px}to{opacity:1;translate:0 0}}
 @keyframes kn-zoom{from{opacity:0;scale:.75}to{opacity:1;scale:1}}
 @keyframes kn-wipe{from{opacity:1;clip-path:inset(-10% 110% -10% -10%)}to{opacity:1;clip-path:inset(-10%)}}
@@ -204,8 +204,8 @@
       g.style.transform = `rotate(${a}deg)`; requestAnimationFrame(f); };
     requestAnimationFrame(f);
   }
-  // 애니메이션 설정: 강의 전체는 deck.opts.anim, 장표 하나만 다르게는 s.an ({how: auto|click|none, fx: fade|up|zoom|wipe, spd: slow|normal|fast})
-  const AN = { how: ['auto', 'click', 'none'], fx: ['fade', 'up', 'zoom', 'wipe'], spd: ['normal', 'slow', 'fast'] };
+  // 애니메이션 설정: 강의 전체는 deck.opts.anim, 장표 하나만 다르게는 s.an ({how: auto|click|none, fx: fade|cut|up|zoom|wipe(cut은 효과 없이 바로 나타내기), spd: slow|normal|fast})
+  const AN = { how: ['auto', 'click', 'none'], fx: ['fade', 'cut', 'up', 'zoom', 'wipe'], spd: ['normal', 'slow', 'fast'] };
   function anim(deck, s) {
     const a = (deck && deck.opts && deck.opts.anim) || {}, b = (s && s.an) || {};
     return Object.fromEntries(Object.entries(AN).map(([k, L]) => [k, L.includes(b[k]) ? b[k] : L.includes(a[k]) ? a[k] : L[0]]));
@@ -230,17 +230,18 @@
   }
   function animate(el, kn, opts) {
     const an = opts.an || { how: 'auto', fx: 'fade', spd: 'normal' }, G = groups(kn), last = Math.max(0, G.length - 1);
+    const cut = an.fx === 'cut', count = x => cut || countUp(x);
     const show = x => { x.style.animation = 'none'; x.style.opacity = 1; }, hide = x => { x.style.animation = 'none'; x.style.opacity = 0; };
     const play = x => { x.style.animation = 'none'; x.style.opacity = ''; void x.offsetWidth; x.style.animation = ''; x.style.animationDelay = '0s'; };
     kn.dataset.fx = an.fx; kn.dataset.spd = an.spd;
     let cur = !opts.still && an.how === 'click' ? Math.max(0, Math.min(last, opts.step ?? last)) : last;
     if (opts.still || an.how === 'none') kn.querySelectorAll('.a,.z,.f').forEach(show);
-    else if (an.how === 'click') { G.forEach((g, k) => k > cur ? g.forEach(hide) : cur && g.forEach(show)); if (!cur) (G[0] || []).forEach(countUp); }
-    else countUp(kn);
-    if (!opts.still) spinUp(kn);
+    else if (an.how === 'click') { G.forEach((g, k) => k > cur ? g.forEach(hide) : (cur || cut) && g.forEach(show)); if (!cur) (G[0] || []).forEach(count); }
+    else count(kn);
+    if (!opts.still && !cut) spinUp(kn);
     el._kn = { last, get cur() { return cur; }, to(n) {
       n = Math.max(0, Math.min(last, n)); if (n === cur) return;
-      G.forEach((g, k) => { if (k > n) g.forEach(hide); else if (k > cur) g.forEach(x => { if (n - cur === 1) { play(x); countUp(x); } else show(x); }); else if (n < cur) g.forEach(show); });
+      G.forEach((g, k) => { if (k > n) g.forEach(hide); else if (k > cur) g.forEach(x => { if (n - cur === 1 && !cut) { play(x); countUp(x); } else show(x); }); else if (n < cur) g.forEach(show); });
       cur = n; } };
   }
   function markup(s, opts) {
