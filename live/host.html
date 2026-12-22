@@ -401,7 +401,8 @@ function paint() {
   $('rNote').textContent = (s && s.note) || '—';
   $('rJump').innerHTML = D.slides.map((x, i) => (SC.length > 1 && SC.find(c => c.at === i) ? `<div class="sec">${esc(SC.find(c => c.at === i).name)}</div>` : '') + `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
   $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
-  const on = $('rJump').querySelector('.on'); on && on.scrollIntoView({ block: 'nearest' });
+  const J = $('rJump'), on = J.querySelector('.on');
+  if (on) { const a = on.getBoundingClientRect(), b = J.getBoundingClientRect(); if (a.top < b.top) J.scrollTop += a.top - b.top; else if (a.bottom > b.bottom) J.scrollTop += a.bottom - b.bottom; }
 }
 let pgOn = localStorage.getItem('live_pg') !== '0';
 let hfOn = localStorage.getItem('live_hf') !== '0';
