@@ -31,7 +31,7 @@
 .sl .n{font-weight:800;color:var(--sub);text-align:center;padding-top:6px}
 .sl .th{width:180px;aspect-ratio:16/9;background:#eceae5;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12.5px;color:var(--sub);text-align:center;padding:6px}
 .sl .th canvas{max-width:100%;max-height:100%}
-.sl .th.k-act,.sl .th.k-timer{background:var(--m,#2997ff);color:var(--m-fg,#06142b);font-weight:700}
+.sl .th.k-act,.sl .th.k-timer{background:var(--m-bg,#2997ff);color:var(--m-fg,#fff);font-weight:700}
 .sl .f{display:grid;gap:6px}.sl .f input,.sl .f textarea{font-size:14px;padding:7px 10px}
 .sl .f small{color:var(--sub);font-size:12px}
 .sl .ops{display:flex;flex-direction:column;gap:4px}.sl .ops button{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:30px;height:28px}
@@ -187,7 +187,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=24"></script>
+<script src="keynote.js?v=25"></script>
 <script src="slideedit.js?v=9"></script>
 <script src="actedit.js?v=1"></script>
 <script src="../lectures/lecgen.js"></script>
@@ -301,7 +301,7 @@ function move(d) {
 }
 $('rCol').onclick = () => pop($('rCol'), m => {
   m.classList.add('col');
-  m.innerHTML = `<b>메인색</b><p>강조 글자와 활동·타이머 장표 배경에 씁니다. 글자색은 잘 읽히게 자동으로 맞춥니다.</p><div class="cs">${COLS.map(([c, n]) => { const t = KN.tones(c); return `<button data-c="${c}"><i><span style="color:${t['--m-on']}">강조</span><span style="background:${c};color:${t['--m-fg']}">활동</span></i>${n}</button>`; }).join('')}</div><label>직접 고르기 <input type="color" aria-label="색 고르기"><input type="text" maxlength="7" spellcheck="false" aria-label="색 코드"></label>`;
+  m.innerHTML = `<b>메인색</b><p>강조 글자와 활동·타이머 장표 배경에 씁니다. 글자색은 잘 읽히게 자동으로 맞춥니다.</p><div class="cs">${COLS.map(([c, n]) => { const t = KN.tones(c); return `<button data-c="${c}"><i><span style="color:${t['--m-on']}">강조</span><span style="background:${t['--m-bg']};color:${t['--m-fg']}">활동</span></i>${n}</button>`; }).join('')}</div><label>직접 고르기 <input type="color" aria-label="색 고르기"><input type="text" maxlength="7" spellcheck="false" aria-label="색 코드"></label>`;
   const [pk, tx] = m.querySelectorAll('input'), mark = c => { pk.value = c; tx.value = c.toUpperCase(); m.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === c)); };
   const set = c => { mark(c); colSave(c); };
   mark(KN.mainOf(D));

@@ -14,7 +14,7 @@ body:hover{cursor:default}
 #st canvas{display:block}
 .pv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7vh 8vw;box-sizing:border-box;text-align:center;background:#fff;color:#1d1d1f}
 .pv h1{font-size:6vh;margin:0 0 3vh;line-height:1.25;color:var(--accent)}.pv p{font-size:3.4vh;line-height:1.6;margin:0;white-space:pre-wrap;text-align:left;max-width:80vw}
-.pv.act,.pv.timer{background:var(--m,#2997ff);color:var(--m-fg,#06142b)}.pv.act h1,.pv.timer h1{color:inherit}.pv.act.res{background:#000}
+.pv.act,.pv.timer{background:var(--m-bg,#2997ff);color:var(--m-fg,#fff)}.pv.act h1,.pv.timer h1{color:inherit}.pv.act.res{background:#000}
 
 .pgn{position:fixed;right:3.6vw;bottom:4vh;font-size:2.4vh;font-weight:600;color:rgba(245,245,247,.5);font-variant-numeric:tabular-nums;z-index:2}.pv .big{font-size:24vh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .join{display:flex;align-items:center;gap:5vw;margin-top:3vh}
@@ -37,7 +37,7 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{displa
 .pv.res{padding:0}.pv.res iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.pv.res .rq{position:absolute;right:1.6vw;top:2vh;display:flex;align-items:center;gap:1.2vh;background:rgba(255,255,255,.94);color:#111;border-radius:1.4vh;padding:1vh 1.6vh 1vh 1vh;z-index:2}.pv.res .rq .qbox{padding:0;border-radius:0}.pv.res .rq .qbox img,.pv.res .rq .qbox canvas{width:10vh!important;height:10vh!important}.pv.res .rq b{display:block;font-size:2.8vh;letter-spacing:.1em}.pv.res .rq span{font-size:1.6vh;color:#555}
 .pv.act.sp{justify-content:flex-start;padding:5vh 4vw 4vh}.pv.act.sp h1{font-size:5vh;margin:0 0 1vh}.pv.act.sp .ds{margin:0 0 2.4vh;font-size:2.8vh}
 .sp .row{flex:1;min-height:0;width:100%;display:flex;gap:3vw;align-items:stretch}.sp .jn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;flex:0 0 auto}
-.sp .jn .qbox img,.sp .jn .qbox canvas{width:30vh!important;height:30vh!important}.sp .jn small{font-size:2.2vh;opacity:.7}.sp .jn b{display:block;font-size:8vh;letter-spacing:.14em;line-height:1}.sp .jn span{font-size:1.9vh;opacity:.7}
+.sp .jn .qbox img,.sp .jn .qbox canvas{width:30vh!important;height:30vh!important}.sp .jn small{font-size:2.2vh;color:var(--m-dim)}.sp .jn b{display:block;font-size:8vh;letter-spacing:.14em;line-height:1}.sp .jn span{font-size:1.9vh;color:var(--m-dim)}
 .sp .rf{flex:1;min-width:0;border:0;border-radius:2vh;height:100%}
 </style>
 </head>
@@ -51,7 +51,7 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{displa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=24"></script>
+<script src="keynote.js?v=25"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;

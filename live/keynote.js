@@ -21,7 +21,7 @@
 .kn{position:absolute;inset:0;overflow:hidden;background:var(--kn-bg)}
 .kn-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--kn-fg);font-family:Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;letter-spacing:-.02em}
 .kn[data-tone=navy]{--kn-bg:#1b2a4a;--kn-fg:#fff;--kn-dim:rgba(255,255,255,.55);--kn-ac:#E8A33D;--kn-card:rgba(255,255,255,.07)}
-.kn[data-tone=act]{--kn-bg:var(--m,#2997ff);--kn-fg:var(--m-fg,#06142b);--kn-dim:var(--m-dim,rgba(6,20,43,.78));--kn-ac:var(--m-ac,#fff);--kn-card:rgba(255,255,255,.2)}
+.kn[data-tone=act]{--kn-bg:var(--m-bg,#2997ff);--kn-fg:var(--m-fg,#fff);--kn-dim:var(--m-dim,#e6f2ff);--kn-ac:var(--m-ac,#fff);--kn-card:rgba(255,255,255,.2)}
 .kn[data-tone=black]{--kn-bg:#000;--kn-fg:#f5f5f7;--kn-dim:rgba(245,245,247,.5);--kn-ac:var(--m-on,#2997ff);--kn-card:rgba(255,255,255,.08)}
 .kn .sc{position:absolute;inset:0;padding:130px 170px;display:flex;flex-direction:column;justify-content:center}
 .kn .wimg .sc{right:860px;padding-right:40px}
@@ -32,7 +32,7 @@
 .kn .phb{position:absolute;inset:0}.kn .phb img{width:100%;height:100%;object-fit:cover;opacity:.42}
 .kn .wbg .sc{text-shadow:0 4px 30px rgba(0,0,0,.6)}.kn .yt{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px;position:relative;overflow:hidden;background:#111}.kn .ph .yt img,.kn .phf .yt img,.kn .phb .yt img,.kn .yt img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0}.kn .yt i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:84px;border-radius:24px;background:rgba(255,0,0,.9);color:#fff;font-style:normal;font-size:44px;display:flex;align-items:center;justify-content:center}.kn .phf .yt{width:1671px;max-width:100%}.kn .phb .yt{width:100%;height:100%;aspect-ratio:auto;border-radius:0;opacity:.42;pointer-events:none}.kn .lkc{display:flex;flex-direction:column;gap:16px;padding:48px;border-radius:24px;background:#1c1c1e;border:2px solid #2c2c2e;color:#f5f5f7;text-decoration:none;max-width:100%;box-sizing:border-box}.kn .lkc b{font-size:48px}.kn .lkc span{font-size:26px;color:#2997ff;word-break:break-all;line-height:1.4}.kn .phb .lkc{display:none}
 .kn .actr .sc:not(.whl){align-items:center;text-align:center}.kn .argt .sc:not(.whl){align-items:flex-end;text-align:right}.kn .argt .cover .eb,.kn .argt .part .eb{align-self:flex-end}.kn .actr .cover .eb,.kn .actr .part .eb{align-self:center}
-.kn em{font-style:normal;color:var(--kn-ac)}
+.kn em{font-style:normal;color:var(--kn-ac)}.kn[data-tone=act] p em{font-weight:800}
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade var(--du,.7s) ease forwards;animation-delay:calc(var(--i,0)*var(--gp,.3s) + .1s)}
 .kn[data-spd=fast]{--du:.35s;--gp:.15s}.kn[data-spd=slow]{--du:1.2s;--gp:.6s}
 .kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
@@ -287,18 +287,23 @@
   const MAIN = '#2997ff', rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const lum = c => c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
   const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-  const toward = (c, to, bg, min) => { let r = c; for (let k = 0; con(r, bg) < min && k < 1; ) { k += .05; r = c.map((v, i) => Math.round(v + (to[i] - v) * k)); } return `rgb(${r})`; };
-  // 어두운 색은 검은 장표에서 안 보이므로 색감을 지키며 밝힌다
-  const lift = c => { if (con(c, [0, 0, 0]) >= 5.5) return `rgb(${c})`;
-    const M = Math.max(...c), m = Math.min(...c), d = M - m, [r, g, b] = c; let l = (M + m) / 510;
-    const h = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4, s0 = d ? d / (255 - Math.abs(M + m - 255)) : 0, s = s0 < .1 ? s0 : Math.max(s0, .85);
-    const at = l => [0, 8, 4].map(n => { const k = (n + h * 2) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
-    while (con(at(l), [0, 0, 0]) < 7 && l < 1) l += .02; return `rgb(${at(l)})`; };
+  const css1 = c => `rgb(${c})`, W = [255, 255, 255], K0 = [0, 0, 0];
+  // 색감(색상)은 그대로 두고 밝기만 조절
+  const hue = c => { const M = Math.max(...c), m = Math.min(...c), d = M - m, [r, g, b] = c;
+    return { h: !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4, s: d ? d / (255 - Math.abs(M + m - 255)) : 0, l: (M + m) / 510 }; };
+  const hsl = (h, s, l) => [0, 8, 4].map(n => { const k = (n + h * 2) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
+  // bg 위에서 대비 min이 될 때까지 밝게(dir 1)·어둡게(dir -1)
+  const shift = (c, bg, min, dir, sat) => { let { h, s, l } = hue(c), r = c; if (con(r, bg) >= min) return r; if (sat && s >= .1) s = Math.max(s, sat);
+    while (con(r, bg) < min && l > 0 && l < 1) { l = Math.max(0, Math.min(1, l + dir * .01)); r = hsl(h, s, l); } return r; };
   const mainOf = deck => { const m = deck && deck.opts && deck.opts.main; return /^#[0-9a-f]{6}$/i.test(m || '') ? m.toLowerCase() : MAIN; };
+  // 배경색 하나로 제목·본문·강조색을 한 벌로 맞춘다
   function tones(hex) {
-    const c = rgb(hex), W = [255, 255, 255], K = [6, 20, 43], dark = con(c, K) >= con(c, W);
-    return { '--m': hex, '--m-fg': dark ? '#06142b' : '#fff', '--m-dim': dark ? 'rgba(6,20,43,.78)' : 'rgba(255,255,255,.78)',
-      '--m-ac': !dark || con(c, W) >= 2.8 ? '#fff' : '#06142b', '--m-on': lift(c), '--m-lt': toward(c, [0, 0, 0], [245, 245, 247], 2.7) };
+    const c = rgb(hex), light = con(c, W) >= 2.6;          // 흰 글자가 어울리는 색인지, 같은 색감의 짙은 글자가 어울리는 색인지
+    const bg = light ? shift(c, W, 3, -1) : c;            // 흰 글자가 또렷하도록 배경을 살짝만 짙게
+    const { h, s } = hue(bg), tint = hsl(h, s < .1 ? s : Math.max(s, .8), .94);
+    const fg = light ? W : shift(bg, bg, 8.5, -1), dim = light ? tint : shift(bg, bg, 6, -1);
+    return { '--m': hex, '--m-bg': css1(bg), '--m-fg': css1(fg), '--m-dim': css1(dim), '--m-ac': css1(fg),
+      '--m-on': css1(con(c, K0) >= 5.5 ? c : shift(c, K0, 7, 1, .85)), '--m-lt': css1(shift(c, [245, 245, 247], 2.7, -1)) };
   }
   const setMain = hex => Object.entries(tones(hex)).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
   window.KN = { render, plain, hf, anim, steps, mainOf, tones, setMain };
