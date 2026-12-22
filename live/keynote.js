@@ -188,6 +188,16 @@
       requestAnimationFrame(f);
     });
   }
+  // 플라이휠: 처음엔 천천히, 점점 빨라져 관성으로 돈다 (30초에 한 바퀴 → 2.5초에 한 바퀴)
+  function spinUp(root) {
+    const g = root.querySelector('.whl svg'); if (!g) return;
+    g.style.animation = 'none';
+    const t0 = performance.now() + 900, w0 = 12, w1 = 144, T = 14000; let a = 0, last = performance.now();
+    const f = now => { if (!g.isConnected) return; const dt = (now - last) / 1000; last = now;
+      const p = Math.min(1, Math.max(0, (now - t0) / T)); a = (a + (w0 + (w1 - w0) * p * p) * dt) % 360;
+      g.style.transform = `rotate(${a}deg)`; requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
   // el 안에 무대를 만들고 장표를 그린다. opts.tone: navy|black, opts.still: 애니메이션 없이, opts.progress: 0~1
   function render(el, s, opts = {}) {
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
@@ -208,7 +218,7 @@
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
     fit();
     if (opts.still) kn.querySelectorAll('.a,.z,.f').forEach(x => { x.style.animation = 'none'; x.style.opacity = 1; });
-    else countUp(kn);
+    else { countUp(kn); spinUp(kn); }
     return fit;
   }
   // 휴대폰용: 장면 표시는 빼고 글만
