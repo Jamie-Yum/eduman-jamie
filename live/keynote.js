@@ -311,5 +311,5 @@
       '--m-on': css1(con(c, K0) >= 5.5 ? c : shift(c, K0, 7, 1, .85)), '--m-lt': css1(shift(c, [245, 245, 247], 2.7, -1)) };
   }
   const setMain = hex => Object.entries(tones(hex)).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-  window.KN = { render, plain, hf, anim, steps, mainOf, tones, setMain };
+  window.KN = { css, render, plain, hf, anim, steps, mainOf, tones, setMain };
 })();

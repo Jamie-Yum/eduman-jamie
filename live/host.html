@@ -83,6 +83,13 @@
 #seBox:has(.ae-ks){display:grid;gap:10px}#seBox:has(.ae-ks) p,#seBox .ae-ks{margin:0}#seModal label.ck{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}#seModal label.ck input{width:auto;margin:0}
 .ae-o{display:grid;gap:6px;font-size:12.5px;color:var(--sub)}.ae-o>div{display:flex;gap:6px}.ae-o input{flex:1;min-width:0}.ae-o>div button{border:1px solid var(--line);background:#fff;border-radius:8px;width:38px;cursor:pointer;color:var(--sub)}.ae-o>div button:disabled{opacity:.3}.ae-o .btn{justify-self:start}
 @media(max-width:860px){.ae-ks{grid-template-columns:repeat(2,1fr)}}
+.undo{display:inline-flex;gap:4px}.undo .btn{padding-left:11px;padding-right:11px;font-size:16px;line-height:1}.undo .btn:disabled{opacity:.35;cursor:default}
+#lpToast.show button{pointer-events:auto}#lpToast button{margin-left:12px;border:0;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;background:#fff;color:#1d1d1f;cursor:pointer}
+#shareBox>.wide{width:min(720px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box}#shareBox .hdr{display:flex;justify-content:space-between;align-items:center}#shareBox h4{margin:16px 0 8px;font-size:14.5px}#shareBox .wide p{margin-bottom:10px}
+#shareBox .fm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#shareBox .fm button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}#shareBox .fm b{display:block;font-size:14px}#shareBox .fm small{font-size:11.5px;opacity:.7;line-height:1.4;display:block}#shareBox .fm button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#shareBox .rg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px;font-size:13px;font-weight:700}#exP{margin-right:auto;font-size:13px;color:var(--sub);align-self:center}
+#shareBox .ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:290px;overflow:auto;padding:4px;margin-bottom:12px}.tb{border:0;background:none;padding:0;font:inherit;cursor:pointer;min-width:0}.tb .fb{display:block;opacity:.55}.tb.on .fb{opacity:1;outline-color:#2997ff}.tb small{font-size:12px;color:var(--sub)}.tb.on small{color:var(--accent);font-weight:700}.tb.on small::before{content:'✓ '}
+@media(max-width:640px){#shareBox .fm{grid-template-columns:repeat(2,1fr)}}
 /* 편집 창: 크기·위치 고정, 왼쪽 입력 칸만 스크롤 */
 #seModal>.card{width:100%;max-width:1220px;height:min(820px,calc(100vh - 32px));height:min(820px,calc(100dvh - 32px));box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
 #seModal .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:18px;min-height:0}
@@ -118,8 +125,6 @@
 .pos.typing{color:#b3261e}
 .clock{font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:900px){.run{grid-template-columns:1fr}.sl{grid-template-columns:28px 1fr auto}.sl .th{grid-column:2;width:100%}.sl .f{grid-column:2}}
-#printBox{position:fixed;left:-30000px;top:0}#printBox .pp{width:1280px;height:720px;position:relative;overflow:hidden;background:#000}
-@media print{@page{size:1280px 720px;margin:0}html,body{margin:0!important;padding:0!important;background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#printBox){display:none!important}#printBox{position:static}#printBox .pp{break-after:page}}
 #shareBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#shareBox>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}#shareBox h3{margin:0 0 6px;font-size:18px}#shareBox p{margin:0 0 14px;font-size:13px;color:#6e6e73;line-height:1.6}#shareBox input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;font-size:13px;margin-bottom:12px}#shareBox .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}#shareBox .chips button{border:1px solid #d2d2d7;background:#f5f5f7;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}#shareBox .chips button:hover{border-color:#1b2a4a}#shareBox label.ck{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:0 0 6px}#shareBox label.ck input{width:auto;margin:0}#shareBox .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 </head>
@@ -135,7 +140,7 @@
   </section>
 
   <section id="vRun" hidden>
-    <div class="ebar"><button class="btn sm" id="rBack">← 목록</button><span class="tag" id="rMode"></span><input id="rTitle" maxlength="100" placeholder="강의 제목" title="눌러서 제목 고치기"><span class="saved" id="eSaved"></span><span class="clock lv" id="rClock" title="진행 시간"></span><button class="btn" id="rCol" aria-haspopup="menu" title="강조 글자와 활동·타이머 장표 배경에 쓰는 색"></button><button class="btn" id="rMore" aria-haspopup="menu">더보기 ▾</button><button class="btn lv" id="rScreen">송출 창 열기</button><button class="btn lv" id="rEnd">강의 끝내기</button><button class="btn pri pr" id="eRun">진행 시작 ▶</button></div>
+    <div class="ebar"><button class="btn sm" id="rBack">← 목록</button><span class="tag" id="rMode"></span><input id="rTitle" maxlength="100" placeholder="강의 제목" title="눌러서 제목 고치기"><span class="saved" id="eSaved"></span><span class="clock lv" id="rClock" title="진행 시간"></span><span class="undo"><button class="btn" id="rUndo" disabled>↶</button><button class="btn" id="rRedo" disabled>↷</button></span><button class="btn" id="rCol" aria-haspopup="menu" title="강조 글자와 활동·타이머 장표 배경에 쓰는 색"></button><button class="btn" id="rShare" title="공유 링크 · PDF · PNG · PPT · 오프라인 발표 파일">공유·다운로드</button><button class="btn" id="rMore" aria-haspopup="menu">더보기 ▾</button><button class="btn lv" id="rScreen">송출 창 열기</button><button class="btn lv" id="rEnd">강의 끝내기</button><button class="btn pri pr" id="eRun">진행 시작 ▶</button></div>
     <div class="warn" id="pdfWarn" hidden></div><input type="file" id="ePdf" accept="application/pdf" hidden>
     <div class="run">
       <div>
@@ -187,9 +192,10 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=27"></script>
+<script src="keynote.js?v=28"></script>
 <script src="slideedit.js?v=9"></script>
 <script src="actedit.js?v=1"></script>
+<script src="export.js?v=1"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
@@ -226,6 +232,7 @@ async function prep(id) {
 }
 // 준비 중·진행 중이 같은 화면을 씀 (S가 있으면 진행 중)
 function enter() {
+  H.reset();
   show('vRun'); $('vRun').classList.toggle('prep', !S);
   $('rMode').textContent = S ? '진행 중' : '준비 중'; $('rTitle').value = D.title; $('eSaved').textContent = '';
   $('eRun').textContent = live0 ? `이어서 진행 ▶ ${live0.code}` : '진행 시작 ▶';
@@ -258,8 +265,6 @@ $('rMore').onclick = () => pop($('rMore'), [
   ['PDF 장표 올리기', () => $('ePdf').click(), D.pdf_name || 'PPT는 PDF로 내보내서 올리기'],
   ['강의안에서 장표 만들기', lecOpen],
   ['머리글·바닥글 문구', hfOpen],
-  ['공유 링크', shareOpen, '외부인에게 보기 전용으로'],
-  ['PDF로 저장', savePdf, "인쇄 창에서 'PDF로 저장' 선택"],
   !S && live0 && ['새 코드로 시작', () => { if (confirm(`지금 코드 ${live0.code}은(는) 더 쓸 수 없게 됩니다. 새 코드로 시작할까요?`)) run(null); }, `지금 코드 ${live0.code}을(를) 닫고 새로`]]);
 // 메인색: 강의별로 opts.main에 저장
 const COLS = [['#2997ff', '하늘색'], ['#1b2a4a', '다크네이비'], ['#8b5cf6', '퍼플'], ['#f0569a', '핑크'], ['#ff6b57', '코랄'], ['#e8a33d', '앰버'], ['#22a06b', '그린'], ['#2cc5b0', '민트']];
@@ -267,7 +272,7 @@ const colBtn = () => { const c = KN.mainOf(D); KN.setMain(c); $('rCol').innerHTM
 async function colSave(c) {
   const d = D, old = d.opts; if (KN.mainOf(d) === c) { colBtn(); return; }
   d.opts = { ...old, main: c }; colBtn(); postMain();
-  try { await rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts }); toast('메인색을 저장했습니다'); }
+  try { await H.run(() => rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts })); toast('메인색을 저장했습니다'); }
   catch (e) { d.opts = old; if (D === d) { colBtn(); postMain(); } toast('색을 저장하지 못했습니다: ' + e.message, 1); }
 }
 const postMain = () => ch && ch.postMessage({ t: 'opts', o: D.opts });
@@ -282,7 +287,7 @@ $('rAn').onclick = () => pop($('rAn'), m => {
     m.innerHTML = `<b>전체 애니메이션</b><p>이 강의의 모든 글 장표에 적용됩니다. 한 장만 다르게 하려면 그 장표의 편집 창에서 고르세요.</p>${Object.keys(ANS).map(k => anSel(k, a[k])).join('')}${own.length ? `<p class="own">따로 설정한 장표: ${own.slice(0, 12).join(', ')}번${own.length > 12 ? ` 외 ${own.length - 12}장` : ''}</p><button class="btn sm" data-all>모든 장표를 전체 설정에 맞추기</button>` : ''}`;
     m.querySelectorAll('select').forEach(x => x.onchange = async () => {
       const d = D, old = d.opts; d.opts = { ...old, anim: { ...KN.anim(d), [x.dataset.an]: x.value } };
-      try { await rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts }); toast('전체 애니메이션을 저장했습니다'); }
+      try { await H.run(() => rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts })); toast('전체 애니메이션을 저장했습니다'); }
       catch (e) { d.opts = old; toast('저장하지 못했습니다: ' + e.message, 1); }
       if (D !== d) return; anBtn(); postMain(); step = S ? maxStep() : 0; post(); paint(); if (popEl === m) draw();
     });
@@ -363,7 +368,7 @@ let shown = false;   // 화면에 보이는 내용이 바뀌었으면 저장 뒤
 function dirty(vis) { shown = shown || !!vis; $('eSaved').textContent = '저장 중…'; clearTimeout(saveT); saveT = setTimeout(save, 1000); }
 async function save() {
   clearTimeout(saveT); saveT = null; const v = shown; shown = false;
-  try { await op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name || '', slides: D.slides }); $('eSaved').textContent = '저장됨'; if (v && ch) ch.postMessage({ t: 'deck', idx }); return true; }
+  try { await H.run(putDeck, { typing: 1 }); $('eSaved').textContent = '저장됨'; if (v && ch) ch.postMessage({ t: 'deck', idx }); return true; }
   catch (e) { shown = v; $('eSaved').textContent = '저장 실패'; toast('저장 실패: ' + e.message, 1); return false; }
 }
 $('ePdf').onchange = async () => {
@@ -375,7 +380,7 @@ $('ePdf').onchange = async () => {
     await LV.pdfPut(D.id, file.name, data); LV.drop(D.id);
     const cur = D.slides[idx], kept = D.slides.filter(s => s.k !== 'pdf' || +s.p <= N), have = new Set(kept.filter(s => s.k === 'pdf').map(s => +s.p));
     for (let p = 1; p <= N; p++) if (!have.has(p)) kept.push({ k: 'pdf', p: String(p) });
-    D.slides = kept; D.pdf_name = file.name; await deckSave(cur); pdfWarn();
+    D.slides = kept; D.pdf_name = file.name; await deckSave(cur); H.reset(1); pdfWarn();
   } catch (e) { toast('PDF를 읽지 못했습니다: ' + e.message, 1); }
 };
 async function run(live) { if (saveT && !await save()) return; start(D.id, live); }
@@ -511,31 +516,63 @@ let pgOn = localStorage.getItem('live_pg') !== '0';
 let hfOn = localStorage.getItem('live_hf') !== '0';
 const hfBtn = () => { $('rHf').textContent = hfOn ? '머리글 끄기' : '머리글 켜기'; $('rHf').classList.toggle('pri', !hfOn); };
 const pgBtn = () => { $('rPg').textContent = pgOn ? '쪽 번호 끄기' : '쪽 번호 켜기'; $('rPg').classList.toggle('pri', !pgOn); };
-async function savePdf() {
-  const B = $('printBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'printBox' }));
-  B.innerHTML = ''; toast('PDF 준비 중…');
-  for (let i = 0; i < D.slides.length; i++) { const p = document.createElement('div'); p.className = 'pp'; B.appendChild(p); await preview(p, D.slides[i], 1, pgOn ? `${i + 1} / ${D.slides.length}` : ''); }
-  await new Promise(r => setTimeout(r, 500));
-  const t = document.title; document.title = D.title || '슬라이드'; print(); document.title = t; B.innerHTML = '';
-}
+// ---------- 공유·다운로드 ----------
+const FMT = { pdf: ['PDF', '한 장에 한 쪽 · 인쇄, 배포용'], png: ['PNG 그림', '여러 장이면 ZIP으로 묶음'], pptx: ['PPT', '장표가 그림으로 들어가 글자는 못 고침'], html: ['오프라인 발표 파일', '인터넷 없이 브라우저로 발표 · 애니메이션 그대로'] };
 async function shareOpen() {
-  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' }));
-  const call = on => rpc('live_share_admin', { p_admin: admin.get(), p_id: D.id, p_on: on });
-  const draw = t => {
-    const url = t ? new URL('view.html?t=' + t, location.href).href : '';
-    B.innerHTML = `<div><h3>장표 공유 링크</h3><p>${t ? '링크를 받은 사람은 장표를 넘겨 보기만 할 수 있습니다. 진행 메모·활동 참여 링크는 보이지 않고, 편집하면 바로 반영됩니다.' : '외부인에게 보기 전용 링크로 장표를 보여 줄 수 있습니다. 진행 메모·활동 참여 링크는 빠집니다.'}</p>${t ? `<input readonly value="${esc(url)}">` : ''}<div class="r">${t ? '<button class="btn sm" data-a="off">공유 끄기</button><button class="btn sm" data-a="open">열어 보기</button><button class="btn pri" data-a="copy">링크 복사</button>' : '<button class="btn pri" data-a="on">링크 만들기</button>'}<button class="btn sm" data-a="x">닫기</button></div></div>`;
-    B.onclick = async e => {
-      const a = e.target.dataset?.a; if (e.target === B || a === 'x') { B.remove(); return; }
-      try {
-        if (a === 'on') draw(await call(true));
-        else if (a === 'off') { if (confirm('공유를 끄면 지금 링크는 더 이상 열리지 않습니다. 끌까요?')) { await call(false); draw(null); toast('공유를 껐습니다'); } }
-        else if (a === 'copy') { await navigator.clipboard.writeText(url).catch(() => { B.querySelector('input').select(); document.execCommand('copy'); }); toast('링크를 복사했습니다'); }
-        else if (a === 'open') open(url, '_blank');
-      } catch (err) { toast(err.message, 1); }
-    };
+  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' })), d = D, n = d.slides.length;
+  const call = on => rpc('live_share_admin', { p_admin: admin.get(), p_id: d.id, p_on: on });
+  let fmt = localStorage.getItem('live_fmt'); if (!FMT[fmt]) fmt = 'pdf';
+  let all = true, last = -1, busy = false, stop = false; const pick = new Set([idx]);
+  B.innerHTML = `<div class="wide"><div class="hdr"><h3>공유·다운로드</h3><button class="btn sm" data-a="x">닫기</button></div>
+    <h4>공유 링크</h4><div id="exLink"><p>불러오는 중…</p></div>
+    <h4>다운로드</h4><div class="fm">${Object.entries(FMT).map(([k, [a, b]]) => `<button data-fmt="${k}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
+    <div class="rg"><span class="seg"><button data-all="1">전체 ${n}장</button><button data-all="">골라서</button></span><span id="exN"></span><span id="exSel"><button class="btn sm" data-a="every">모두 선택</button> <button class="btn sm" data-a="none">모두 해제</button></span></div>
+    <div class="ths" id="exTh"></div><label class="ck" id="exNote"><input type="checkbox" checked>진행 메모를 발표자 노트로 넣기</label><p id="exTip"></p>
+    <div class="r"><span id="exP"></span><button class="btn pri" data-a="go"></button></div></div>`;
+  const ui = () => {
+    B.querySelectorAll('[data-fmt]').forEach(b => { b.classList.toggle('on', b.dataset.fmt === fmt); b.disabled = busy; });
+    B.querySelectorAll('[data-all]').forEach(b => { b.classList.toggle('on', !!b.dataset.all === all); b.disabled = busy; });
+    $('exTh').hidden = $('exSel').hidden = all; $('exN').textContent = all ? '' : `${pick.size}장 선택`; $('exNote').hidden = fmt !== 'pptx';
+    B.querySelectorAll('.tb').forEach(t => { const on = pick.has(+t.dataset.i); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
+    $('exTip').textContent = fmt === 'html' ? '받은 파일을 두 번 클릭하면 열립니다. ←/→로 넘기고 F로 전체 화면. 투표·게시판은 제목만 나오고, 진행 메모는 들어가지 않습니다.' : '애니메이션은 다 뜬 상태로, 투표·게시판은 제목 화면으로 들어갑니다.' + (fmt === 'pdf' ? ' 글자를 검색하거나 복사할 수는 없습니다.' : '');
+    const g = B.querySelector('[data-a="go"]'); g.textContent = busy ? '그만두기' : `${FMT[fmt][0]} 받기`; g.disabled = !busy && !all && !pick.size;
   };
-  try { draw(await call(null)); } catch (err) { toast(err.message, 1); }
+  const link = t => {
+    const url = t ? new URL('view.html?t=' + t, location.href).href : '';
+    $('exLink').innerHTML = `<p>${t ? '링크를 받은 사람은 장표를 넘겨 보기만 할 수 있습니다. 진행 메모·활동 참여 링크는 보이지 않고, 편집하면 바로 반영됩니다.' : '외부인에게 보기 전용 링크로 장표를 보여 줄 수 있습니다. 진행 메모·활동 참여 링크는 빠집니다.'}</p>${t ? `<input readonly value="${esc(url)}">` : ''}<div class="r">${t ? '<button class="btn sm" data-a="off">공유 끄기</button><button class="btn sm" data-a="open">열어 보기</button><button class="btn sm" data-a="copy">링크 복사</button>' : '<button class="btn sm" data-a="on">링크 만들기</button>'}</div>`;
+  };
+  const thumbs = () => { if ($('exTh').childElementCount) return;
+    $('exTh').innerHTML = d.slides.map((s, i) => `<button class="tb" data-i="${i}" title="${i + 1}번"><span class="fb"></span><small>${i + 1}</small></button>`).join('');
+    B.querySelectorAll('.tb').forEach(t => preview(t.firstChild, d.slides[+t.dataset.i], 1)); };
+  async function make() {
+    const P = $('exP'), picks = all ? d.slides.map((_, i) => i) : [...pick].sort((a, b) => a - b); busy = true; stop = false; ui(); P.textContent = '준비 중…';
+    try {
+      const r = await EX.make(d, picks, fmt, { page: pgOn, hf: hfOn, notes: $('exNote').querySelector('input').checked, on: (k, m) => P.textContent = k < m ? `${k + 1} / ${m}장 만드는 중…` : '파일로 묶는 중…', stop: () => stop || !B.isConnected });
+      if (r) { EX.save(r); P.textContent = `받았습니다 (${r.blob.size > 1e6 ? (r.blob.size / 1048576).toFixed(1) + 'MB' : Math.ceil(r.blob.size / 1024) + 'KB'})${r.miss ? ` · 사진 ${r.miss}개는 가져오지 못해 빠졌습니다` : ''}${r.nofont ? ' · 글꼴을 가져오지 못해 기본 글꼴로 나옵니다' : ''}`; } else P.textContent = '그만두었습니다';
+    } catch (e) { P.textContent = ''; toast('만들지 못했습니다: ' + (e.message || e), 1); }
+    busy = false; if (B.isConnected) ui();
+  }
+  B.onclick = async e => {
+    const b = e.target.closest('button'), a = b && b.dataset.a;
+    if (e.target === B && !busy || a === 'x') { stop = true; B.remove(); return; }
+    if (!b) return;
+    if (b.dataset.fmt) { fmt = b.dataset.fmt; localStorage.setItem('live_fmt', fmt); $('exP').textContent = ''; return ui(); }
+    if ('all' in b.dataset) { all = !!b.dataset.all; ui(); if (!all) thumbs(); return ui(); }
+    if (b.classList.contains('tb')) { if (busy) return; const i = +b.dataset.i, on = !pick.has(i);   // Shift+클릭은 사이의 장표까지
+      for (let k = e.shiftKey && last >= 0 ? Math.min(last, i) : i; k <= (e.shiftKey && last >= 0 ? Math.max(last, i) : i); k++) on ? pick.add(k) : pick.delete(k); last = i; return ui(); }
+    if (a === 'every' || a === 'none') { if (busy) return; pick.clear(); if (a === 'every') d.slides.forEach((_, i) => pick.add(i)); return ui(); }
+    if (a === 'go') { if (busy) stop = true; else make(); return; }
+    try {
+      if (a === 'on') link(await call(true));
+      else if (a === 'off') { if (confirm('공유를 끄면 지금 링크는 더 이상 열리지 않습니다. 끌까요?')) { await call(false); link(null); toast('공유를 껐습니다'); } }
+      else if (a === 'copy') { const x = $('exLink').querySelector('input'); await navigator.clipboard.writeText(x.value).catch(() => { x.select(); document.execCommand('copy'); }); toast('링크를 복사했습니다'); }
+      else if (a === 'open') open($('exLink').querySelector('input').value, '_blank');
+    } catch (err) { toast(err.message, 1); }
+  };
+  ui();
+  try { const t = await call(null); if (B.isConnected) link(t); } catch (err) { if (B.isConnected) $('exLink').innerHTML = `<p>${esc(err.message)}</p>`; }
 }
+$('rShare').onclick = shareOpen;
 $('rHf').onclick = () => { hfOn = !hfOn; localStorage.setItem('live_hf', hfOn ? '1' : '0'); hfBtn(); post(); paint(); };
 function hfOpen() {
   const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' }));
@@ -552,7 +589,7 @@ function hfOpen() {
     if (t.dataset.k) { v(t.dataset.k).value = t.dataset.t; on(t.dataset.k).checked = true; return; }
     if (t.dataset.a !== 'save') return;
     const n = { ...D.opts, hd: v('hd').value.trim(), ft: v('ft').value.trim(), hdOn: on('hd').checked, ftOn: on('ft').checked };
-    try { D.opts = await rpc('live_opts', { p_admin: admin.get(), p_id: D.id, p_opts: n }); B.remove(); toast('저장했습니다');
+    try { await H.run(async () => { D.opts = await rpc('live_opts', { p_admin: admin.get(), p_id: D.id, p_opts: n }); }, { late: 1 }); B.remove(); toast('저장했습니다');
       ch && ch.postMessage({ t: 'deck', idx }); if (!$('vRun').hidden) { paint(); filmFor = null; filmDraw(); } }
     catch (err) { toast(err.message, 1); }
   };
@@ -568,7 +605,7 @@ $('rEnd').onclick = async () => { if (!confirm('강의를 끝낼까요? 참여�
 $('rBack').onclick = async () => { if (saveT && !await save()) return; ch && ch.close(); ch = null; S = null; list(); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && (e.target === $('rNote') || e.target === $('rTitle'))) return e.target.blur();   // 메모·제목에서 Esc → 다시 키보드로 넘기기
-  if ($('vRun').hidden || !$('seModal').hidden || e.target.closest('input,textarea')) return;
+  if ($('vRun').hidden || !$('seModal').hidden || e.target.closest('input,textarea,#shareBox')) return;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); move(1); }
   if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1); }
   if (e.key === 'q' || e.key === 'Q') $('rQr').click();
@@ -631,23 +668,93 @@ function gridBind() {
     el.ondrop = e => { e.preventDefault(); el.classList.remove('over'); if (from != null && from !== i) moveSlide(from, i); from = null; };
   });
 }
-async function deckSave(cur) {
-  clearTimeout(saveT); saveT = null; shown = false;
-  try { await op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name || '', slides: D.slides }); $('eSaved').textContent = '저장됨'; }
-  catch (e) { toast('저장 실패: ' + (e.message || e), 1); D = await op('get', { id: D.id }); }
-  let n = cur ? D.slides.indexOf(cur) : -1; if (n < 0) n = Math.min(idx, D.slides.length - 1);
+const putDeck = () => op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name || '', slides: D.slides });
+// ---------- 되돌리기 ----------
+// 저장이 끝날 때마다 바로 전 상태를 쌓는다 (이 창에서만, 최근 20단계). 무엇이 바뀌었는지는 앞뒤 상태를 비교해 알아낸다
+const H = {
+  id: null, undo: [], redo: [], base: null, n: 0, q: 0, done: 0, busy: false,
+  canon: v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x),
+  snap() { const old = new Map(((this.base || {}).s || []).map(x => [x, x])); return { t: D.title || '', o: this.canon(D.opts || {}), s: D.slides.map(x => { const c = this.canon(x); return old.get(c) || c; }) }; },
+  same: (a, b) => a.t === b.t && a.o === b.o && a.s.length === b.s.length && a.s.every((x, i) => x === b.s[i]),
+  diff: (a, b) => { let i = 0; while (i < a.s.length && i < b.s.length && a.s[i] === b.s[i]) i++; return i; },
+  what(a, b) {
+    if (a.o !== b.o) { const x = JSON.parse(a.o), y = JSON.parse(b.o); return x.main !== y.main ? '메인색 변경' : this.canon(x.anim) !== this.canon(y.anim) ? '전체 애니메이션 변경' : '머리글·바닥글 변경'; }
+    const n = b.s.length - a.s.length, i = this.diff(a, b) + 1;
+    if (n) return Math.abs(n) > 1 ? `장표 ${Math.abs(n)}장 ${n > 0 ? '추가' : '삭제'}` : `${i}번 장표 ${n > 0 ? '추가' : '삭제'}`;
+    const m = a.s.filter((x, k) => x !== b.s[k]).length;
+    if (!m) return '강의 제목 수정';
+    if (m === 1) return `${i}번 장표 수정`;
+    const p = [...a.s].sort(), q = [...b.s].sort(); return p.every((x, k) => x === q[k]) ? '장표 순서 이동' : `장표 ${m}장 수정`;
+  },
+  // 같은 강의를 다시 연 것이고 내용이 그대로면 기록을 이어 간다
+  reset(force) { const s = this.snap(); if (force || this.id !== D.id || !this.base || !this.same(s, this.base)) { this.id = D.id; this.undo = []; this.redo = []; this.base = s; } this.btn(); },
+  // 저장 함수를 돌리고, 성공하면 기록한다. late: 저장이 끝나야 새 내용을 아는 경우
+  async run(fn, { typing, late } = {}) {
+    const id = D.id, q = ++this.q; let s = this.snap(); this.n++;
+    try { await fn(); } finally { this.n--; }
+    if (D.id !== id || this.id !== id || q < this.done) return; this.done = q; if (late) s = this.snap(); if (this.same(s, this.base)) return;
+    const w = this.what(this.base, s), l = this.undo[this.undo.length - 1];
+    if (typing && l && l.typing && l.w === w && !this.redo.length && Date.now() - l.at < 15000) l.at = Date.now();   // 이어서 쓴 글은 한 단계로
+    else { this.undo.push({ w, s: this.base, typing, at: Date.now() }); this.undo = this.undo.slice(-20); }
+    this.redo = []; this.base = s; this.btn();
+  },
+  btn() {
+    [['rUndo', this.undo, '되돌리기', 'Ctrl+Z', '되돌릴'], ['rRedo', this.redo, '다시 실행', 'Ctrl+Y', '다시 실행할']].forEach(([b, L, n, k, z]) => { const l = L[L.length - 1]; $(b).disabled = !l; $(b).title = l ? `${n}: ${l.w} (${k})` : `${z} 것이 없습니다`; $(b).setAttribute('aria-label', $(b).title); });
+  },
+  async go(back) {
+    if (this.busy) return; this.busy = true;
+    try {
+      popX(); if (saveT && !await save()) return;
+      while (this.n) await new Promise(r => setTimeout(r, 40));
+      const A = back ? this.undo : this.redo, B = back ? this.redo : this.undo, e = A[A.length - 1], d = D; if (!e) return;
+      const from = this.base, to = e.s, old = { title: d.title, slides: d.slides, opts: d.opts };
+      if (S && !to.s.length) return toast('진행 중에는 장표를 모두 없앨 수 없습니다', 1);
+      // 진행 중이면 지금 송출 중인 장표에 머물고, 준비 중이면 바뀐 장표로 간다
+      const at = to.s[idx] === from.s[idx] ? idx : to.s.indexOf(from.s[idx]), i = S ? (at >= 0 ? at : idx) : from.s.length === to.s.length && from.s.every((x, k) => x === to.s[k]) ? idx : this.diff(from, to);
+      A.pop(); B.push({ w: e.w, s: from, at: 0 }); this.base = to; this.btn();
+      d.title = to.t; d.slides = to.s.map(x => JSON.parse(x)); d.opts = JSON.parse(to.o);
+      try {
+        if (from.t !== to.t || from.s !== to.s && !this.same({ ...from, o: '' }, { ...to, o: '' })) await putDeck();
+        if (from.o !== to.o) await rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts });
+      } catch (x) { Object.assign(d, old); B.pop(); A.push(e); this.base = from; this.btn(); return toast('되돌리지 못했습니다: ' + x.message, 1); }
+      if (D !== d) return;
+      $('rTitle').value = D.title; colBtn(); anBtn(); postMain(); await redraw(Math.min(i, D.slides.length - 1)); pdfWarn();
+      const act = from.s.length === to.s.length && to.s.some((x, k) => x !== from.s[k] && JSON.parse(x).k === 'act') && / 수정$/.test(e.w);
+      toast(`${back ? '되돌렸습니다' : '다시 실행했습니다'}: ${e.w}${act ? ' (도구의 질문·선택지는 그대로입니다)' : ''}`);
+    } finally { this.busy = false; }
+  },
+};
+$('rUndo').onclick = () => H.go(true); $('rRedo').onclick = () => H.go(false);
+document.addEventListener('keydown', e => {   // 글 칸 안에서는 브라우저의 글자 되돌리기를 그대로 쓴다
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || $('vRun').hidden || e.target.closest('input,textarea,select') || ['seModal', 'lecModal', 'qrModal'].some(x => !$(x).hidden) || $('shareBox')) return;
+  const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+  e.preventDefault(); H.go(k === 'z' && !e.shiftKey);
+});
+function undoToast(msg) {   // 안내 옆에 되돌리기 버튼 (6초)
+  const l = H.undo[H.undo.length - 1]; toast(msg); const t = $('lpToast'); if (!l || !t) return;
+  t.appendChild(Object.assign(document.createElement('button'), { textContent: '되돌리기', onclick: () => { t.className = ''; if (H.undo[H.undo.length - 1] === l) H.go(true); } }));
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 6000);
+}
+async function redraw(n) {
   const keep = S ? step : 0; idx = -1; filmFor = null; await go(n, true, keep); filmDraw();
   ch && ch.postMessage({ t: 'deck', idx: n });
+}
+async function deckSave(cur) {
+  let ok = true; clearTimeout(saveT); saveT = null; shown = false;
+  try { await H.run(putDeck); $('eSaved').textContent = '저장됨'; }
+  catch (e) { ok = false; toast('저장 실패: ' + (e.message || e), 1); D = await op('get', { id: D.id }); }
+  let n = cur ? D.slides.indexOf(cur) : -1; if (n < 0) n = Math.min(idx, D.slides.length - 1);
+  await redraw(n); return ok;
 }
 function moveSlide(a, b) {
   if (b < 0 || b >= D.slides.length || a === b) return;
   const cur = D.slides[idx], [x] = D.slides.splice(a, 1); D.slides.splice(b, 0, x); deckSave(cur);
 }
-function delSlide(i) {
+async function delSlide(i) {
   if (D.slides.length < 2) return toast('마지막 한 장은 지울 수 없습니다', 1);
   const s = D.slides[i]; if (!confirm(`${i + 1}번 장표를 지울까요?`)) return;
   const cur = i === idx ? D.slides[i + 1] || D.slides[i - 1] : D.slides[idx];
-  D.slides.splice(i, 1); $('seModal').hidden = true; deckSave(cur);
+  D.slides.splice(i, 1); $('seModal').hidden = true; if (await deckSave(cur)) undoToast(`${i + 1}번 장표를 지웠습니다`);
 }
 let seI = -1, seS = null, seNew = false;
 function shrink(file) {
