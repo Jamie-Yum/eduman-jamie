@@ -31,7 +31,7 @@
 .sl .n{font-weight:800;color:var(--sub);text-align:center;padding-top:6px}
 .sl .th{width:180px;aspect-ratio:16/9;background:#eceae5;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12.5px;color:var(--sub);text-align:center;padding:6px}
 .sl .th canvas{max-width:100%;max-height:100%}
-.sl .th.k-act{background:var(--accent);color:#fff;font-weight:700}.sl .th.k-timer{background:#fff4e5;color:#8a5300;font-weight:700}
+.sl .th.k-act,.sl .th.k-timer{background:var(--m,#2997ff);color:var(--m-fg,#06142b);font-weight:700}
 .sl .f{display:grid;gap:6px}.sl .f input,.sl .f textarea{font-size:14px;padding:7px 10px}
 .sl .f small{color:var(--sub);font-size:12px}
 .sl .ops{display:flex;flex-direction:column;gap:4px}.sl .ops button{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:30px;height:28px}
@@ -44,7 +44,7 @@
 .pv h2{margin:0 0 .4em;font-size:clamp(18px,3vw,38px)}.pv p{margin:0;white-space:pre-wrap;font-size:clamp(13px,1.6vw,20px);opacity:.85;text-align:left}
 .pv.act{background:var(--accent)}.pv.timer{background:#fff4e5;color:#8a5300}.pv .big{font-size:clamp(40px,9vw,110px);font-weight:800}
 .ctl{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
-.film{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 8px;scroll-behavior:smooth}
+.film{display:flex;gap:14px;overflow-x:auto;padding:6px 6px 10px;margin:0 0 8px;scroll-behavior:smooth}
 .film .fi{flex:none;width:176px}.film .sec{flex:none;writing-mode:vertical-rl;font-size:11.5px;font-weight:800;color:var(--accent);padding:4px 2px;border-left:2px solid var(--accent);opacity:.8;max-height:100px;overflow:hidden}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 20px;margin:6px 0 14px}
 .gridh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px}.gridh b{font-size:15px}.gridh small{color:var(--sub);font-size:12.5px;flex:1;min-width:180px}
@@ -53,15 +53,30 @@
 @media(hover:none){.grid .plus,.grid .tools{opacity:1}}
 .grid .sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:800;color:var(--accent);margin-top:8px}.grid .sec:first-child{margin-top:0}.grid .sec::after{content:'';flex:1;height:1.5px;background:var(--accent);opacity:.25}
 .fi{cursor:pointer;min-width:0}
-.fb{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:-1px}
+.fb{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
 .fi.on .fb{outline-color:#2997ff}.fi:hover .fb{outline-color:#9cc8ff}
-.fi small{display:block;font-size:12px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi small{display:block;font-size:12px;color:var(--sub);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi.on small{color:var(--accent);font-weight:700}
 .pvpg{position:absolute;right:3.6%;bottom:4%;font-size:12px;font-weight:600;color:rgba(255,255,255,.55)}
 .grid .fi{position:relative}.grid .fi.drag{opacity:.35}.grid .fi.over .fb{outline-color:#f5a524}
 .grid .tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;z-index:2;opacity:0;transition:opacity .15s}.grid .fi:hover .tools{opacity:1}
 .grid .tools button{border:0;background:rgba(255,255,255,.92);color:#1b2a4a;border-radius:6px;font-size:12px;font-weight:700;padding:3px 7px;cursor:pointer}.grid .tools button.x{color:#b3261e}
 .grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
+/* 메인색 메뉴 */
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--m,#2997ff);vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.popm.col{width:328px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:14px}
+.col b{font-size:14px}.col p{margin:4px 0 10px;font-size:12.5px;color:var(--sub);line-height:1.5}
+.col .cs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.popm.col .cs button{display:block;width:auto;padding:0;border:0;background:none;text-align:center;font-size:12px;font-weight:600;cursor:pointer;border-radius:9px}
+.col .cs i{display:grid;grid-template-rows:1fr 1fr;height:52px;border-radius:9px;overflow:hidden;font-style:normal;font-size:12px;font-weight:800;margin-bottom:4px;outline:2px solid transparent;outline-offset:2px}
+.col .cs i span{display:flex;align-items:center;justify-content:center}.col .cs i span:first-child{background:#000}
+.col .cs .on i{outline-color:var(--accent)}
+.an label,#seAn label{display:grid!important;gap:4px;margin-top:10px;font-size:12.5px;color:var(--sub)}.an select,#seAn select{width:100%;min-width:0;font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.popm.an .own{margin:12px 0 6px}.popm.an [data-all]{border:1px solid var(--line);text-align:center}
+#seAn .g{display:grid;grid-template-columns:1.5fr 1.3fr 1fr;gap:8px}#seAn b{display:block;margin-top:8px}#seAn label{margin-top:6px}
+.stp{font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:5px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:860px){#seAn .g{grid-template-columns:1fr 1fr 1fr}#seAn b{display:none}}
+.col label{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}.col input[type=color]{width:44px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}.col input[type=text]{width:92px;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
 /* 편집 창: 크기·위치 고정, 왼쪽 입력 칸만 스크롤 */
 #seModal>.card{width:100%;max-width:1220px;height:min(820px,calc(100vh - 32px));height:min(820px,calc(100dvh - 32px));box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
 #seModal .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:18px;min-height:0}
@@ -114,13 +129,13 @@
   </section>
 
   <section id="vRun" hidden>
-    <div class="ebar"><button class="btn sm" id="rBack">← 목록</button><span class="tag" id="rMode"></span><input id="rTitle" maxlength="100" placeholder="강의 제목" title="눌러서 제목 고치기"><span class="saved" id="eSaved"></span><span class="clock lv" id="rClock" title="진행 시간"></span><button class="btn" id="rMore" aria-haspopup="menu">더보기 ▾</button><button class="btn lv" id="rScreen">송출 창 열기</button><button class="btn lv" id="rEnd">강의 끝내기</button><button class="btn pri pr" id="eRun">진행 시작 ▶</button></div>
+    <div class="ebar"><button class="btn sm" id="rBack">← 목록</button><span class="tag" id="rMode"></span><input id="rTitle" maxlength="100" placeholder="강의 제목" title="눌러서 제목 고치기"><span class="saved" id="eSaved"></span><span class="clock lv" id="rClock" title="진행 시간"></span><button class="btn" id="rCol" aria-haspopup="menu" title="강조 글자와 활동·타이머 장표 배경에 쓰는 색"></button><button class="btn" id="rMore" aria-haspopup="menu">더보기 ▾</button><button class="btn lv" id="rScreen">송출 창 열기</button><button class="btn lv" id="rEnd">강의 끝내기</button><button class="btn pri pr" id="eRun">진행 시작 ▶</button></div>
     <div class="warn" id="pdfWarn" hidden></div><input type="file" id="ePdf" accept="application/pdf" hidden>
     <div class="run">
       <div>
         <div class="pvlab"><b>미리보기</b><span class="lv">지금 송출 창(빔 화면)에 나가는 장표</span><span class="pr">내 화면에서만 넘어갑니다 · '진행 시작'을 눌러야 송출됩니다</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><span class="stp" id="rStep" hidden></span><button class="btn sm" id="rAn" aria-haspopup="menu" title="글 장표의 글이 나타나는 방식"></button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <div class="gridh"><b>전체 슬라이드</b><span class="seg" id="rView"><button data-v="grid">그림</button><button data-v="list">목록</button></span><small id="rHint"></small><button class="btn sm" id="rAdd">+ 장표 추가</button></div>
@@ -143,7 +158,7 @@
   <div class="card">
     <div style="display:flex;align-items:center;gap:8px"><button class="btn sm" id="sePrev" title="앞 장표 (저장하고 이동)">◀</button><b style="font-size:17px" id="seH">장표 편집</b><button class="btn sm" id="seNext" title="다음 장표 (저장하고 이동)">▶</button><span class="sub khint" style="flex:1;font-size:12.5px">Ctrl+S 저장 · Esc 닫기</span><button class="btn sm" id="seX">닫기</button></div>
     <div class="row2"><div id="seF"></div>
-      <div class="pvc"><div id="sePv"></div><div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="sePlay">▶ 애니메이션 보기</button><small class="sub lvnote" id="seTip"></small></div></div></div>
+      <div class="pvc"><div id="sePv"></div><div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="sePlay">▶ 애니메이션 보기</button><small class="sub lvnote" id="seTip"></small></div><div id="seAn" class="col"></div></div></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="seDel" style="color:#b3261e;margin-right:auto">이 장표 삭제</button><button class="btn" id="seCancel">취소</button><button class="btn pri" id="seSave">저장</button></div>
   </div>
 </div>
@@ -166,7 +181,7 @@
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=20"></script>
+<script src="keynote.js?v=24"></script>
 <script src="slideedit.js?v=9"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
@@ -208,7 +223,7 @@ function enter() {
   $('rMode').textContent = S ? '진행 중' : '준비 중'; $('rTitle').value = D.title; $('eSaved').textContent = '';
   $('eRun').textContent = live0 ? `이어서 진행 ▶ ${live0.code}` : '진행 시작 ▶';
   $('seTip').textContent = S ? '저장하면 송출 화면에도 바로 반영됩니다' : '';
-  pdfWarn(); pgBtn(); hfBtn(); qrBtn(); filmFor = null; go(idx, true); filmDraw();
+  pdfWarn(); colBtn(); anBtn(); pgBtn(); step = 0; hfBtn(); qrBtn(); filmFor = null; go(idx, true); filmDraw();
 }
 async function pdfWarn() {
   const id = D.id, need = D.slides.some(s => s.k === 'pdf'), f = need && await LV.pdfGet(id).catch(() => null);
@@ -221,7 +236,7 @@ const popX = () => { popEl && popEl.remove(); popEl = null; };
 function pop(btn, items) {
   const same = popEl && popEl._b === btn; popX(); if (same) return;
   const m = popEl = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'popm', _b: btn }));
-  items.filter(Boolean).forEach(([t, fn, sub]) => { const b = m.appendChild(document.createElement('button')); b.textContent = t; if (sub) b.appendChild(Object.assign(document.createElement('small'), { textContent: sub })); b.onclick = () => { popX(); fn(); }; });
+  if (typeof items === 'function') items(m); else items.filter(Boolean).forEach(([t, fn, sub]) => { const b = m.appendChild(document.createElement('button')); b.textContent = t; if (sub) b.appendChild(Object.assign(document.createElement('small'), { textContent: sub })); b.onclick = () => { popX(); fn(); }; });
   const r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
   m.style.top = (r.bottom + h + 12 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -239,6 +254,55 @@ $('rMore').onclick = () => pop($('rMore'), [
   ['공유 링크', shareOpen, '외부인에게 보기 전용으로'],
   ['PDF로 저장', savePdf, "인쇄 창에서 'PDF로 저장' 선택"],
   !S && live0 && ['새 코드로 시작', () => { if (confirm(`지금 코드 ${live0.code}은(는) 더 쓸 수 없게 됩니다. 새 코드로 시작할까요?`)) run(null); }, `지금 코드 ${live0.code}을(를) 닫고 새로`]]);
+// 메인색: 강의별로 opts.main에 저장
+const COLS = [['#2997ff', '하늘색'], ['#1b2a4a', '다크네이비'], ['#8b5cf6', '퍼플'], ['#f0569a', '핑크'], ['#ff6b57', '코랄'], ['#e8a33d', '앰버'], ['#22a06b', '그린'], ['#2cc5b0', '민트']];
+const colBtn = () => { const c = KN.mainOf(D); KN.setMain(c); $('rCol').innerHTML = `<span class="sw"></span>메인색 · ${(COLS.find(x => x[0] === c) || [0, c.toUpperCase()])[1]} ▾`; };
+async function colSave(c) {
+  const d = D, old = d.opts; if (KN.mainOf(d) === c) { colBtn(); return; }
+  d.opts = { ...old, main: c }; colBtn(); postMain();
+  try { await rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts }); toast('메인색을 저장했습니다'); }
+  catch (e) { d.opts = old; if (D === d) { colBtn(); postMain(); } toast('색을 저장하지 못했습니다: ' + e.message, 1); }
+}
+const postMain = () => ch && ch.postMessage({ t: 'opts', o: D.opts });
+// 애니메이션: 강의 전체는 opts.anim, 장표 하나만 다르게는 slide.an
+const ANS = { how: ['나타나는 방식', { auto: '자동으로 차례차례', click: '다음을 누를 때마다 하나씩', none: '한 번에 (애니메이션 없음)' }], fx: ['효과', { fade: '서서히 나타나기', up: '아래에서 올라오기', zoom: '커지면서 나타나기', wipe: '왼쪽부터 펼치기' }], spd: ['속도', { slow: '느리게', normal: '보통', fast: '빠르게' }] };
+const anSel = (k, v, inherit) => `<label>${ANS[k][0]}<select data-an="${k}">${inherit ? `<option value="">전체 설정대로 (${ANS[k][1][KN.anim(D)[k]]})</option>` : ''}${Object.entries(ANS[k][1]).map(([x, n]) => `<option value="${x}" ${x === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+const anBtn = () => $('rAn').textContent = `애니메이션 · ${{ auto: '자동', click: '하나씩', none: '없음' }[KN.anim(D).how]} ▾`;
+$('rAn').onclick = () => pop($('rAn'), m => {
+  m.classList.add('col', 'an');
+  const draw = () => {
+    const a = KN.anim(D), own = D.slides.map((s, i) => s.k === 'text' && s.an ? i + 1 : 0).filter(Boolean);
+    m.innerHTML = `<b>전체 애니메이션</b><p>이 강의의 모든 글 장표에 적용됩니다. 한 장만 다르게 하려면 그 장표의 편집 창에서 고르세요.</p>${Object.keys(ANS).map(k => anSel(k, a[k])).join('')}${own.length ? `<p class="own">따로 설정한 장표: ${own.slice(0, 12).join(', ')}번${own.length > 12 ? ` 외 ${own.length - 12}장` : ''}</p><button class="btn sm" data-all>모든 장표를 전체 설정에 맞추기</button>` : ''}`;
+    m.querySelectorAll('select').forEach(x => x.onchange = async () => {
+      const d = D, old = d.opts; d.opts = { ...old, anim: { ...KN.anim(d), [x.dataset.an]: x.value } };
+      try { await rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts }); toast('전체 애니메이션을 저장했습니다'); }
+      catch (e) { d.opts = old; toast('저장하지 못했습니다: ' + e.message, 1); }
+      if (D !== d) return; anBtn(); postMain(); step = S ? maxStep() : 0; post(); paint(); if (popEl === m) draw();
+    });
+    const b = m.querySelector('[data-all]'); if (b) b.onclick = async () => { if (!confirm(`따로 설정한 ${own.length}장의 애니메이션을 지우고 전체 설정에 맞출까요?`)) return; D.slides.forEach(s => delete s.an); popX(); await deckSave(D.slides[idx]); toast('모든 장표를 전체 설정에 맞췄습니다'); };
+  };
+  draw();
+});
+// 단계: 글 장표에서 '다음'을 누른 횟수
+let step = 0;
+const maxStep = () => KN.steps(D, D.slides[idx]);
+function stepUI() { const n = maxStep(); $('rStep').hidden = !n; if (n) $('rStep').textContent = `단계 ${Math.min(step, n) + 1} / ${n + 1}`; }
+function move(d) {
+  const n = maxStep(), to = Math.min(step, n) + d;
+  if (n && to >= 0 && to <= n) { step = to; post(); $('rStage')._kn && $('rStage')._kn.to(step); stepUI(); return; }
+  if (d > 0 ? idx < D.slides.length - 1 : idx > 0) go(idx + d, false, d < 0 ? 1e9 : 0);
+}
+$('rCol').onclick = () => pop($('rCol'), m => {
+  m.classList.add('col');
+  m.innerHTML = `<b>메인색</b><p>강조 글자와 활동·타이머 장표 배경에 씁니다. 글자색은 잘 읽히게 자동으로 맞춥니다.</p><div class="cs">${COLS.map(([c, n]) => { const t = KN.tones(c); return `<button data-c="${c}"><i><span style="color:${t['--m-on']}">강조</span><span style="background:${c};color:${t['--m-fg']}">활동</span></i>${n}</button>`; }).join('')}</div><label>직접 고르기 <input type="color" aria-label="색 고르기"><input type="text" maxlength="7" spellcheck="false" aria-label="색 코드"></label>`;
+  const [pk, tx] = m.querySelectorAll('input'), mark = c => { pk.value = c; tx.value = c.toUpperCase(); m.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === c)); };
+  const set = c => { mark(c); colSave(c); };
+  mark(KN.mainOf(D));
+  m.onclick = e => { const b = e.target.closest('[data-c]'); if (b) set(b.dataset.c); };
+  pk.oninput = () => { mark(pk.value); KN.setMain(pk.value); };
+  pk.onchange = () => set(pk.value);
+  tx.onchange = () => { const v = '#' + tx.value.trim().replace(/^#/, '').toLowerCase(); /^#[0-9a-f]{6}$/.test(v) ? set(v) : (toast('색 코드는 #2997FF처럼 여섯 자리로 적어 주세요', 1), mark(KN.mainOf(D))); };
+});
 $('rView').onclick = async e => { const v = e.target.dataset.v; if (!v || v === view) return; if (saveT) await save(); view = v; localStorage.setItem('live_view', v); filmFor = null; paint(); filmDraw(); };
 // 구역: @part 글 장표가 새 구역의 시작. 그 앞은 '시작'
 function secs() {
@@ -367,10 +431,10 @@ async function start(id, live) {
   $('rCode').querySelector('b').textContent = S.code; $('rQ').innerHTML = '';
   new QRCode($('rQ'), { text: LV.joinUrl(S.code), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
   ch && ch.close(); ch = LV.chan(S.id);
-  ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') go(idx + m.d); if (m.t === 'num') numKey(m.k); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } if (m.t === 'res') { resOn = m.on; post(); paint(); } };
+  ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') move(m.d); if (m.t === 'num') numKey(m.k); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } if (m.t === 'res') { resOn = m.on; post(); paint(); } };
   enter(); qaDraw(); qaLoad();
 }
-const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, hf: hfOn, res: resOn, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
+const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, hf: hfOn, res: resOn, step: maxStep() ? step : -1, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
 
 // ---------- 질문 ----------
 const QA = { items: [], qr: false, shown: null, seen: 0, shownQ() { const q = this.items.find(x => x.id === this.shown); return q ? { body: q.body, name: q.name } : null; } };
@@ -396,9 +460,9 @@ $('qaQr').onclick = async () => { QA.qr = !QA.qr; qaDraw(); qaPost(); await qop(
 $('qaHide').onclick = () => qaShow(null);
 setInterval(() => { if (!document.hidden) qaLoad(); }, 4000);
 let sendT = null;
-async function go(i, force) {
+async function go(i, force, st) {
   i = Math.max(0, Math.min(D.slides.length - 1, i)); if (i === idx && !force) return;
-  idx = i; resOn = false; post(); paint(); filmMark();
+  step = st ?? (i === idx ? step : 0); idx = i; step = Math.min(step, maxStep()); resOn = false; post(); paint(); filmMark();
   clearTimeout(sendT); $('rSync').textContent = ''; if (!S) return;
   const sid = S.id, n = idx;
   sendT = setTimeout(async () => {   // 빠르게 넘길 때는 마지막 장표만 서버에 보냄
@@ -414,14 +478,14 @@ async function preview(box, s, small, page) {
     const c = document.createElement('canvas'); box.appendChild(c);
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
     if (page) box.insertAdjacentHTML('beforeend', `<span class="pvpg">${esc(page)}</span>`);
-  } else if (s.k === 'text') KN.render(box, s, { still: small, page, ...(hfOn && D ? KN.hf(D, s) : {}) });
+  } else if (s.k === 'text') KN.render(box, s, { still: small, page, an: D && KN.anim(D, s), step: box.id === 'rStage' ? step : 0, ...(hfOn && D ? KN.hf(D, s) : {}) });
   else if (s.k === 'act' && !small && resOn && LV.resUrl(s.url)) {
     const k = Math.min(box.clientWidth / 1920, box.clientHeight / 1080);
     box.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:#000"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과" style="width:1920px;height:1080px;border:0;transform:scale(${k});transform-origin:0 0"></iframe></div>`;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
   }
-  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `${s.desc ? s.desc + '\n' : ''}활동 · ${LV.actName(s.url)}${s.desc ? '' : '\n참여자 휴대폰이 자동으로 바뀝니다'}` }, { still: 1, page });
-  else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1, page });
+  else if (s.k === 'act') KN.render(box, { title: s.label || LV.actName(s.url), body: `${s.desc ? s.desc + '\n' : ''}활동 · ${LV.actName(s.url)}${s.desc ? '' : '\n참여자 휴대폰이 자동으로 바뀝니다'}` }, { still: 1, page, tone: 'act' });
+  else KN.render(box, { title: `${s.min}:00`, body: `타이머 · ${s.label || ''}` }, { still: 1, page, tone: 'act' });
 }
 function paint() {
   const s = D.slides[idx];
@@ -430,7 +494,7 @@ function paint() {
   $('rPos').innerHTML = `${s ? idx + 1 : 0} / ${D.slides.length}${SC.length > 1 && cs ? `<span class="sn">${esc(cs.name)}</span>` : ''}`;
   $('rRes').hidden = !(s && s.k === 'act' && LV.resUrl(s.url)); $('rRes').textContent = resOn ? 'QR 함께 보기 (R)' : '결과 크게 (R)'; $('rRes').classList.toggle('pri', resOn);
   preview($('rStage'), s, 0, pgOn ? `${idx + 1} / ${D.slides.length}` : ''); preview($('rNext2'), D.slides[idx + 1], 1);
-  $('rNote').value = (s && s.note) || ''; $('rNote').disabled = !s; $('rStage').hidden = !s;
+  stepUI(); $('rNote').value = (s && s.note) || ''; $('rNote').disabled = !s; $('rStage').hidden = !s;
   $('rJump').innerHTML = D.slides.map((x, i) => (SC.length > 1 && SC.find(c => c.at === i) ? `<div class="sec">${esc(SC.find(c => c.at === i).name)}</div>` : '') + `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
   $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
   const J = $('rJump'), on = J.querySelector('.on');
@@ -480,7 +544,7 @@ function hfOpen() {
     const t = e.target; if (t === B || t.dataset.a === 'x') { B.remove(); return; }
     if (t.dataset.k) { v(t.dataset.k).value = t.dataset.t; on(t.dataset.k).checked = true; return; }
     if (t.dataset.a !== 'save') return;
-    const n = { hd: v('hd').value.trim(), ft: v('ft').value.trim(), hdOn: on('hd').checked, ftOn: on('ft').checked };
+    const n = { ...D.opts, hd: v('hd').value.trim(), ft: v('ft').value.trim(), hdOn: on('hd').checked, ftOn: on('ft').checked };
     try { D.opts = await rpc('live_opts', { p_admin: admin.get(), p_id: D.id, p_opts: n }); B.remove(); toast('저장했습니다');
       ch && ch.postMessage({ t: 'deck', idx }); if (!$('vRun').hidden) { paint(); filmFor = null; filmDraw(); } }
     catch (err) { toast(err.message, 1); }
@@ -488,7 +552,7 @@ function hfOpen() {
 }
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
 const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
-$('rPrev').onclick = () => go(idx - 1); $('rNext').onclick = () => go(idx + 1);
+$('rPrev').onclick = () => move(-1); $('rNext').onclick = () => move(1);
 $('rQr').onclick = () => { if (!S) return; qrOn = !qrOn; qrBtn(); post(); };
 $('rRes').onclick = () => { resOn = !resOn; post(); paint(); };
 $('rCode').onclick = () => { const u = LV.joinUrl(S.code); $('qrBig').innerHTML = ''; new QRCode($('qrBig'), { text: u, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M }); $('qrCode').textContent = S.code; $('qrUrl').textContent = u; $('qrModal').hidden = false; };
@@ -498,8 +562,8 @@ $('rBack').onclick = async () => { if (saveT && !await save()) return; ch && ch.
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && (e.target === $('rNote') || e.target === $('rTitle'))) return e.target.blur();   // 메모·제목에서 Esc → 다시 키보드로 넘기기
   if ($('vRun').hidden || !$('seModal').hidden || e.target.closest('input,textarea')) return;
-  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(idx + 1); }
-  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); move(1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1); }
   if (e.key === 'q' || e.key === 'Q') $('rQr').click();
   if (e.key === 'h' || e.key === 'H') $('rHf').click();
   if ((e.key === 'r' || e.key === 'R') && !$('rRes').hidden) $('rRes').click();
@@ -511,7 +575,7 @@ document.addEventListener('keydown', e => {
 let numBuf = '', numT = null;
 function numKey(k) {
   clearTimeout(numT);
-  if (k === 'Enter' && !numBuf) return go(idx + 1);
+  if (k === 'Enter' && !numBuf) return move(1);
   if (k === 'Enter') { const n = parseInt(numBuf); numBuf = ''; if (n >= 1 && n <= D.slides.length) go(n - 1); else { toast(`1~${D.slides.length} 사이 번호`, 1); paint(); } return; }
   numBuf = (numBuf + k).slice(-3); $('rPos').classList.add('typing'); $('rPos').innerHTML = `${numBuf}번으로 이동? <span class="sn">Enter로 이동 · Esc 취소</span>`;
   numT = setTimeout(() => { if (numBuf) paint(); }, 4000);
@@ -565,7 +629,7 @@ async function deckSave(cur) {
   try { await op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name || '', slides: D.slides }); $('eSaved').textContent = '저장됨'; }
   catch (e) { toast('저장 실패: ' + (e.message || e), 1); D = await op('get', { id: D.id }); }
   let n = cur ? D.slides.indexOf(cur) : -1; if (n < 0) n = Math.min(idx, D.slides.length - 1);
-  idx = -1; filmFor = null; await go(n, true); filmDraw();
+  const keep = S ? step : 0; idx = -1; filmFor = null; await go(n, true, keep); filmDraw();
   ch && ch.postMessage({ t: 'deck', idx: n });
 }
 function moveSlide(a, b) {
@@ -605,7 +669,13 @@ function seOpen(i, fresh) {   // fresh: i 자리에 새로 넣을 장표
       if (k === 'url') seS.url = LV.actUrl(inp.value); else if (k === 'min') seS.min = String(Math.max(1, Math.min(180, parseInt(inp.value) || 1))); else seS[k] = inp.value; later(); });
   }
   $('seNote').value = s.note || ''; $('seNote').oninput = () => seS.note = $('seNote').value;
-  $('sePlay').onclick = () => pv(true);
+  const seq = async () => { pv(true); const k = $('sePv')._kn; if (s.k !== 'text' || !k || KN.anim(D, seS).how !== 'click') return;
+    k.to(0); while (k === $('sePv')._kn && k.cur < k.last && !$('seModal').hidden) { await new Promise(r => setTimeout(r, 900)); if (k === $('sePv')._kn) k.to(k.cur + 1); } };
+  $('sePlay').onclick = seq; $('sePlay').hidden = s.k !== 'text'; $('seAn').hidden = s.k !== 'text';
+  if (s.k === 'text') {
+    $('seAn').innerHTML = `<b>이 장표의 애니메이션</b><div class="g">${Object.keys(ANS).map(k => anSel(k, (s.an || {})[k], 1)).join('')}</div>`;
+    $('seAn').querySelectorAll('select').forEach(x => x.onchange = () => { const a = { ...seS.an, [x.dataset.an]: x.value }; Object.keys(a).forEach(k => a[k] || delete a[k]); if (Object.keys(a).length) seS.an = a; else delete seS.an; clearTimeout(t); seq(); });
+  }
   $('seModal').hidden = false; $('seF').scrollTop = 0; setTimeout(pv, 30);
 }
 async function seCommit() {

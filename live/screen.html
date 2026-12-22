@@ -14,8 +14,8 @@ body:hover{cursor:default}
 #st canvas{display:block}
 .pv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7vh 8vw;box-sizing:border-box;text-align:center;background:#fff;color:#1d1d1f}
 .pv h1{font-size:6vh;margin:0 0 3vh;line-height:1.25;color:var(--accent)}.pv p{font-size:3.4vh;line-height:1.6;margin:0;white-space:pre-wrap;text-align:left;max-width:80vw}
-.pv.act{background:#000;color:#f5f5f7}.pv.act h1{color:#f5f5f7}
-.pv.timer{background:#000;color:#f5f5f7}.pv.timer h1{color:#f5f5f7}.pv.timer .big{color:#2997ff}
+.pv.act,.pv.timer{background:var(--m,#2997ff);color:var(--m-fg,#06142b)}.pv.act h1,.pv.timer h1{color:inherit}.pv.act.res{background:#000}
+
 .pgn{position:fixed;right:3.6vw;bottom:4vh;font-size:2.4vh;font-weight:600;color:rgba(245,245,247,.5);font-variant-numeric:tabular-nums;z-index:2}.pv .big{font-size:24vh;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .join{display:flex;align-items:center;gap:5vw;margin-top:3vh}
 .qbox{background:#fff;border-radius:2vh;padding:2vh;line-height:0}.qbox img,.qbox canvas{width:34vh!important;height:34vh!important}
@@ -28,16 +28,17 @@ body:hover{cursor:default}
 #askC .qbox{padding:0;border-radius:0}#askC .qbox img,#askC .qbox canvas{width:13vh!important;height:13vh!important}
 #askC b{display:block;font-size:2.6vh}#askC span{font-size:1.8vh;color:#555}
 #qShow{position:fixed;left:6vw;right:6vw;bottom:6vh;z-index:4;background:#f5f5f7;color:#111;border-radius:2.4vh;padding:3.4vh 4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.5);animation:qin .5s ease}
-#qShow small{display:block;font-size:2.2vh;font-weight:700;color:#2997ff;letter-spacing:.12em;margin-bottom:1vh}#qShow p{margin:0;font-size:4.6vh;font-weight:700;line-height:1.4;white-space:pre-wrap}#qShow i{display:block;font-style:normal;font-size:2.4vh;color:#666;margin-top:1.2vh}
+#qShow small{display:block;font-size:2.2vh;font-weight:700;color:var(--m-lt,#2997ff);letter-spacing:.12em;margin-bottom:1vh}#qShow p{margin:0;font-size:4.6vh;font-weight:700;line-height:1.4;white-space:pre-wrap}#qShow i{display:block;font-style:normal;font-size:2.4vh;color:#666;margin-top:1.2vh}
 @keyframes qin{from{opacity:0}to{opacity:1}}
 body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{display:none!important}
-.pv.act .ds{font-size:3.4vh;color:#b8b8bd;margin:-1vh 0 3vh;text-align:center}
+.pv.act:not(.res)~.pgn,.pv.timer~.pgn{color:var(--m-dim)}.pv.act.sp~.pgn{bottom:.7vh;font-size:2vh}
+.pv.act .ds{font-size:3.4vh;color:var(--m-dim);margin:-1vh 0 3vh;text-align:center}
 [hidden]{display:none!important}
 .pv.res{padding:0}.pv.res iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}.pv.res .rq{position:absolute;right:1.6vw;top:2vh;display:flex;align-items:center;gap:1.2vh;background:rgba(255,255,255,.94);color:#111;border-radius:1.4vh;padding:1vh 1.6vh 1vh 1vh;z-index:2}.pv.res .rq .qbox{padding:0;border-radius:0}.pv.res .rq .qbox img,.pv.res .rq .qbox canvas{width:10vh!important;height:10vh!important}.pv.res .rq b{display:block;font-size:2.8vh;letter-spacing:.1em}.pv.res .rq span{font-size:1.6vh;color:#555}
 .pv.act.sp{justify-content:flex-start;padding:5vh 4vw 4vh}.pv.act.sp h1{font-size:5vh;margin:0 0 1vh}.pv.act.sp .ds{margin:0 0 2.4vh;font-size:2.8vh}
 .sp .row{flex:1;min-height:0;width:100%;display:flex;gap:3vw;align-items:stretch}.sp .jn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;flex:0 0 auto}
 .sp .jn .qbox img,.sp .jn .qbox canvas{width:30vh!important;height:30vh!important}.sp .jn small{font-size:2.2vh;opacity:.7}.sp .jn b{display:block;font-size:8vh;letter-spacing:.14em;line-height:1}.sp .jn span{font-size:1.9vh;opacity:.7}
-.sp .rf{flex:1;min-width:0;border:0;border-radius:2vh;background:#111;height:100%}
+.sp .rf{flex:1;min-width:0;border:0;border-radius:2vh;height:100%}
 </style>
 </head>
 <body>
@@ -50,17 +51,18 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{displa
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="live.js?v=3"></script>
-<script src="keynote.js?v=20"></script>
+<script src="keynote.js?v=24"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
-let D = null, idx = -1, at = 0, qrOn = false, tick = null, resOn = false;
+let step = 1e9, D = null, idx = -1, at = 0, qrOn = false, tick = null, resOn = false;
 const ch = LV.chan(sid);
 const joinUrl = LV.joinUrl(code);
 function qrInto(el, size) { el.innerHTML = ''; new QRCode(el, { text: joinUrl, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); }
 function joinBlock() { return `<div class="join"><div class="qbox" data-q></div><div class="c"><small>참여 코드</small><b>${esc(code)}</b><br><span>${esc(joinUrl.replace(/^https?:\/\//, ''))}</span></div></div>`; }
 
 async function render() {
+  KN.setMain(KN.mainOf(D));
   const s = D && D.slides[idx], st = $('st'); clearInterval(tick); st.innerHTML = '';
   if (!s) return;
   if (s.k !== 'text') setTimeout(() => st.insertAdjacentHTML('beforeend', `<div class="pgn">${idx + 1} / ${D.slides.length}</div>`));
@@ -69,7 +71,7 @@ async function render() {
     if (!pdf) { st.innerHTML = `<div class="pv"><h1>PDF ${esc(s.p)}쪽</h1><p>이 PC에 PDF가 없습니다. 진행자 화면의 편집에서 같은 PDF를 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
-  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}`, ...KN.hf(D, s) });
+  } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}`, ...KN.hf(D, s), an: KN.anim(D, s), step });
   else if (s.k === 'act' && resOn && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act res"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과"></iframe><div class="rq"><div class="qbox" data-q></div><div><b>${esc(code)}</b><span>참여 코드</span></div></div></div>`; qrInto(st.querySelector('[data-q]'), 240); }
   else if (s.k === 'act' && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act sp"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}<div class="row"><div class="jn"><div class="qbox" data-q></div><div><small>참여 코드</small><b>${esc(code)}</b><span>${esc(joinUrl.replace(/^https?:\/\//, ''))}</span></div></div><iframe class="rf" src="${esc(LV.resUrl(s.url))}&embed=1&t=${encodeURIComponent(s.label || '')}" title="활동 결과"></iframe></div></div>`; qrInto(st.querySelector('[data-q]'), 400); }
   else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
@@ -88,6 +90,7 @@ function applyQa(qr, q) {
 }
 function apply(m) {
   if (m.t === 'qa') { applyQa(m.qr, m.q); return; }
+  if (m.t === 'opts') { if (D) { D.opts = m.o; KN.setMain(KN.mainOf(D)); } return; }
   if (m.t === 'end') { $('end').hidden = false; return; }
   if (m.t === 'deck') { LP.rpc('live_admin', { p_admin: LP.admin.get(), p_op: 'get', p_data: { id: did } }).then(d => { if (d) { D = d; if (m.idx != null) idx = m.idx; render(); } }).catch(() => {}); return; }
   if (m.t !== 'go') return;
@@ -95,9 +98,10 @@ function apply(m) {
   qrOn = !!m.qr; $('qr').hidden = !qrOn;
   if ('pg' in m) document.body.classList.toggle('nopg', !m.pg);
   if ('hf' in m) document.body.classList.toggle('nohf', !m.hf);
-  const r = !!m.res;
+  const r = !!m.res; step = m.step >= 0 ? m.step : 1e9;   // 진행자 창과 끊겨 있으면 다 보여 줌
   if (m.idx !== idx) { idx = m.idx; resOn = r; at = m.at || Date.now(); render(); }
   else if (r !== resOn) { resOn = r; render(); }
+  else if ($('st')._kn && D.slides[idx]?.k === 'text') $('st')._kn.to(step);
 }
 let lastBc = 0;
 ch.onmessage = e => { lastBc = Date.now(); apply(e.data || {}); };

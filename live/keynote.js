@@ -21,7 +21,8 @@
 .kn{position:absolute;inset:0;overflow:hidden;background:var(--kn-bg)}
 .kn-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:var(--kn-fg);font-family:Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;letter-spacing:-.02em}
 .kn[data-tone=navy]{--kn-bg:#1b2a4a;--kn-fg:#fff;--kn-dim:rgba(255,255,255,.55);--kn-ac:#E8A33D;--kn-card:rgba(255,255,255,.07)}
-.kn[data-tone=black]{--kn-bg:#000;--kn-fg:#f5f5f7;--kn-dim:rgba(245,245,247,.5);--kn-ac:#2997ff;--kn-card:rgba(255,255,255,.08)}
+.kn[data-tone=act]{--kn-bg:var(--m,#2997ff);--kn-fg:var(--m-fg,#06142b);--kn-dim:var(--m-dim,rgba(6,20,43,.78));--kn-ac:var(--m-ac,#fff);--kn-card:rgba(255,255,255,.2)}
+.kn[data-tone=black]{--kn-bg:#000;--kn-fg:#f5f5f7;--kn-dim:rgba(245,245,247,.5);--kn-ac:var(--m-on,#2997ff);--kn-card:rgba(255,255,255,.08)}
 .kn .sc{position:absolute;inset:0;padding:130px 170px;display:flex;flex-direction:column;justify-content:center}
 .kn .wimg .sc{right:860px;padding-right:40px}
 .kn .ph{position:absolute;right:130px;top:130px;bottom:130px;width:700px;display:flex;align-items:center;justify-content:center}
@@ -32,7 +33,12 @@
 .kn .wbg .sc{text-shadow:0 4px 30px rgba(0,0,0,.6)}.kn .yt{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:18px;position:relative;overflow:hidden;background:#111}.kn .ph .yt img,.kn .phf .yt img,.kn .phb .yt img,.kn .yt img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0}.kn .yt i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:84px;border-radius:24px;background:rgba(255,0,0,.9);color:#fff;font-style:normal;font-size:44px;display:flex;align-items:center;justify-content:center}.kn .phf .yt{width:1671px;max-width:100%}.kn .phb .yt{width:100%;height:100%;aspect-ratio:auto;border-radius:0;opacity:.42;pointer-events:none}.kn .lkc{display:flex;flex-direction:column;gap:16px;padding:48px;border-radius:24px;background:#1c1c1e;border:2px solid #2c2c2e;color:#f5f5f7;text-decoration:none;max-width:100%;box-sizing:border-box}.kn .lkc b{font-size:48px}.kn .lkc span{font-size:26px;color:#2997ff;word-break:break-all;line-height:1.4}.kn .phb .lkc{display:none}
 .kn .actr .sc:not(.whl){align-items:center;text-align:center}.kn .argt .sc:not(.whl){align-items:flex-end;text-align:right}.kn .argt .cover .eb,.kn .argt .part .eb{align-self:flex-end}.kn .actr .cover .eb,.kn .actr .part .eb{align-self:center}
 .kn em{font-style:normal;color:var(--kn-ac)}
-.kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade .7s ease forwards;animation-delay:calc(var(--i,0)*.3s + .1s)}
+.kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade var(--du,.7s) ease forwards;animation-delay:calc(var(--i,0)*var(--gp,.3s) + .1s)}
+.kn[data-spd=fast]{--du:.35s;--gp:.15s}.kn[data-spd=slow]{--du:1.2s;--gp:.6s}
+.kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
+@keyframes kn-up{from{opacity:0;translate:0 70px}to{opacity:1;translate:0 0}}
+@keyframes kn-zoom{from{opacity:0;scale:.75}to{opacity:1;scale:1}}
+@keyframes kn-wipe{from{opacity:1;clip-path:inset(-10% 110% -10% -10%)}to{opacity:1;clip-path:inset(-10%)}}
 @keyframes kn-fade{to{opacity:1}}
 .kn .key h1{font-size:150px;font-weight:800;line-height:1.12;margin:0}
 .kn .key h1.l{font-size:112px}
@@ -42,7 +48,7 @@
 .kn .cover h1{font-size:136px;font-weight:800;line-height:1.12;margin:30px 0 0}
 .kn .cover p{font-size:40px;color:var(--kn-dim);margin:50px 0 0}
 .kn .cover.ctr{align-items:center;justify-content:center;text-align:center}.kn .cover.ctr h1{font-size:180px}
-.kn .part{background:#f5f5f7;color:#111;justify-content:flex-end;padding-bottom:150px}
+.kn .part{--kn-ac:var(--m-lt,#2997ff);background:#f5f5f7;color:#111;justify-content:flex-end;padding-bottom:150px}
 .kn .part .eb{font-size:34px;font-weight:700;letter-spacing:.24em;color:#111;opacity:.45;margin-bottom:auto}
 .kn .part .n{font-size:420px;font-weight:800;line-height:.8;color:var(--kn-ac);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .kn .part h1{font-size:130px;font-weight:800;margin:50px 0 0;color:#111}
@@ -198,10 +204,46 @@
       g.style.transform = `rotate(${a}deg)`; requestAnimationFrame(f); };
     requestAnimationFrame(f);
   }
-  // el 안에 무대를 만들고 장표를 그린다. opts.tone: navy|black, opts.still: 애니메이션 없이, opts.progress: 0~1
-  function render(el, s, opts = {}) {
-    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-    el.style.overflow = 'hidden';
+  // 애니메이션 설정: 강의 전체는 deck.opts.anim, 장표 하나만 다르게는 s.an ({how: auto|click|none, fx: fade|up|zoom|wipe, spd: slow|normal|fast})
+  const AN = { how: ['auto', 'click', 'none'], fx: ['fade', 'up', 'zoom', 'wipe'], spd: ['normal', 'slow', 'fast'] };
+  function anim(deck, s) {
+    const a = (deck && deck.opts && deck.opts.anim) || {}, b = (s && s.an) || {};
+    return Object.fromEntries(Object.entries(AN).map(([k, L]) => [k, L.includes(b[k]) ? b[k] : L.includes(a[k]) ? a[k] : L[0]]));
+  }
+  // 등장 순서대로 묶기. 첫 묶음(제목까지)은 장표를 열 때 바로 보인다
+  function groups(root) {
+    const m = new Map(); let base = -1;
+    root.querySelectorAll('.a,.z,.f').forEach(x => {
+      if (x.matches('h1,p,.eb,.hd') && !x.textContent.trim()) return;
+      const i = Math.floor(parseFloat(x.style.getPropertyValue('--i')) || 0);
+      if (x.matches('h1,.hd')) base = Math.max(base, i);
+      m.has(i) ? m.get(i).push(x) : m.set(i, [x]);
+    });
+    const out = []; let first = null;
+    [...m.keys()].sort((a, b) => a - b).forEach(i => { if (i <= base && first) first.push(...m.get(i)); else { out.push(m.get(i)); if (!first) first = out[0]; } });
+    return out;
+  }
+  // '다음'을 몇 번 눌러야 이 장표가 다 나오는지 (자동·없음이면 0)
+  function steps(deck, s) {
+    if (!s || s.k !== 'text' || anim(deck, s).how !== 'click') return 0;
+    const t = document.createElement('template'); t.innerHTML = markup(s, { still: 1 }).inner; return Math.max(0, groups(t.content).length - 1);
+  }
+  function animate(el, kn, opts) {
+    const an = opts.an || { how: 'auto', fx: 'fade', spd: 'normal' }, G = groups(kn), last = Math.max(0, G.length - 1);
+    const show = x => { x.style.animation = 'none'; x.style.opacity = 1; }, hide = x => { x.style.animation = 'none'; x.style.opacity = 0; };
+    const play = x => { x.style.animation = 'none'; x.style.opacity = ''; void x.offsetWidth; x.style.animation = ''; x.style.animationDelay = '0s'; };
+    kn.dataset.fx = an.fx; kn.dataset.spd = an.spd;
+    let cur = !opts.still && an.how === 'click' ? Math.max(0, Math.min(last, opts.step ?? last)) : last;
+    if (opts.still || an.how === 'none') kn.querySelectorAll('.a,.z,.f').forEach(show);
+    else if (an.how === 'click') { G.forEach((g, k) => k > cur ? g.forEach(hide) : cur && g.forEach(show)); if (!cur) (G[0] || []).forEach(countUp); }
+    else countUp(kn);
+    if (!opts.still) spinUp(kn);
+    el._kn = { last, get cur() { return cur; }, to(n) {
+      n = Math.max(0, Math.min(last, n)); if (n === cur) return;
+      G.forEach((g, k) => { if (k > n) g.forEach(hide); else if (k > cur) g.forEach(x => { if (n - cur === 1) { play(x); countUp(x); } else show(x); }); else if (n < cur) g.forEach(show); });
+      cur = n; } };
+  }
+  function markup(s, opts) {
     const img = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(s.img || '') ? s.img : '';
     const lk = !img && /^https?:\/\/[^\s"'<>]+$/.test(String(s.link || '').trim()) ? String(s.link).trim() : '';
     const yt = (lk.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/) || [])[1];
@@ -212,13 +254,19 @@
     const pos = ['r', 'l', 'bg'].includes(s.imgPos) ? s.imgPos : wide ? 'bg' : 'r';
     const inner = bare ? `<div class="phf f">${media}</div>` : !media ? html(s) : pos === 'bg' ? `<div class="phb f">${media}</div>` + html(s) : html(s) + `<div class="ph f" style="--i:1">${media}</div>`;
     const cls = !media || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
+    return { inner, cls };
+  }
+  // el 안에 무대를 만들고 장표를 그린다. opts.tone: navy|black|act, opts.still: 애니메이션 없이, opts.progress: 0~1, opts.an: 애니메이션 설정, opts.step: 지금까지 띄운 단계
+  function render(el, s, opts = {}) {
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.style.overflow = 'hidden';
+    const { inner, cls } = markup(s, opts);
     el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : s.align === 'right' ? ' argt' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}${!opts.hd || /^@(cover|part)\b/i.test(String(s.body || '').trim()) ? '' : opts.hd.split('|').map((x, k) => x.trim() ? `<div class="hf t${k ? ' r' : ''}">${esc(x.trim())}</div>` : '').slice(0, 2).join('')}${opts.ft && !/^@(cover|part)\b/i.test(String(s.body || '').trim()) ? `<div class="hf b">${esc(opts.ft)}</div>` : ''}</div></div>`;
     const kn = el.firstChild, stage = kn.firstChild;
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
     fit();
-    if (opts.still) kn.querySelectorAll('.a,.z,.f').forEach(x => { x.style.animation = 'none'; x.style.opacity = 1; });
-    else { countUp(kn); spinUp(kn); }
+    animate(el, kn, opts);
     return fit;
   }
   // 휴대폰용: 장면 표시는 빼고 글만
@@ -235,5 +283,23 @@
     const f = t => String(t || '').replace(/\{파트\}/g, part).replace(/^\s*[·|\-]\s*|\s*[·\-]\s*$/g, '').replace(/\s*·\s*(?=\||$)/g, '').trim();
     return { hd: o.hdOn !== false ? f(o.hd) : '', ft: o.ftOn !== false ? f(o.ft) : '' };
   }
-  window.KN = { render, plain, hf };
+  // 메인색: deck.opts.main 하나로 강조색·참여 장표 배경을 정하고, 읽히는 글자색을 계산해 CSS 변수로 넣는다
+  const MAIN = '#2997ff', rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = c => c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const toward = (c, to, bg, min) => { let r = c; for (let k = 0; con(r, bg) < min && k < 1; ) { k += .05; r = c.map((v, i) => Math.round(v + (to[i] - v) * k)); } return `rgb(${r})`; };
+  // 어두운 색은 검은 장표에서 안 보이므로 색감을 지키며 밝힌다
+  const lift = c => { if (con(c, [0, 0, 0]) >= 5.5) return `rgb(${c})`;
+    const M = Math.max(...c), m = Math.min(...c), d = M - m, [r, g, b] = c; let l = (M + m) / 510;
+    const h = !d ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4, s0 = d ? d / (255 - Math.abs(M + m - 255)) : 0, s = s0 < .1 ? s0 : Math.max(s0, .85);
+    const at = l => [0, 8, 4].map(n => { const k = (n + h * 2) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
+    while (con(at(l), [0, 0, 0]) < 7 && l < 1) l += .02; return `rgb(${at(l)})`; };
+  const mainOf = deck => { const m = deck && deck.opts && deck.opts.main; return /^#[0-9a-f]{6}$/i.test(m || '') ? m.toLowerCase() : MAIN; };
+  function tones(hex) {
+    const c = rgb(hex), W = [255, 255, 255], K = [6, 20, 43], dark = con(c, K) >= con(c, W);
+    return { '--m': hex, '--m-fg': dark ? '#06142b' : '#fff', '--m-dim': dark ? 'rgba(6,20,43,.78)' : 'rgba(255,255,255,.78)',
+      '--m-ac': !dark || con(c, W) >= 2.8 ? '#fff' : '#06142b', '--m-on': lift(c), '--m-lt': toward(c, [0, 0, 0], [245, 245, 247], 2.7) };
+  }
+  const setMain = hex => Object.entries(tones(hex)).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+  window.KN = { render, plain, hf, anim, steps, mainOf, tones, setMain };
 })();
