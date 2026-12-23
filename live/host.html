@@ -64,6 +64,7 @@
 .grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
 /* 숨긴 장표 */
 .fi.hid .fb,.sl.hid .th{opacity:.35}.sl.hid{background:#f4f2ee}.jump .hid span{text-decoration:line-through;opacity:.55}.pos .hd{font-size:12px;font-weight:700;background:#fff4e5;color:#8a5300;border-radius:999px;padding:2px 8px;margin-left:8px}
+#imSel{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;border:1px solid #d2d2d7;border-radius:8px;background:#fff}.tb:disabled{cursor:not-allowed;opacity:.4}
 /* 메인색 메뉴 */
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--m,#2997ff);vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .popm.col{width:328px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:14px}
@@ -283,7 +284,7 @@ document.addEventListener('pointerdown', e => { if (popEl && !popEl.contains(e.t
 addEventListener('scroll', popX, { passive: true });
 document.addEventListener('keydown', e => { if (popEl && e.key === 'Escape') { e.stopPropagation(); popX(); } }, true);
 // at 자리에 새 장표 (저장해야 들어감)
-const addMenu = (btn, at) => pop(btn, [['글 장표', () => seOpen(at, { k: 'text', title: '', body: '' })], ['활동', () => seOpen(at, { k: 'act', label: '', url: '' }), '투표·워드클라우드·게시판 등'], ['타이머', () => seOpen(at, { k: 'timer', label: '', min: '5' })]]);
+const addMenu = (btn, at) => pop(btn, [['글 장표', () => seOpen(at, { k: 'text', title: '', body: '' })], ['활동', () => seOpen(at, { k: 'act', label: '', url: '' }), '투표·워드클라우드·게시판 등'], ['타이머', () => seOpen(at, { k: 'timer', label: '', min: '5' })], ['다른 강의에서 가져오기', () => impOpen(at), '예전 강의의 장표를 골라 넣기']]);
 $('rAdd').onclick = () => addMenu($('rAdd'), D.slides.length ? idx + 1 : 0);
 $('rMore').onclick = () => pop($('rMore'), [
   ['PDF 장표 올리기', () => $('ePdf').click(), D.pdf_name || 'PPT는 PDF로 내보내서 올리기'],
@@ -508,16 +509,16 @@ async function go(i, force, st) {
     try { await op('go', { sid, idx: n }); $('rSync').textContent = ''; } catch (e) { $('rSync').textContent = '참여자 화면 반영 실패, 다시 시도 중'; setTimeout(() => S && S.id === sid && go(idx, true), 3000); }
   }, 250);
 }
-async function preview(box, s, small, page) {
+async function preview(box, s, small, page, dk = D) {
   box.innerHTML = '';
   if (!s) { box.textContent = small ? '마지막 장표입니다' : ''; return; }
   if (s.k === 'pdf') {
-    const pdf = await LV.doc(D.id).catch(() => null);
+    const pdf = await LV.doc(dk.id).catch(() => null);
     if (!pdf) { box.innerHTML = `<div class="pv"><h2>PDF ${s.p}쪽</h2><p>이 PC에 PDF가 없습니다. 편집에서 다시 올려 주세요.</p></div>`; return; }
     const c = document.createElement('canvas'); box.appendChild(c);
     await LV.draw(pdf, +s.p, c, box.clientWidth, box.clientHeight).catch(() => {});
     if (page) box.insertAdjacentHTML('beforeend', `<span class="pvpg">${esc(page)}</span>`);
-  } else if (s.k === 'text') KN.render(box, s, { still: small, page, an: D && KN.anim(D, s), step: box.id === 'rStage' ? step : 0, ...(hfOn && D ? KN.hf(D, s) : {}) });
+  } else if (s.k === 'text') KN.render(box, s, { still: small, page, an: dk && KN.anim(dk, s), step: box.id === 'rStage' ? step : 0, ...(hfOn && dk ? KN.hf(dk, s) : {}) });
   else if (s.k === 'act' && !small && resOn && LV.resUrl(s.url)) {
     const k = Math.min(box.clientWidth / 1920, box.clientHeight / 1080);
     box.innerHTML = `<div style="position:absolute;inset:0;overflow:hidden;background:#000"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과" style="width:1920px;height:1080px;border:0;transform:scale(${k});transform-origin:0 0"></iframe></div>`;
@@ -799,6 +800,67 @@ async function delSlide(i) {
   if (!confirm(`${i + 1}번 장표를 지울까요?`)) return;
   const cur = i === idx ? D.slides[i + 1] || D.slides[i - 1] : D.slides[idx];
   D.slides.splice(i, 1); $('seModal').hidden = true; if (await deckSave(cur)) undoToast(`${i + 1}번 장표를 지웠습니다`);
+}
+// ---------- 다른 강의에서 장표 가져오기 ----------
+// PDF 쪽은 강의마다 PDF가 하나라 그림으로 바꿔 넣는다
+async function pdfToPic(id, s) {
+  const pdf = await LV.doc(id), c = document.createElement('canvas'), o = document.createElement('canvas'); await LV.draw(pdf, +s.p, c, 1600, 900);
+  const k = Math.min(1, 1600 / c.width); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0, o.width, o.height);
+  let u = o.toDataURL('image/webp', .88); if (!u.startsWith('data:image/webp') || u.length > 1400000) u = o.toDataURL('image/jpeg', .7);
+  return { k: 'text', title: '', body: '', img: u, ...(s.note ? { note: s.note } : {}) };
+}
+async function impOpen(at) {
+  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' })), d = D, pick = new Set();
+  let src = null, noPdf = false, last = -1, busy = false, stop = false, q = 0;
+  B.innerHTML = `<div class="wide"><div class="hdr"><h3>다른 강의에서 가져오기</h3><button class="btn sm" data-a="x">닫기</button></div>
+    <p>고른 장표를 ${at ? `${at}번 뒤에` : '맨 앞에'} 넣습니다. 원래 강의는 바뀌지 않고, 활동은 답이 섞이지 않게 같은 질문으로 새로 만듭니다.</p>
+    <select id="imSel" aria-label="가져올 강의"><option value="">불러오는 중…</option></select>
+    <div class="rg" id="imBar" hidden><span id="imN"></span><span><button class="btn sm" data-a="every">모두 선택</button> <button class="btn sm" data-a="none">모두 해제</button></span></div>
+    <div class="ths" id="imTh"></div><p id="imTip" hidden></p><div class="r"><span id="exP"></span><button class="btn pri" data-a="go" disabled>가져오기</button></div></div>`;
+  const can = i => !(noPdf && src.slides[i].k === 'pdf');
+  const ui = () => {
+    B.querySelectorAll('.tb').forEach(t => { const on = pick.has(+t.dataset.i); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
+    $('imBar').hidden = !src; $('imN').textContent = `${pick.size}장 선택`; $('imSel').disabled = busy;
+    const g = B.querySelector('[data-a="go"]'); g.textContent = busy ? '그만두기' : pick.size ? `${pick.size}장 가져오기` : '가져오기'; g.disabled = !busy && !pick.size;
+  };
+  async function open(id) {
+    const my = ++q; src = null; pick.clear(); last = -1; $('imTip').hidden = true; $('imTh').innerHTML = id ? '<small>불러오는 중…</small>' : ''; ui(); if (!id) return;
+    const x = await op('get', { id }), has = x && x.slides.some(s => s.k === 'pdf'), pdf = has && await LV.pdfGet(id).catch(() => null); if (my !== q || !B.isConnected) return;
+    if (!x) throw new Error('강의를 찾지 못했습니다');
+    src = x; noPdf = has && !pdf; $('imTip').hidden = !has;
+    $('imTip').textContent = noPdf ? '이 강의의 PDF가 이 PC에 없어서 PDF 장표는 고를 수 없습니다.' : 'PDF 장표는 그림으로 바뀌어 들어갑니다.';
+    $('imTh').innerHTML = x.slides.map((s, i) => `<button class="tb" data-i="${i}" title="${i + 1}번" ${can(i) ? '' : 'disabled'}><span class="fb"></span><small>${i + 1}${s.hide ? ' 숨김' : ''}</small></button>`).join('') || '<small>장표가 없는 강의입니다</small>';
+    ui(); B.querySelectorAll('.tb').forEach(t => preview(t.firstChild, x.slides[+t.dataset.i], 1, '', x));
+  }
+  async function make() {
+    const P = $('exP'), L = [...pick].sort((a, b) => a - b), out = [], gone = () => stop || !B.isConnected || D !== d;
+    if (d.slides.length + L.length > 500) return toast('장표가 500장을 넘습니다', 1);
+    busy = true; stop = false; ui(); let r = { n: 0, bad: 0 };
+    try {
+      for (const [k, i] of L.entries()) {
+        P.textContent = `${k + 1} / ${L.length}장 가져오는 중…`; const s = JSON.parse(JSON.stringify(src.slides[i])); delete s.hide;
+        out.push(s.k === 'pdf' ? await pdfToPic(src.id, s) : s); if (gone()) break;
+      }
+      if (!gone()) r = await cloneActs(out, (k, n) => P.textContent = `활동 ${k + 1} / ${n}개 만드는 중…`);
+      if (gone()) { P.textContent = '그만두었습니다'; busy = false; return B.isConnected && ui(); }
+      const cur = d.slides[idx]; d.slides.splice(Math.min(at, d.slides.length), 0, ...out); B.remove();
+      if (await deckSave(S ? cur : out[0])) undoToast(`장표 ${out.length}장을 가져왔습니다` + actMsg(r));
+    } catch (e) { busy = false; P.textContent = ''; if (B.isConnected) ui(); toast('가져오지 못했습니다: ' + (e.message || e), 1); }
+  }
+  B.onclick = e => {
+    const b = e.target.closest('button'), a = b && b.dataset.a;
+    if (e.target === B && !busy || a === 'x') { stop = true; return B.remove(); }
+    if (!b) return; if (a === 'go') { if (busy) stop = true; else make(); return; } if (busy || !src) return;
+    if (a === 'none') pick.clear(); else if (a === 'every') src.slides.forEach((_, i) => can(i) && pick.add(i));
+    else if (b.classList.contains('tb')) { const i = +b.dataset.i, on = !pick.has(i), f = e.shiftKey && last >= 0 ? last : i;   // Shift+클릭은 사이까지
+      for (let k = Math.min(f, i); k <= Math.max(f, i); k++) if (can(k)) on ? pick.add(k) : pick.delete(k); last = i; }
+    ui();
+  };
+  $('imSel').onchange = () => open($('imSel').value).catch(e => { $('imTh').innerHTML = ''; toast(e.message, 1); });
+  try {
+    const L = (await op('list')).filter(x => x.id !== d.id && x.count); if (!B.isConnected || !$('imSel')) return;
+    $('imSel').innerHTML = `<option value="">${L.length ? '강의를 고르세요' : '가져올 다른 강의가 없습니다'}</option>` + L.map(x => `<option value="${x.id}">${esc(x.title) || '(제목 없음)'} · ${x.count}장</option>`).join('');
+  } catch (e) { toast(e.message, 1); }
 }
 let seI = -1, seS = null, seNew = false;
 function shrink(file) {
