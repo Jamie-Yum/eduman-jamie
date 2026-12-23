@@ -152,7 +152,7 @@
       <div>
         <div class="pvlab"><b>미리보기</b><span class="lv">지금 송출 창(빔 화면)에 나가는 장표</span><span class="pr">내 화면에서만 넘어갑니다 · '진행 시작'을 눌러야 송출됩니다</span></div>
         <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><span class="stp" id="rStep" hidden></span><button class="btn sm" id="rAn" aria-haspopup="menu" title="글 장표의 글이 나타나는 방식"></button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><span class="stp" id="rStep" hidden></span><button class="btn sm" id="rAn" aria-haspopup="menu" title="글 장표의 글이 나타나는 방식"></button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><button class="btn sm lv" id="rRc" title="휴대폰으로 장표를 넘기고 진행 메모를 봅니다">휴대폰 리모컨</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <div class="gridh"><b>전체 슬라이드</b><span class="seg" id="rView"><button data-v="grid">그림</button><button data-v="list">목록</button></span><small id="rHint"></small><button class="btn sm" id="rAdd">+ 장표 추가</button></div>
@@ -199,6 +199,7 @@
 <script src="../admin-gate.js"></script>
 <script src="live.js?v=4"></script>
 <script src="keynote.js?v=29"></script>
+<script src="remote.js?v=1"></script>
 <script src="slideedit.js?v=9"></script>
 <script src="actedit.js?v=3"></script>
 <script src="export.js?v=2"></script>
@@ -393,7 +394,7 @@ async function drawSlides() {
   if (pdf) for (const c of $('slides').querySelectorAll('canvas[data-p]')) { const p = +c.dataset.p; if (p <= pdf.numPages) await LV.draw(pdf, p, c, 168, 95).catch(() => {}); else c.replaceWith('PDF에 없는 쪽'); }
 }
 $('rTitle').oninput = () => { D.title = $('rTitle').value; dirty(); };
-$('rNote').oninput = () => { const s = D.slides[idx]; if (!s) return; s.note = $('rNote').value; const t = $('slides').querySelector(`.sl[data-i="${idx}"] [data-f="note"]`); if (t) t.value = s.note; dirty(); };
+$('rNote').oninput = () => { const s = D.slides[idx]; if (!s) return; s.note = $('rNote').value; const t = $('slides').querySelector(`.sl[data-i="${idx}"] [data-f="note"]`); if (t) t.value = s.note; dirty(); rcSoon(500); };
 let shown = false;   // 화면에 보이는 내용이 바뀌었으면 저장 뒤 송출 창도 새로
 function dirty(vis) { shown = shown || !!vis; $('eSaved').textContent = '저장 중…'; clearTimeout(saveT); saveT = setTimeout(save, 1000); }
 async function save() {
@@ -475,9 +476,64 @@ async function start(id, live) {
   new QRCode($('rQ'), { text: LV.joinUrl(S.code), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
   ch && ch.close(); ch = LV.chan(S.id);
   ch.onmessage = e => { const m = e.data || {}; if (m.t === 'nav') move(m.d); if (m.t === 'num') numKey(m.k); if (m.t === 'hello') post(); if (m.t === 'qr') { qrOn = m.on; qrBtn(); } if (m.t === 'res') { resOn = m.on; post(); paint(); } };
-  enter(); qaDraw(); qaLoad();
+  enter(); qaDraw(); qaLoad(); rcResume();
 }
-const post = () => { if (!ch) return; ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, hf: hfOn, res: resOn, step: maxStep() ? step : -1, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
+const post = () => { if (!ch) return; rcSoon(); ch.postMessage({ t: 'go', idx, qr: qrOn, pg: pgOn, hf: hfOn, res: resOn, step: maxStep() ? step : -1, at: Date.now() }); ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() }); };
+
+// ---------- 휴대폰 리모컨 ----------
+// rc: { sid, key, link, seen(마지막으로 휴대폰 소식을 들은 때), did(처리한 번호), pics }
+let rc = null, rcT = null, slideAt = 0, slideWas = null;
+const rcSaved = () => { try { return JSON.parse(localStorage.getItem('live_rc')) || {}; } catch (e) { return {}; } };
+const rcOn = () => rc && Date.now() - rc.seen < 25000;
+const rcBtn = () => { $('rRc').textContent = rcOn() ? '휴대폰 리모컨 · 연결됨' : '휴대폰 리모컨'; $('rRc').classList.toggle('pri', !!rcOn()); const x = $('rcS'); if (x) x.textContent = rcOn() ? '✓ 휴대폰이 연결되었습니다' : rc && rc.link.up ? '휴대폰을 기다리는 중…' : '인터넷 연결 중…'; };
+function rcStart(key) {
+  if (rc) rcStop(0, 1); const r = rc = { sid: S.id, key, seen: 0, did: [], pics: new Map(), sent: new Set() };
+  try { localStorage.setItem('live_rc', JSON.stringify({ sid: r.sid, key })); } catch (e) {}
+  r.link = RC.open(key, m => rc === r && rcGot(m), () => { if (rc === r) { rcBtn(); rcSoon(); } });
+}
+function rcStop(end, re) { if (!rc) return; const r = rc; rc = null; r.link.send({ t: 'bye', end, re }); setTimeout(() => r.link.close(), 400); rcBtn(); }
+const rcResume = () => { const x = rcSaved(); if (rc && rc.sid !== S.id) rcStop(); if (!rc && x.sid === S.id && RC.okKey(x.key)) rcStart(x.key); rcBtn(); };
+function rcGot(m) {
+  if (!S || S.id !== rc.sid || $('vRun').hidden) return;
+  const was = rcOn(); rc.seen = Date.now(); if (!was) rcBtn();
+  if (m.t === 'hi') { rc.sent = new Set(m.have || []); return rcSend(); }
+  if (m.t === 'list') { const C = secs(); return rc.link.send({ t: 'list', L: D.slides.map((s, i) => { const c = C.length > 1 && C.find(c => c.at === i); return [slName(s).slice(0, 60), s.hide ? 1 : 0, c ? c.name.slice(0, 60) : '']; }) }); }
+  if (m.c && rc.did.includes(m.c)) return rcSend(m.c); if (m.c) rc.did = [...rc.did.slice(-30), m.c];
+  if (m.t === 'nav') move(m.d < 0 ? -1 : 1);
+  if (m.t === 'go' && Number.isInteger(m.i) && D.slides[m.i]) go(m.i);
+  if (m.t === 'qr') { qrOn = !!m.on; qrBtn(); post(); }
+  if (m.t === 'res') { resOn = !!m.on; post(); paint(); }
+  rcSend(m.c);
+}
+const rcSoon = ms => { const w = S && S.id + idx; if (slideWas !== w) { slideWas = w; slideAt = Date.now(); } if (rc) { clearTimeout(rcT); rcT = setTimeout(rcSend, ms || 30); } };
+// 사진·PDF는 작게 줄여 따로 한 번만 보낸다
+async function rcPic(s, k) {
+  const r = rc; if (r.sent.has(k)) return; r.sent.add(k);
+  try {
+    if (!r.pics.has(k)) { const c = document.createElement('canvas'); let a = c;
+      if (s.k === 'pdf') { const p = await LV.doc(D.id); if (!p) return; a = document.createElement('canvas'); await LV.draw(p, +s.p, a, 640, 360); }
+      else { a = new Image(); a.src = s.img; await a.decode(); }
+      const w = a.naturalWidth || a.width, h = a.naturalHeight || a.height, z = Math.min(1, 640 / w, 480 / h); c.width = Math.max(1, Math.round(w * z)); c.height = Math.max(1, Math.round(h * z)); c.getContext('2d').drawImage(a, 0, 0, c.width, c.height);
+      let u = c.toDataURL('image/webp', .75); if (u.length > 180000) u = c.toDataURL('image/jpeg', .5); if (u.length > 180000) return; r.pics.set(k, u); }
+    if (rc === r) r.link.send({ t: 'pic', k, u: r.pics.get(k) }) || r.sent.delete(k);
+  } catch (e) { r.sent.delete(k); }
+}
+const hash = t => { let h = 5381; for (let i = 0; i < t.length; i += t.length > 4000 ? 7 : 1) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + t.length; };
+function rcSend(c) {
+  if (!rc || !S || !D || !D.slides[idx]) return; clearTimeout(rcT);
+  const lite = s => { if (!s) return null; const { note, img, tm, hide, ...x } = s; if (s.k === 'pdf') x.pic = hash(`${D.id}|${D.pdf_name}|${s.p}`); else if (img) { if (/^data:/.test(img)) x.pic = hash(img); else x.img = img; } if (s.k === 'text' && hfOn) x.hf = KN.hf(D, s); if (x.pic) rcPic(s, x.pic); return x; };
+  const s = D.slides[idx], n = D.slides[nextI(idx, 1, true)], max = maxStep(), a = planBefore(idx), T = planSum(D), C = secs(), k = C.length > 1 && secOf(idx);
+  rc.link.send({ t: 'st', c: typeof c === 'string' ? c : undefined, title: D.title, i: idx, n: D.slides.length, sec: k ? k.name : '', cur: lite(s), next: lite(n), prev: nextI(idx, -1, true) >= 0, note: s.note || '', step: Math.min(step, max), max, qr: qrOn, res: resOn, canRes: !!(s.k === 'act' && LV.resUrl(s.url)),
+    el: (Date.now() - t0) / 1000, on: (Date.now() - slideAt) / 1000, T, a, b: a + planOf(s), main: KN.mainOf(D) });
+}
+setInterval(() => { if (!rc) return; if (!S || S.id !== rc.sid || $('vRun').hidden) return rcStop(); rcBtn(); }, 3000);
+$('rRc').onclick = () => {
+  if (!S) return; if (!rc) rcStart(RC.newKey());
+  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' }));
+  B.innerHTML = `<div><h3>휴대폰 리모컨</h3><p>휴대폰 카메라로 찍으면 장표를 넘기고 진행 메모를 볼 수 있습니다.<br><b>이 QR을 찍은 사람은 누구나 강의를 조작할 수 있습니다.</b> 빔 화면에 이 창이 보이지 않게 해 주세요.</p><div id="rcQ" style="display:flex;justify-content:center;padding:6px 0 12px"></div><p id="rcS" style="text-align:center;font-weight:700"></p><div class="r"><button class="btn" data-a="new" title="지금 연결된 휴대폰을 모두 끊습니다">새 QR 만들기</button><button class="btn pri" data-a="x">닫기</button></div></div>`;
+  const q = () => { $('rcQ').innerHTML = ''; new QRCode($('rcQ'), { text: location.origin + location.pathname.replace(/[^/]*$/, '') + 'remote.html#' + rc.key, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); rcBtn(); };
+  B.onclick = e => { const a = e.target.dataset.a; if (e.target === B || a === 'x') B.remove(); if (a === 'new' && S) { rcStart(RC.newKey()); q(); toast('새 QR을 만들었습니다. 전에 연결된 휴대폰은 끊겼습니다'); } }; q();
+};
 
 // ---------- 질문 ----------
 const QA = { items: [], qr: false, shown: null, seen: 0, shownQ() { const q = this.items.find(x => x.id === this.shown); return q ? { body: q.body, name: q.name } : null; } };
@@ -632,8 +688,8 @@ $('rQr').onclick = () => { if (!S) return; qrOn = !qrOn; qrBtn(); post(); };
 $('rRes').onclick = () => { resOn = !resOn; post(); paint(); };
 $('rCode').onclick = () => { const u = LV.joinUrl(S.code); $('qrBig').innerHTML = ''; new QRCode($('qrBig'), { text: u, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M }); $('qrCode').textContent = S.code; $('qrUrl').textContent = u; $('qrModal').hidden = false; };
 $('rScreen').onclick = () => window.open(`screen.html?d=${D.id}&s=${S.id}&c=${S.code}`, 'live-screen', 'width=1280,height=720');
-$('rEnd').onclick = async () => { if (!confirm('강의를 끝낼까요? 참여자 화면에 종료 안내가 뜹니다.')) return; await op('end', { sid: S.id }); ch && ch.postMessage({ t: 'end' }); toast('끝냈습니다'); list(); };
-$('rBack').onclick = async () => { if (saveT && !await save()) return; ch && ch.close(); ch = null; S = null; list(); };
+$('rEnd').onclick = async () => { if (!confirm('강의를 끝낼까요? 참여자 화면에 종료 안내가 뜹니다.')) return; await op('end', { sid: S.id }); rcStop(1); ch && ch.postMessage({ t: 'end' }); toast('끝냈습니다'); list(); };
+$('rBack').onclick = async () => { if (saveT && !await save()) return; rcStop(); ch && ch.close(); ch = null; S = null; list(); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && (e.target === $('rNote') || e.target === $('rTitle'))) return e.target.blur();   // 메모·제목에서 Esc → 다시 키보드로 넘기기
   if ($('vRun').hidden || !$('seModal').hidden || e.target.closest('input,textarea,#shareBox')) return;
@@ -887,7 +943,7 @@ function clockUI() {
   L.title = `계획 ${fmtM(T)} · 나에게만 보입니다 · 눌러서 시간 배분표 열기`;
 }
 $('rLate').onclick = () => planOpen();
-$('rClock').onclick = () => { const a = planBefore(idx), set = m => { t0 = Date.now() - m * 60000; t0Keep(); clockUI(); }; pop($('rClock'), [
+$('rClock').onclick = () => { const a = planBefore(idx), set = m => { t0 = Date.now() - m * 60000; t0Keep(); clockUI(); rcSoon(); }; pop($('rClock'), [
   ['지금부터 0:00으로 다시 재기', () => set(0), '참여자를 기다리다 이제 시작할 때'],
   planSum(D) && a > 0 && ['이 장표의 계획 시각에 맞추기', () => set(a), `시계를 ${fmtM(a)}에 맞추고 이어서 잽니다`]]); };
 const slName = s => s.k === 'pdf' ? `PDF ${s.p}쪽` : s.k === 'act' ? s.label || LV.actName(s.url) : s.k === 'timer' ? s.label || '타이머' : (s.title || '글 장표').replace(/[*\n]/g, ' ');
@@ -916,7 +972,7 @@ function planOpen() {
     if (a !== 'ok') return;
     if (D !== d || L.some(s => !d.slides.includes(s))) { B.remove(); return toast('그사이 장표가 바뀌었습니다. 다시 열어 주세요', 1); }
     const old = L.map(s => s.tm); busy = true; L.forEach((s, i) => { if (V[i]) s.tm = V[i]; else delete s.tm; });
-    try { await H.run(putDeck); B.remove(); $('eSaved').textContent = '저장됨'; clockUI(); toast('시간 배분을 저장했습니다'); }
+    try { await H.run(putDeck); B.remove(); $('eSaved').textContent = '저장됨'; clockUI(); rcSoon(); toast('시간 배분을 저장했습니다'); }
     catch (x) { busy = false; L.forEach((s, i) => { if (old[i] === undefined) delete s.tm; else s.tm = old[i]; }); toast('저장 실패: ' + x.message, 1); }
   };
   ui(); if (S) { const x = B.querySelector(`[data-i="${idx}"]`); x && x.scrollIntoView({ block: 'center' }); }

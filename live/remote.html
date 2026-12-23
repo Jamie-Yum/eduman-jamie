@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>라이브 덱 · 리모컨</title>
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#111318">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#111318;color:#f2f3f5;font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px;font-size:14px}.top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none}.dot.on{background:#30a46c}
+#clk{font-variant-numeric:tabular-nums;font-weight:700}
+.late{font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 11px;background:#1d3a2a;color:#7ee2a8;align-self:flex-start}.late.slow{background:#4a1d1f;color:#ff9d9f}.late.fast{background:#1b2f52;color:#a8c7ff}
+.warn{background:#4a1d1f;color:#ffc9ca;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:10px;align-items:start}.two small{display:block;font-size:12px;color:#a0a4ad;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:700;line-height:1.35}
+.pv>img{width:100%;height:100%;object-fit:contain}.pv .act{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:3px}.pv .act small{color:inherit;opacity:.8;margin:0;font-weight:500}
+#note{flex:1;min-height:60px;overflow:auto;background:#1b1e25;border-radius:12px;padding:14px;font-size:18px;line-height:1.6;white-space:pre-wrap;-webkit-overflow-scrolling:touch}#note.none{color:#7d828c;font-size:14px}
+.ops{display:flex;gap:8px}.ops button{flex:1;background:#252932;border-radius:10px;padding:11px 6px;font-size:13.5px;font-weight:600}.ops button.on{background:#f2f3f5;color:#111318}
+.nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}.nav button{height:clamp(76px,15dvh,120px);border-radius:16px;font-size:20px;font-weight:800;background:#252932}.nav #nx{background:#2f6df6;color:#fff}.nav button:active,.nav button.hit{filter:brightness(1.35)}.nav button:disabled{opacity:.35}
+#pos{text-align:center;font-size:13px;color:#a0a4ad;font-variant-numeric:tabular-nums;min-height:18px}
+#jl{position:fixed;inset:0;background:#111318;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 40px;z-index:5}#jl .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#jl .h button{background:#252932;border-radius:10px;padding:10px 16px}
+#jl .s{color:#a0a4ad;font-size:12.5px;font-weight:700;padding:14px 4px 6px}#jl .j{display:flex;gap:12px;width:100%;text-align:left;background:none;padding:13px 6px;border-bottom:1px solid #252932;font-size:15.5px}#jl .j i{font-style:normal;color:#7d828c;min-width:26px}#jl .j.on{background:#252932;border-radius:8px}#jl .j.hid{opacity:.4}
+.msg{margin:auto;text-align:center;line-height:1.7;padding:20px}.msg h2{margin:0 0 6px;font-size:20px}.msg p{margin:0;color:#a0a4ad;font-size:14.5px}
+@media(orientation:landscape) and (max-height:480px){#app:has(#nx){max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:7px 14px;padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+.top{grid-column:1/3;grid-row:1}#late{grid-column:1;grid-row:2}#warn{grid-column:1/3;grid-row:2;z-index:1;padding:6px 12px}#note{grid-column:1;grid-row:3/6;min-height:0}.two{grid-column:2;grid-row:2/4}.ops{grid-column:2;grid-row:5}.ops button{padding:9px 6px}#pos{display:none}.nav{grid-column:2;grid-row:4}.nav button{height:100%;min-height:56px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg" id="msg"><h2>연결하는 중…</h2><p>진행자 PC의 라이브 덱을 찾고 있습니다</p></div></div>
+<div id="jl" hidden></div>
+<script src="config.js?v=1"></script>
+<script src="site.js?v=1"></script>
+<script src="../room/lp.js"></script>
+<script src="live.js?v=4"></script>
+<script src="keynote.js?v=29"></script>
+<script src="remote.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc, app = $('app');
+const key = location.hash.slice(1), pics = {};
+let st = null, at = 0, link = null, heard = 0, bye = false, n = 0, wait = {}, wake = null;
+const id0 = Math.random().toString(36).slice(2, 8);
+const msg = (h, p) => { st = null; app.innerHTML = `<div class="msg"><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; };
+
+function shell() {
+  app.innerHTML = `<div class="top"><span class="dot" id="dot"></span><b id="ttl"></b><span id="clk"></span></div><span class="late" id="late" hidden></span><div class="warn" id="warn" hidden></div>
+    <div class="two"><div><small id="cn"></small><div class="pv" id="cur"></div></div><div><small>다음</small><div class="pv" id="nxt"></div></div></div>
+    <div id="note"></div>
+    <div class="ops"><button id="oL">장표 목록</button><button id="oQ">QR 띄우기</button><button id="oR" hidden>결과 크게</button></div>
+    <div id="pos"></div><div class="nav"><button id="pv">◀ 이전</button><button id="nx">다음 ▶</button></div>`;
+  $('pv').onclick = () => cmd({ t: 'nav', d: -1 }, $('pv')); $('nx').onclick = () => cmd({ t: 'nav', d: 1 }, $('nx'));
+  $('oQ').onclick = () => cmd({ t: 'qr', on: !st.qr }); $('oR').onclick = () => cmd({ t: 'res', on: !st.res }); $('oL').onclick = () => { $('jl').hidden = false; $('jl').innerHTML = '<div class="h"><b>장표 목록</b><button>닫기</button></div>불러오는 중…'; link.send({ t: 'list' }); };
+}
+// 누른 것: 답이 없으면 같은 번호로 한 번 더 보낸다(진행자 쪽에서 같은 번호는 한 번만 처리)
+function cmd(m, b) {
+  if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); navigator.vibrate && navigator.vibrate(12); }
+  if (!link.up) return note('연결이 끊겨 누른 것이 전달되지 않았습니다. 다시 잇는 중입니다.');
+  const c = id0 + ++n, p = { ...m, c }; link.send(p); wait[c] = setTimeout(() => { link.send(p); wait[c] = setTimeout(() => { delete wait[c]; note('진행자 PC가 답하지 않습니다. PC의 라이브 덱 화면이 열려 있는지 확인해 주세요.'); }, 2500); }, 1500);
+  keep();
+}
+const note = t => { const w = $('warn'); if (w) { w.hidden = !t; w.textContent = t || ''; } };
+function draw(box, s, small) {
+  const k = s && JSON.stringify(s) + st.main + (pics[s && s.pic] ? 1 : 0); if (box._k === k) return; box._k = k; box.innerHTML = ''; box.style.cssText = '';
+  if (!s) { box.textContent = '마지막 장표입니다'; return; }
+  if (s.k === 'pdf') { if (pics[s.pic]) box.innerHTML = `<img alt="" src="${esc(pics[s.pic])}">`; else box.textContent = `PDF ${s.p}쪽`; return; }
+  if (s.k === 'text') { const x = { ...s }; if (s.pic) x.img = pics[s.pic] || ''; if (s.pic && !x.img && !s.title && !s.body) { box.textContent = '그림 장표'; return; } KN.render(box, x, { still: 1, ...(s.hf || {}) }); return; }
+  const t = KN.tones(st.main); box.innerHTML = `<div class="act" style="background:${t['--m-bg']};color:${t['--m-fg']}">${s.k === 'timer' ? `<span id="${small ? '' : 'tmr'}">${esc(s.min)}분</span><small>${esc(s.label || '타이머')}</small>` : `<span>${esc(s.label || '활동')}</span><small>${esc(LV.actName(s.url))}</small>`}</div>`;
+}
+const F = v => `${Math.floor(v / 3600)}:${String(Math.floor(v / 60) % 60).padStart(2, '0')}:${String(Math.floor(v) % 60).padStart(2, '0')}`;
+function tick() {
+  if (!st || !$('clk')) return;
+  const d = (Date.now() - at) / 1000, e = st.el + d; $('clk').textContent = F(e);
+  const L = $('late'); L.hidden = !st.T; if (st.T) { const m = e / 60, v = m > st.b ? m - st.b : m < st.a ? m - st.a : 0, k = Math.floor(Math.abs(v)), z = new Date(Date.now() + (st.T + v - m) * 60000);
+    L.className = 'late ' + (!k ? '' : v > 0 ? 'slow' : 'fast'); L.textContent = `${!k ? '계획대로' : `${k}분 ${v > 0 ? '늦음' : '빠름'}`} · ${z.getHours()}:${String(z.getMinutes()).padStart(2, '0')} 종료 예상`; }
+  const T = $('tmr'); if (T && st.cur.k === 'timer') { const r = st.cur.min * 60 - (st.on + d); T.textContent = r > 0 ? LV.mmss(r) : '시간 종료'; }
+  const ok = link.up && Date.now() - heard < 26000; $('dot').className = 'dot' + (ok ? ' on' : ''); if (!ok && !bye) note(link.up ? '진행자 PC가 답하지 않습니다. PC의 라이브 덱 화면이 열려 있는지 확인해 주세요.' : '인터넷 연결이 끊겨 다시 잇는 중입니다.');
+}
+function show(m) {
+  if (!st || !$('clk')) shell(); const moved = !st || st.i !== m.i; st = m; at = Date.now(); KN.setMain(m.main);
+  $('ttl').textContent = m.title || '라이브 덱'; $('cn').textContent = m.sec || '지금'; draw($('cur'), m.cur); draw($('nxt'), m.next, 1);
+  const N = $('note'); N.className = m.note ? '' : 'none'; if (N._t !== m.note) { N._t = m.note; N.textContent = m.note || '이 장표에는 진행 메모가 없습니다'; } if (moved) N.scrollTop = 0;
+  $('pos').textContent = `${m.i + 1} / ${m.n}${m.max ? ` · 단계 ${m.step + 1} / ${m.max + 1}` : ''}`;
+  $('oQ').textContent = m.qr ? 'QR 내리기' : 'QR 띄우기'; $('oQ').className = m.qr ? 'on' : ''; $('oR').hidden = !m.canRes; $('oR').className = m.res ? 'on' : ''; $('oR').textContent = m.res ? 'QR 함께 보기' : '결과 크게';
+  $('nx').disabled = !m.next && !(m.max && m.step < m.max); $('pv').disabled = !m.prev && !(m.max && m.step > 0); tick();
+}
+function list(L) {
+  const j = $('jl'); if (j.hidden) return;
+  j.innerHTML = '<div class="h"><b>장표 목록</b><button>닫기</button></div>' + L.map(([t, h, sec], i) => (sec ? `<div class="s">${esc(sec)}</div>` : '') + `<button class="j${h ? ' hid' : ''}${st && i === st.i ? ' on' : ''}" data-i="${i}"><i>${i + 1}</i><span>${esc(t)}${h ? ' (숨김)' : ''}</span></button>`).join('');
+  const o = j.querySelector('.on'); o && o.scrollIntoView({ block: 'center' });
+}
+$('jl').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('jl').hidden = true; if (b.dataset.i) cmd({ t: 'go', i: +b.dataset.i }); };
+function on(m) {
+  if (m.t === 'bye') { bye = true; heard = 0; Object.values(wait).forEach(clearTimeout); wait = {}; if (m.re) return msg('새 리모컨 QR로 바뀌었습니다', '계속 쓰려면 PC에 뜬 새 QR을 찍어 주세요'); if (st) { note(m.end ? '강의를 끝냈습니다. 수고하셨습니다!' : '진행 화면이 닫혔습니다. PC에서 다시 열면 이어집니다.'); tick(); } else msg('진행 화면이 닫혀 있습니다', 'PC에서 강의를 다시 열면 이어집니다'); return; }
+  if (m.t === 'st') { heard = Date.now(); bye = false; if (m.c && wait[m.c]) { clearTimeout(wait[m.c]); delete wait[m.c]; } note(''); show(m); }
+  if (m.t === 'pic') { pics[m.k] = m.u; if (st) { draw($('cur'), st.cur); draw($('nxt'), st.next, 1); } }
+  if (m.t === 'list') list(m.L);
+}
+const hi = () => link && link.up && link.send({ t: 'hi', have: Object.keys(pics).slice(-40) });
+async function keep() { try { if (!wake && navigator.wakeLock && !document.hidden) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {} }
+if (!RC.okKey(key)) msg('리모컨 주소가 아닙니다', 'PC의 라이브 덱에서 리모컨 QR을 다시 찍어 주세요');
+else {
+  link = RC.open(key, on, v => { if (v) hi(); tick(); });
+  setInterval(tick, 500); setInterval(() => { if (!document.hidden) hi(); }, 10000);
+  setTimeout(() => { if (!st) msg('PC를 찾지 못했습니다', '진행 화면이 열려 있는지 확인해 주세요. 새 리모컨 QR을 만들었다면 그 QR로 다시 찍어 주세요.'); }, 8000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { heard = Math.max(heard, Date.now() - 20000); link.up ? hi() : link.kick(); keep(); } }); keep();
+}
+addEventListener('resize', () => ['cur', 'nxt'].forEach(i => { if ($(i) && st) { $(i)._k = null; draw($(i), i === 'cur' ? st.cur : st.next, i !== 'cur'); } }));
+</script>
+</body>
+</html>
