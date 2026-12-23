@@ -43,6 +43,9 @@
 .stage{background:#111;border-radius:14px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;position:relative}
 .stage canvas{display:block}
 .stw{position:relative;container-type:inline-size}
+#rAskv,#rQv{position:absolute;pointer-events:none;color:#111}#rAskv[hidden],#rQv[hidden]{display:none}
+#rAskv{right:2.4cqw;top:1.7cqw;z-index:4;display:flex;align-items:center;gap:.8cqw;background:rgba(255,255,255,.94);border-radius:.9cqw;padding:.7cqw 1cqw .7cqw .7cqw}#rAskv .q{line-height:0}#rAskv .q img,#rAskv .q canvas{width:7.3cqw;height:7.3cqw}#rAskv b{display:block;font-size:1.46cqw}#rAskv span{font-size:1cqw;color:#555}
+#rQv{left:6cqw;right:6cqw;bottom:3.4cqw;z-index:5;background:#f5f5f7;border-radius:1.35cqw;padding:1.9cqw 2.25cqw;box-shadow:0 1.1cqw 3.4cqw rgba(0,0,0,.5)}#rQv small{display:block;font-size:1.24cqw;font-weight:700;color:var(--m-lt,#2997ff);letter-spacing:.12em;margin-bottom:.56cqw}#rQv p{margin:0;font-size:2.6cqw;font-weight:700;line-height:1.4;white-space:pre-wrap;color:#111}#rQv i{display:block;font-style:normal;font-size:1.35cqw;color:#666;margin-top:.7cqw}
 #rQrv{position:absolute;inset:0;border-radius:14px;background:rgba(10,16,30,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3}#rQrv[hidden]{display:none}
 #rQrv h1{font-size:2.8cqw;margin:0 0 1.1cqw;color:#fff}#rQrv .j{display:flex;align-items:center;gap:5cqw;margin-top:1.7cqw}#rQrv .q{background:#fff;border-radius:1.1cqw;padding:1.1cqw;line-height:0}#rQrv .q img,#rQrv .q canvas{width:19cqw;height:19cqw}
 #rQrv small{display:block;font-size:1.5cqw;opacity:.75}#rQrv b{font-size:6.2cqw;letter-spacing:.14em;line-height:1.1}#rQrv span{font-size:1.35cqw;opacity:.75}
@@ -159,7 +162,7 @@
     <div class="run">
       <div>
         <div class="pvlab"><b>미리보기</b><span class="lv">지금 송출 창(빔 화면)에 나가는 장표</span><span class="pr">내 화면에서만 넘어갑니다 · '진행 시작'을 눌러야 송출됩니다</span></div>
-        <div class="stw"><div class="stage" id="rStage"></div><div id="rQrv" hidden></div></div>
+        <div class="stw"><div class="stage" id="rStage"></div><div id="rQrv" hidden></div><div id="rAskv" hidden><div class="q"></div><div><b>질문하기</b><span>QR을 찍으면 바로 질문할 수 있어요</span></div></div><div id="rQv" hidden><small>QUESTION</small><p></p><i></i></div></div>
         <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><span class="stp" id="rStep" hidden></span><button class="btn sm" id="rAn" aria-haspopup="menu" title="글 장표의 글이 나타나는 방식"></button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
@@ -551,7 +554,14 @@ $('rRc').onclick = () => {
 const QA = { items: [], qr: false, shown: null, seen: 0, shownQ() { const q = this.items.find(x => x.id === this.shown); return q ? { body: q.body, name: q.name } : null; } };
 const qop = (o, d = {}) => rpc('live_qa_admin', { p_admin: admin.get(), p_op: o, p_data: Object.assign({ sid: S && S.id }, d) });
 const qaPost = () => ch && ch.postMessage({ t: 'qa', qr: QA.qr, q: QA.shownQ() });
+// 송출 창에 뜬 질문 QR과 질문을 미리보기에도 그대로
+function qaPv() {
+  const a = $('rAskv'), v = $('rQv'), q = S && QA.shownQ(); a.hidden = !(S && QA.qr); v.hidden = !q;
+  if (!a.hidden && a.dataset.c !== S.code) { a.dataset.c = S.code; const b = a.querySelector('.q'); b.innerHTML = ''; new QRCode(b, { text: LV.joinUrl(S.code) + '&ask=1', width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); }
+  if (q) { v.querySelector('p').textContent = q.body; v.querySelector('i').textContent = q.name ? '— ' + q.name : ''; }
+}
 function qaDraw() {
+  qaPv();
   $('qaQr').textContent = QA.qr ? '질문 QR 내리기' : '질문 QR 띄우기'; $('qaQr').classList.toggle('on', QA.qr);
   $('qaHide').hidden = !QA.shown;
   const open = QA.items.filter(x => !x.done).length; $('qaN').textContent = open || '';
@@ -695,7 +705,7 @@ function hfOpen() {
   };
 }
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
-const qrBtn = () => { $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기'; $('rQr').classList.toggle('pri', qrOn); const v = $('rQrv'); v.hidden = !(qrOn && S); if (v.hidden || v.dataset.c === S.code) return;
+const qrBtn = () => { $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기'; $('rQr').classList.toggle('pri', qrOn); qaPv(); const v = $('rQrv'); v.hidden = !(qrOn && S); if (v.hidden || v.dataset.c === S.code) return;
   const u = LV.joinUrl(S.code); v.dataset.c = S.code; v.innerHTML = `<h1>휴대폰으로 참여하세요</h1><div class="j"><div class="q"></div><div><small>참여 코드</small><b>${esc(S.code)}</b><br><span>${esc(u.replace(/^https?:\/\//, ''))}</span></div></div>`;
   new QRCode(v.querySelector('.q'), { text: u, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M }); };
 $('rPrev').onclick = () => move(-1); $('rNext').onclick = () => move(1);
