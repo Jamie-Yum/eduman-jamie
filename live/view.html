@@ -18,13 +18,14 @@ html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:Pretend
 [hidden]{display:none!important}
 #msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;color:#a1a1a6;line-height:1.7;padding:24px}
 </style>
+<script src="config.js?v=1"></script><script src="site.js?v=1"></script>
 </head>
 <body>
 <div id="st" hidden></div>
 <div id="bar" hidden><button id="prev" aria-label="이전">◀</button><span id="pos"></span><button id="next" aria-label="다음">▶</button><button id="fs" aria-label="전체 화면">⛶</button></div>
 <div id="msg">불러오는 중…</div>
 <script src="../room/lp.js"></script>
-<script src="keynote.js?v=28"></script>
+<script src="keynote.js?v=29"></script>
 <script>
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.search).get('t') || '';
@@ -63,6 +64,7 @@ addEventListener('touchend', e => { if (tx == null) return; const dx = e.changed
 addEventListener('resize', () => D && render());
 (async () => {
   D = token ? await LP.rpc('live_share', { p_token: token }).catch(() => null) : null;
+  if (D && D.slides) D.slides = D.slides.filter(s => !s.hide);
   if (!D || !D.slides || !D.slides.length) { $('msg').innerHTML = '공유가 끝났거나 잘못된 링크입니다.<br>링크를 보낸 분께 다시 요청해 주세요.'; return; }
   document.title = D.title || '강의 장표'; KN.setMain(KN.mainOf(D));
   $('msg').hidden = true; $('st').hidden = false; $('bar').hidden = false;

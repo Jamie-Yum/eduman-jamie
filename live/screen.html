@@ -40,18 +40,19 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{displa
 .sp .jn .qbox img,.sp .jn .qbox canvas{width:30vh!important;height:30vh!important}.sp .jn small{font-size:2.2vh;color:var(--m-dim)}.sp .jn b{display:block;font-size:8vh;letter-spacing:.14em;line-height:1}.sp .jn span{font-size:1.9vh;color:var(--m-dim)}
 .sp .rf{flex:1;min-width:0;border:0;border-radius:2vh;height:100%}
 </style>
+<script src="config.js?v=1"></script><script src="site.js?v=1"></script>
 </head>
 <body>
 <div id="st"></div>
 <div id="qr" hidden><h1>휴대폰으로 참여하세요</h1><div class="join"><div class="qbox" id="qrq"></div><div class="c"><small>참여 코드</small><b id="qrc"></b><br><span id="qru"></span></div></div></div>
 <div id="askC" hidden><div class="qbox" id="askQ"></div><div><b>질문하기</b><span>QR을 찍으면 바로 질문할 수 있어요</span></div></div>
 <div id="qShow" hidden><small>QUESTION</small><p id="qBody"></p><i id="qName"></i></div>
-<div id="end" hidden>함께해 주셔서 감사합니다</div>
+<div id="end" data-tx="thanks" hidden>함께해 주셔서 감사합니다</div>
 <div id="hint">클릭하거나 F를 누르면 전체 화면 · ←/→ 넘기기 · Q 참여 QR</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
-<script src="live.js?v=3"></script>
-<script src="keynote.js?v=28"></script>
+<script src="live.js?v=4"></script>
+<script src="keynote.js?v=29"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;

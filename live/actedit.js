@@ -60,6 +60,14 @@ const AE = (() => {
     return { id: r.id, url: 'bulletin/?c=' + r.code };
   }
 
+  // 복제한 장표용: 같은 질문으로 빈 활동을 새로 만들어 연결한다. 못 만들면 연결을 비우고 false
+  async function clone(s) {
+    if (!s.url) return true;
+    const url = s.url; s.url = '';
+    try { const x = await load(url); if (!x || !x.data) return false;
+      const r = await create(x.kind, { ...x.data, open: true, n: 0 }, s.label || x.data.q); s.url = r.url; s.act = x.kind; return true; } catch (e) { return false; }
+  }
+
   // 바뀐 것만 보낸다. 그만두면 false
   async function update(kind, id, o, d) {
     if (kind === 'poll') {
@@ -85,7 +93,7 @@ const AE = (() => {
   function mount(box, s, onChange) {
     let kind = '', org = null, why = '', busy = !!s.url, same = true, d = blank();
     const $ = q => box.querySelector(q);
-    const toolUrl = () => { const p = parse(s.url); if (!p) return ''; if (p.tool === 'actively') return '../actively/'; return `../${p.tool}/host.html${org && org.id ? `?${p.tool === 'bulletin' ? 'b' : 's'}=${org.id}` : ''}`; };
+    const toolUrl = () => { const p = parse(s.url); if (!p) return ''; if (p.tool === 'actively') return SITE.tools + 'actively/'; return `${SITE.tools}${p.tool}/host.html${org && org.id ? `?${p.tool === 'bulletin' ? 'b' : 's'}=${org.id}` : ''}`; };
     const Q = { poll: '질문', wordcloud: '질문', postit: '질문', vt: '질문', bulletin: '게시판 제목', fc: '카드 활동 제목' };
 
     function draw() {
@@ -158,5 +166,5 @@ const AE = (() => {
     }
     return { commit };
   }
-  return { mount, name: s => K[s.act] && s.act !== 'link' ? K[s.act][0] : LV.actName(s.url) };
+  return { mount, clone, name: s => K[s.act] && s.act !== 'link' ? K[s.act][0] : LV.actName(s.url) };
 })();

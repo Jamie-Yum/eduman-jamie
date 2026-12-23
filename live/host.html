@@ -34,7 +34,7 @@
 .sl .th.k-act,.sl .th.k-timer{background:var(--m-bg,#2997ff);color:var(--m-fg,#fff);font-weight:700}
 .sl .f{display:grid;gap:6px}.sl .f input,.sl .f textarea{font-size:14px;padding:7px 10px}
 .sl .f small{color:var(--sub);font-size:12px}
-.sl .ops{display:flex;flex-direction:column;gap:4px}.sl .ops button{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:30px;height:28px}
+.sl .ops{display:grid;grid-template-columns:repeat(2,40px);gap:4px}.sl .ops [data-o=ed]{order:-1}.sl .ops [data-o=hd],.sl .ops [data-o=x]{grid-column:1/-1}.sl .ops button{font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;width:100%;height:28px;padding:0}
 /* 진행 */
 .run{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.run>div{min-width:0}
 .stage{background:#111;border-radius:14px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;position:relative}
@@ -54,7 +54,7 @@
 .grid .sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:800;color:var(--accent);margin-top:8px}.grid .sec:first-child{margin-top:0}.grid .sec::after{content:'';flex:1;height:1.5px;background:var(--accent);opacity:.25}
 .fi{cursor:pointer;min-width:0}
 .fb{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
-.fi.on .fb{outline-color:#2997ff}.fi:hover .fb{outline-color:#9cc8ff}
+.fi.on .fb{outline-color:var(--pt,#2997ff)}.fi:hover .fb{outline-color:var(--pt2,#9cc8ff)}
 .fi small{display:block;font-size:12px;color:var(--sub);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fi.on small{color:var(--accent);font-weight:700}
 .pvpg{position:absolute;right:3.6%;bottom:4%;font-size:12px;font-weight:600;color:rgba(255,255,255,.55)}
@@ -62,6 +62,8 @@
 .grid .tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;z-index:2;opacity:0;transition:opacity .15s}.grid .fi:hover .tools{opacity:1}
 .grid .tools button{border:0;background:rgba(255,255,255,.92);color:#1b2a4a;border-radius:6px;font-size:12px;font-weight:700;padding:3px 7px;cursor:pointer}.grid .tools button.x{color:#b3261e}
 .grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
+/* 숨긴 장표 */
+.fi.hid .fb,.sl.hid .th{opacity:.35}.sl.hid{background:#f4f2ee}.jump .hid span{text-decoration:line-through;opacity:.55}.pos .hd{font-size:12px;font-weight:700;background:#fff4e5;color:#8a5300;border-radius:999px;padding:2px 8px;margin-left:8px}
 /* 메인색 메뉴 */
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--m,#2997ff);vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .popm.col{width:328px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:14px}
@@ -88,7 +90,7 @@
 #shareBox>.wide{width:min(720px,94vw);max-height:92vh;overflow:auto;box-sizing:border-box}#shareBox .hdr{display:flex;justify-content:space-between;align-items:center}#shareBox h4{margin:16px 0 8px;font-size:14.5px}#shareBox .wide p{margin-bottom:10px}
 #shareBox .fm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#shareBox .fm button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;color:var(--ink)}#shareBox .fm b{display:block;font-size:14px}#shareBox .fm small{font-size:11.5px;opacity:.7;line-height:1.4;display:block}#shareBox .fm button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #shareBox .rg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px;font-size:13px;font-weight:700}#exP{margin-right:auto;font-size:13px;color:var(--sub);align-self:center}
-#shareBox .ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:290px;overflow:auto;padding:4px;margin-bottom:12px}.tb{border:0;background:none;padding:0;font:inherit;cursor:pointer;min-width:0}.tb .fb{display:block;opacity:.55}.tb.on .fb{opacity:1;outline-color:#2997ff}.tb small{font-size:12px;color:var(--sub)}.tb.on small{color:var(--accent);font-weight:700}.tb.on small::before{content:'✓ '}
+#shareBox .ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:290px;overflow:auto;padding:4px;margin-bottom:12px}.tb{border:0;background:none;padding:0;font:inherit;cursor:pointer;min-width:0}.tb .fb{display:block;opacity:.55}.tb.on .fb{opacity:1;outline-color:var(--pt,#2997ff)}.tb small{font-size:12px;color:var(--sub)}.tb.on small{color:var(--accent);font-weight:700}.tb.on small::before{content:'✓ '}
 @media(max-width:640px){#shareBox .fm{grid-template-columns:repeat(2,1fr)}}
 /* 편집 창: 크기·위치 고정, 왼쪽 입력 칸만 스크롤 */
 #seModal>.card{width:100%;max-width:1220px;height:min(820px,calc(100vh - 32px));height:min(820px,calc(100dvh - 32px));box-sizing:border-box;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
@@ -127,10 +129,11 @@
 @media(max-width:900px){.run{grid-template-columns:1fr}.sl{grid-template-columns:28px 1fr auto}.sl .th{grid-column:2;width:100%}.sl .f{grid-column:2}}
 #shareBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#shareBox>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:22px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}#shareBox h3{margin:0 0 6px;font-size:18px}#shareBox p{margin:0 0 14px;font-size:13px;color:#6e6e73;line-height:1.6}#shareBox input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;font-size:13px;margin-bottom:12px}#shareBox .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}#shareBox .chips button{border:1px solid #d2d2d7;background:#f5f5f7;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}#shareBox .chips button:hover{border-color:#1b2a4a}#shareBox label.ck{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin:0 0 6px}#shareBox label.ck input{width:auto;margin:0}#shareBox .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 </style>
+<script src="config.js?v=1"></script><script src="site.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a href="../admin.html">← 관리자 홈</a><div class="brand" style="margin-top:8px">LIVE DECK · 진행자</div></div>
+  <div class="top"><a data-home></a><div class="brand" style="margin-top:8px">LIVE DECK · 진행자</div></div>
 
   <section id="vList" hidden>
     <h1>라이브 덱</h1>
@@ -191,11 +194,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
 <script src="../admin-gate.js"></script>
-<script src="live.js?v=3"></script>
-<script src="keynote.js?v=28"></script>
+<script src="live.js?v=4"></script>
+<script src="keynote.js?v=29"></script>
 <script src="slideedit.js?v=9"></script>
-<script src="actedit.js?v=1"></script>
-<script src="export.js?v=1"></script>
+<script src="actedit.js?v=3"></script>
+<script src="export.js?v=2"></script>
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
@@ -210,14 +213,35 @@ async function list() {
   const L = await op('list');
   $('list').innerHTML = L.length ? L.map(d => `<div class="row"><div class="t"><b>${esc(d.title) || '(제목 없음)'}</b><span>장표 ${d.count}장${d.pdf_name ? ' · ' + esc(d.pdf_name) : ''} · ${LP.date(d.updated_at)}</span></div>
     ${d.live ? `<span class="tag">진행 중 ${d.live.code}</span>` : ''}
-    <div class="acts"><button class="btn sm" data-e="${d.id}">열기</button><button class="btn sm pri" data-r="${d.id}">${d.live ? '이어서 진행' : '진행 시작'}</button><button class="btn sm" data-x="${d.id}">삭제</button></div></div>`).join('')
+    <div class="acts"><button class="btn sm" data-e="${d.id}">열기</button><button class="btn sm pri" data-r="${d.id}">${d.live ? '이어서 진행' : '진행 시작'}</button><button class="btn sm" data-c="${d.id}">복제</button><button class="btn sm" data-x="${d.id}">삭제</button></div></div>`).join('')
     : '<div class="empty">아직 강의가 없습니다. 위에서 새 강의를 만들어 보세요.</div>';
   $('list').querySelectorAll('[data-e]').forEach(b => b.onclick = () => prep(b.dataset.e));
   $('list').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const d = L.find(x => x.id === b.dataset.r); start(d.id, d.live); });
+  $('list').querySelectorAll('[data-c]').forEach(b => b.onclick = () => dupDeck(b.dataset.c, b));
   $('list').querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
     if (!confirm('이 강의(장표 구성)를 지울까요? 되돌릴 수 없습니다.')) return;
     await op('delete', { id: b.dataset.x }); LV.pdfDel(b.dataset.x).catch(() => {}); list();
   });
+}
+// 복제: 장표·메모·설정·이 PC의 PDF까지. 활동은 답이 섞이지 않게 같은 질문으로 새로 만든다. 공유 링크는 따라가지 않음
+async function cloneActs(L, on) {
+  const A = L.filter(s => s.k === 'act' && s.url); let bad = 0;
+  for (const [k, s] of A.entries()) { on && on(k, A.length); if (!await AE.clone(s)) bad++; }
+  return { n: A.length - bad, bad };
+}
+const actMsg = r => (r.n ? ` · 활동 ${r.n}개는 빈 상태로 새로 만들었습니다` : '') + (r.bad ? ` · 활동 ${r.bad}개는 직접 다시 연결해 주세요` : '');
+async function dupDeck(id, b) {
+  const row = b.closest('.acts').querySelectorAll('button'); row.forEach(x => x.disabled = true); b.textContent = '복제 중…';
+  let nid = '';
+  try {
+    const d = await op('get', { id }); if (!d) throw new Error('강의를 찾지 못했습니다');
+    const r = await cloneActs(d.slides, (k, n) => b.textContent = `활동 ${k + 1}/${n}`), tail = ' (복사)';
+    nid = (await op('save', { title: (d.title || '제목 없음').slice(0, 100 - tail.length) + tail, pdf_name: d.pdf_name || '', slides: d.slides })).id;
+    if (d.opts && Object.keys(d.opts).length) await rpc('live_opts', { p_admin: admin.get(), p_id: nid, p_opts: d.opts });
+    const f = await LV.pdfGet(id).catch(() => null); if (f) await LV.pdfPut(nid, f.name, f.data).catch(() => {});
+    toast('강의를 복제했습니다' + actMsg(r), r.bad);
+  } catch (e) { toast((nid ? '복제했지만 일부 설정을 옮기지 못했습니다: ' : '복제하지 못했습니다: ') + e.message, 1); }
+  list();
 }
 $('bNew').onclick = async () => {
   const r = await op('save', { title: $('nTitle').value.trim(), slides: [] }); $('nTitle').value = ''; prep(r.id);
@@ -263,11 +287,11 @@ const addMenu = (btn, at) => pop(btn, [['글 장표', () => seOpen(at, { k: 'tex
 $('rAdd').onclick = () => addMenu($('rAdd'), D.slides.length ? idx + 1 : 0);
 $('rMore').onclick = () => pop($('rMore'), [
   ['PDF 장표 올리기', () => $('ePdf').click(), D.pdf_name || 'PPT는 PDF로 내보내서 올리기'],
-  ['강의안에서 장표 만들기', lecOpen],
+  SITE.lectures && ['강의안에서 장표 만들기', lecOpen],
   ['머리글·바닥글 문구', hfOpen],
   !S && live0 && ['새 코드로 시작', () => { if (confirm(`지금 코드 ${live0.code}은(는) 더 쓸 수 없게 됩니다. 새 코드로 시작할까요?`)) run(null); }, `지금 코드 ${live0.code}을(를) 닫고 새로`]]);
 // 메인색: 강의별로 opts.main에 저장
-const COLS = [['#2997ff', '하늘색'], ['#1b2a4a', '다크네이비'], ['#8b5cf6', '퍼플'], ['#f0569a', '핑크'], ['#ff6b57', '코랄'], ['#e8a33d', '앰버'], ['#22a06b', '그린'], ['#2cc5b0', '민트']];
+const COLS = SITE.colors;
 const colBtn = () => { const c = KN.mainOf(D); KN.setMain(c); $('rCol').innerHTML = `<span class="sw"></span>메인색 · ${(COLS.find(x => x[0] === c) || [0, c.toUpperCase()])[1]} ▾`; };
 async function colSave(c) {
   const d = D, old = d.opts; if (KN.mainOf(d) === c) { colBtn(); return; }
@@ -299,10 +323,12 @@ $('rAn').onclick = () => pop($('rAn'), m => {
 let step = 0;
 const maxStep = () => KN.steps(D, D.slides[idx]);
 function stepUI() { const n = maxStep(); $('rStep').hidden = !n; if (n) $('rStep').textContent = `단계 ${Math.min(step, n) + 1} / ${n + 1}`; }
+// i에서 d 방향으로 다음 장표. vis면 숨긴 장표는 건너뜀. 없으면 -1
+const nextI = (i, d, vis) => { for (i += d; i >= 0 && i < D.slides.length; i += d) if (!vis || !D.slides[i].hide) return i; return -1; };
 function move(d) {
   const n = maxStep(), to = Math.min(step, n) + d;
   if (n && to >= 0 && to <= n) { step = to; post(); $('rStage')._kn && $('rStage')._kn.to(step); stepUI(); return; }
-  if (d > 0 ? idx < D.slides.length - 1 : idx > 0) go(idx + d, false, d < 0 ? 1e9 : 0);
+  const j = nextI(idx, d, S); if (j >= 0) go(j, false, d < 0 ? 1e9 : 0);
 }
 $('rCol').onclick = () => pop($('rCol'), m => {
   m.classList.add('col');
@@ -334,9 +360,9 @@ function slideHtml(s, i) {
     : s.k === 'text' ? `<input data-f="title" value="${esc(s.title || '')}" maxlength="200" placeholder="제목"><textarea data-f="body" rows="3" maxlength="3000" placeholder="본문 · 줄마다 차례로 등장, *강조*, 첫 줄 @vs @count @steps @wheel @cloud @quote @cover @part 로 장면">${esc(s.body || '')}</textarea>`
     : s.k === 'act' ? `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="활동 이름 (예: 체크인 투표)"><input data-f="url" value="${esc(s.url || '')}" placeholder="도구의 참여 링크를 붙여넣기 (예: …/vt/?c=1234)"><small>${s.url ? '연결됨: ' + esc(s.url) : 'ACTIVELY·VISUAL TALK·FC·BULLETIN에서 만든 세션의 참여 링크를 붙여넣으세요'}</small>`
     : `<input data-f="label" value="${esc(s.label || '')}" maxlength="100" placeholder="무엇을 하는 시간인지 (예: 조별 토의)"><input data-f="min" type="number" min="1" max="180" value="${esc(s.min)}" style="width:110px"> <small>분</small>`;
-  return `<div class="sl${i === idx ? ' on' : ''}" data-i="${i}"><div class="n">${i + 1}</div><div class="th k-${s.k}">${th}</div>
+  return `<div class="sl${i === idx ? ' on' : ''}${s.hide ? ' hid' : ''}" data-i="${i}"><div class="n">${i + 1}</div><div class="th k-${s.k}">${th}</div>
     <div class="f">${f}<textarea data-f="note" rows="1" maxlength="3000" placeholder="진행 메모 (진행자만 보임)">${esc(s.note || '')}</textarea></div>
-    <div class="ops"><button data-o="ed" title="편집 창 (장면·사진)" style="width:auto;padding:0 6px">편집</button><button data-o="up" title="위로">↑</button><button data-o="dn" title="아래로">↓</button><button data-o="x" title="삭제">✕</button></div></div>`;
+    <div class="ops"><button data-o="dp" title="바로 뒤에 복제">복제</button><button data-o="hd" title="진행할 때 건너뜀">${s.hide ? '숨김 풀기' : '숨기기'}</button><button data-o="ed" title="편집 창 (장면·사진)">편집</button><button data-o="up" title="위로">↑</button><button data-o="dn" title="아래로">↓</button><button data-o="x" title="삭제">✕</button></div></div>`;
 }
 async function drawSlides() {
   const SC = secs(), hd = i => { const c = SC.find(x => x.at === i); return c && SC.length > 1 ? `<div class="secbar">${esc(c.name)} <small>${c.n}장</small></div>` : ''; };
@@ -355,7 +381,7 @@ async function drawSlides() {
     });
     el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
       const o = b.dataset.o;
-      if (o === 'ed') seOpen(i); else if (o === 'x') delSlide(i); else moveSlide(i, o === 'up' ? i - 1 : i + 1);
+      if (o === 'ed') seOpen(i); else if (o === 'dp') dupSlide(i); else if (o === 'hd') hideSlide(i); else if (o === 'x') delSlide(i); else moveSlide(i, o === 'up' ? i - 1 : i + 1);
     });
   });
   $('slides').querySelectorAll('.sl').forEach(el => { const s = D.slides[+el.dataset.i]; if (s.k === 'text') { const t = el.querySelector('.th'); t.style.position = 'relative'; t.style.padding = 0; t.style.height = '101px'; KN.render(t, s, { still: 1 }); } });
@@ -412,7 +438,7 @@ let lecList = [];
 async function lecOpen() {
   $('lecModal').hidden = false;
   try { lecList = await rpc('lec_admin_list', { p_admin: admin.get() }); } catch (e) { lecList = []; }
-  if (!lecList.length) lecList = await fetch('../lectures/seed/index.json').then(r => r.json()).catch(() => []);
+  if (!lecList.length) lecList = await fetch(SITE.tools + 'lectures/seed/index.json').then(r => r.json()).catch(() => []);
   $('lecSel').innerHTML = lecList.map(l => `<option value="${esc(l.id)}">${esc(l.title)}${l.category ? ' · ' + esc(l.category) : ''}</option>`).join('') || '<option value="">강의안이 없습니다</option>';
 }
 $('lecNo').onclick = () => $('lecModal').hidden = true;
@@ -422,7 +448,7 @@ $('lecGo').onclick = async () => {
   try {
     let sp = null;
     try { const d = await rpc('lec_get', { p_admin: admin.get(), p_id: id }); sp = LecGen.extract(d.html); } catch (e) {}
-    if (!sp || !(sp.sessions || []).length) sp = await fetch(`../lectures/seed/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!sp || !(sp.sessions || []).length) sp = await fetch(`${SITE.tools}lectures/seed/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
     if (!sp || !(sp.sessions || []).length) throw new Error('이 강의안에서 세션 내용을 찾지 못했습니다');
     const add = fromSpec(sp, $('lecHead').checked);
     if (D.slides.length + add.length > 500) throw new Error('장표가 500장을 넘습니다');
@@ -436,7 +462,8 @@ $('lecGo').onclick = async () => {
 // ---------- 진행 ----------
 async function start(id, live) {
   D = await op('get', { id }); if (!D.slides.length) return toast('장표가 없습니다', 1);
-  S = live || await op('start', { id }); live0 = { id: S.id, code: S.code }; idx = 0; t0 = Date.now(); qrOn = resOn = false;
+  if (D.slides.every(s => s.hide)) return toast('모든 장표가 숨겨져 있습니다. 하나 이상 숨김을 풀어 주세요', 1);
+  S = live || await op('start', { id }); live0 = { id: S.id, code: S.code }; idx = nextI(-1, 1, true); t0 = Date.now(); qrOn = resOn = false;
   Object.assign(QA, { items: [], qr: false, shown: null, seen: 0 });
   if (live) { const st = await rpc('live_state', { p_code: live.code }).catch(() => null); if (st) idx = st.idx; }
   history.replaceState(null, '', `?d=${id}&s=${S.id}&c=${S.code}`);
@@ -503,11 +530,11 @@ function paint() {
   const s = D.slides[idx];
   const SC = secs(), cs = SC.filter(c => c.at <= idx).pop();
   $('rPos').classList.remove('typing'); numBuf = '';
-  $('rPos').innerHTML = `${s ? idx + 1 : 0} / ${D.slides.length}${SC.length > 1 && cs ? `<span class="sn">${esc(cs.name)}</span>` : ''}`;
+  $('rPos').innerHTML = `${s ? idx + 1 : 0} / ${D.slides.length}${s && s.hide ? '<span class="hd">숨김</span>' : ''}${SC.length > 1 && cs ? `<span class="sn">${esc(cs.name)}</span>` : ''}`;
   $('rRes').hidden = !(s && s.k === 'act' && LV.resUrl(s.url)); $('rRes').textContent = resOn ? 'QR 함께 보기 (R)' : '결과 크게 (R)'; $('rRes').classList.toggle('pri', resOn);
-  preview($('rStage'), s, 0, pgOn ? `${idx + 1} / ${D.slides.length}` : ''); preview($('rNext2'), D.slides[idx + 1], 1);
+  preview($('rStage'), s, 0, pgOn ? `${idx + 1} / ${D.slides.length}` : ''); preview($('rNext2'), D.slides[nextI(idx, 1, true)], 1);
   stepUI(); $('rNote').value = (s && s.note) || ''; $('rNote').disabled = !s; $('rStage').hidden = !s;
-  $('rJump').innerHTML = D.slides.map((x, i) => (SC.length > 1 && SC.find(c => c.at === i) ? `<div class="sec">${esc(SC.find(c => c.at === i).name)}</div>` : '') + `<div data-j="${i}" class="${i === idx ? 'on' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
+  $('rJump').innerHTML = D.slides.map((x, i) => (SC.length > 1 && SC.find(c => c.at === i) ? `<div class="sec">${esc(SC.find(c => c.at === i).name)}</div>` : '') + `<div data-j="${i}" class="${i === idx ? 'on' : ''}${x.hide ? ' hid' : ''}"><i>${i + 1}</i><span>${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') + ' ' + x.min + '분' : (x.title || '글 장표').replace(/[*\n]/g, ' '))}</span></div>`).join('');
   $('rJump').querySelectorAll('[data-j]').forEach(el => el.onclick = () => go(+el.dataset.j));
   const J = $('rJump'), on = J.querySelector('.on');
   if (on) { const a = on.getBoundingClientRect(), b = J.getBoundingClientRect(); if (a.top < b.top) J.scrollTop += a.top - b.top; else if (a.bottom > b.bottom) J.scrollTop += a.bottom - b.bottom; }
@@ -519,7 +546,7 @@ const pgBtn = () => { $('rPg').textContent = pgOn ? '쪽 번호 끄기' : '쪽 �
 // ---------- 공유·다운로드 ----------
 const FMT = { pdf: ['PDF', '한 장에 한 쪽 · 인쇄, 배포용'], png: ['PNG 그림', '여러 장이면 ZIP으로 묶음'], pptx: ['PPT', '장표가 그림으로 들어가 글자는 못 고침'], html: ['오프라인 발표 파일', '인터넷 없이 브라우저로 발표 · 애니메이션 그대로'] };
 async function shareOpen() {
-  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' })), d = D, n = d.slides.length;
+  const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' })), d = D, shown = d.slides.map((s, i) => s.hide ? -1 : i).filter(i => i >= 0), n = shown.length, hid = d.slides.length - n;
   const call = on => rpc('live_share_admin', { p_admin: admin.get(), p_id: d.id, p_on: on });
   let fmt = localStorage.getItem('live_fmt'); if (!FMT[fmt]) fmt = 'pdf';
   let all = true, last = -1, busy = false, stop = false; const pick = new Set([idx]);
@@ -532,7 +559,7 @@ async function shareOpen() {
   const ui = () => {
     B.querySelectorAll('[data-fmt]').forEach(b => { b.classList.toggle('on', b.dataset.fmt === fmt); b.disabled = busy; });
     B.querySelectorAll('[data-all]').forEach(b => { b.classList.toggle('on', !!b.dataset.all === all); b.disabled = busy; });
-    $('exTh').hidden = $('exSel').hidden = all; $('exN').textContent = all ? '' : `${pick.size}장 선택`; $('exNote').hidden = fmt !== 'pptx';
+    $('exTh').hidden = $('exSel').hidden = all; $('exN').textContent = all ? (hid ? `숨긴 ${hid}장은 빠집니다` : '') : `${pick.size}장 선택`; $('exNote').hidden = fmt !== 'pptx';
     B.querySelectorAll('.tb').forEach(t => { const on = pick.has(+t.dataset.i); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
     $('exTip').textContent = fmt === 'html' ? '받은 파일을 두 번 클릭하면 열립니다. ←/→로 넘기고 F로 전체 화면. 투표·게시판은 제목만 나오고, 진행 메모는 들어가지 않습니다.' : '애니메이션은 다 뜬 상태로, 투표·게시판은 제목 화면으로 들어갑니다.' + (fmt === 'pdf' ? ' 글자를 검색하거나 복사할 수는 없습니다.' : '');
     const g = B.querySelector('[data-a="go"]'); g.textContent = busy ? '그만두기' : `${FMT[fmt][0]} 받기`; g.disabled = !busy && !all && !pick.size;
@@ -542,12 +569,12 @@ async function shareOpen() {
     $('exLink').innerHTML = `<p>${t ? '링크를 받은 사람은 장표를 넘겨 보기만 할 수 있습니다. 진행 메모·활동 참여 링크는 보이지 않고, 편집하면 바로 반영됩니다.' : '외부인에게 보기 전용 링크로 장표를 보여 줄 수 있습니다. 진행 메모·활동 참여 링크는 빠집니다.'}</p>${t ? `<input readonly value="${esc(url)}">` : ''}<div class="r">${t ? '<button class="btn sm" data-a="off">공유 끄기</button><button class="btn sm" data-a="open">열어 보기</button><button class="btn sm" data-a="copy">링크 복사</button>' : '<button class="btn sm" data-a="on">링크 만들기</button>'}</div>`;
   };
   const thumbs = () => { if ($('exTh').childElementCount) return;
-    $('exTh').innerHTML = d.slides.map((s, i) => `<button class="tb" data-i="${i}" title="${i + 1}번"><span class="fb"></span><small>${i + 1}</small></button>`).join('');
+    $('exTh').innerHTML = d.slides.map((s, i) => `<button class="tb" data-i="${i}" title="${i + 1}번"><span class="fb"></span><small>${i + 1}${s.hide ? ' 숨김' : ''}</small></button>`).join('');
     B.querySelectorAll('.tb').forEach(t => preview(t.firstChild, d.slides[+t.dataset.i], 1)); };
   async function make() {
-    const P = $('exP'), picks = all ? d.slides.map((_, i) => i) : [...pick].sort((a, b) => a - b); busy = true; stop = false; ui(); P.textContent = '준비 중…';
+    const P = $('exP'), picks = all ? shown : [...pick].sort((a, b) => a - b); busy = true; stop = false; ui(); P.textContent = '준비 중…';
     try {
-      const r = await EX.make(d, picks, fmt, { page: pgOn, hf: hfOn, notes: $('exNote').querySelector('input').checked, on: (k, m) => P.textContent = k < m ? `${k + 1} / ${m}장 만드는 중…` : '파일로 묶는 중…', stop: () => stop || !B.isConnected });
+      const r = await EX.make(d, picks, fmt, { all, page: pgOn, hf: hfOn, notes: $('exNote').querySelector('input').checked, on: (k, m) => P.textContent = k < m ? `${k + 1} / ${m}장 만드는 중…` : '파일로 묶는 중…', stop: () => stop || !B.isConnected });
       if (r) { EX.save(r); P.textContent = `받았습니다 (${r.blob.size > 1e6 ? (r.blob.size / 1048576).toFixed(1) + 'MB' : Math.ceil(r.blob.size / 1024) + 'KB'})${r.miss ? ` · 사진 ${r.miss}개는 가져오지 못해 빠졌습니다` : ''}${r.nofont ? ' · 글꼴을 가져오지 못해 기본 글꼴로 나옵니다' : ''}`; } else P.textContent = '그만두었습니다';
     } catch (e) { P.textContent = ''; toast('만들지 못했습니다: ' + (e.message || e), 1); }
     busy = false; if (B.isConnected) ui();
@@ -577,11 +604,11 @@ $('rHf').onclick = () => { hfOn = !hfOn; localStorage.setItem('live_hf', hfOn ? 
 function hfOpen() {
   const B = $('shareBox') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'shareBox' }));
   const o = Object.assign({ hd: '', ft: '', hdOn: true, ftOn: true }, D.opts || {});
-  const REC = { hd: ['{파트}', 'YES AI CAN! · {파트}', D.title || '강의 제목', 'YES AI CAN! | {파트}'], ft: ['염제명 · 교육맨 제이미', 'eduman-jamie.kr', `${new Date().getFullYear()}. ${new Date().getMonth() + 1}. ${new Date().getDate()} · 염제명`] };
+  const rec = L => L.map(t => SITE.fill(t, D.title)), REC = { hd: rec(SITE.head), ft: rec(SITE.foot) };
   const chips = k => `<div class="chips">${REC[k].map(t => `<button data-k="${k}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
   B.innerHTML = `<div><h3>머리글 · 바닥글</h3><p>모든 글 장표 위(머리글)와 아래(바닥글)에 같은 글을 띄웁니다. 표지·간지에는 나오지 않습니다.<br><b>{파트}</b> 를 넣으면 그 장표가 속한 간지 제목으로 바뀌고, <b>|</b> 로 나누면 머리글 오른쪽에도 씁니다.</p>
-    <label class="ck"><input type="checkbox" data-on="hd" ${o.hdOn ? 'checked' : ''}> 머리글 보이기</label><input data-v="hd" maxlength="80" value="${esc(o.hd)}" placeholder="예) YES AI CAN! · {파트}">${chips('hd')}
-    <label class="ck"><input type="checkbox" data-on="ft" ${o.ftOn ? 'checked' : ''}> 바닥글 보이기</label><input data-v="ft" maxlength="80" value="${esc(o.ft)}" placeholder="예) 염제명 · 교육맨 제이미">${chips('ft')}
+    <label class="ck"><input type="checkbox" data-on="hd" ${o.hdOn ? 'checked' : ''}> 머리글 보이기</label><input data-v="hd" maxlength="80" value="${esc(o.hd)}" placeholder="예) ${esc(REC.hd[1] || REC.hd[0])}">${chips('hd')}
+    <label class="ck"><input type="checkbox" data-on="ft" ${o.ftOn ? 'checked' : ''}> 바닥글 보이기</label><input data-v="ft" maxlength="80" value="${esc(o.ft)}" placeholder="예) ${esc(REC.ft[0])}">${chips('ft')}
     <div class="r"><button class="btn sm" data-a="x">닫기</button><button class="btn pri" data-a="save">저장</button></div></div>`;
   const v = k => B.querySelector(`[data-v="${k}"]`), on = k => B.querySelector(`[data-on="${k}"]`);
   B.onclick = async e => {
@@ -634,13 +661,13 @@ function filmDraw() {
   if (filmFor !== D) {
     filmFor = D; const SC = secs();
     const html = D.slides.map((x, i) => { const c = SC.length > 1 && SC.find(c => c.at === i);
-      return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${x.img ? '<b style="color:#2997ff">[사진]</b> ' : ''}${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
+      return (c ? `<div class="sec">${esc(c.name)}</div>` : '') + `<div class="fi${x.hide ? ' hid' : ''}" data-j="${i}"><div class="fb"></div><small>${i + 1}. ${x.hide ? '<b>[숨김]</b> ' : ''}${x.img ? '<b style="color:var(--pt,#2997ff)">[사진]</b> ' : ''}${esc(x.k === 'pdf' ? 'PDF ' + x.p + '쪽' : x.k === 'act' ? (x.label || LV.actName(x.url)) : x.k === 'timer' ? (x.label || '타이머') : (x.title || '').replace(/[*\n]/g, ' '))}</small></div>`; }).join('');
     const gr = view === 'grid'; $('rGrid').hidden = !gr; $('slides').hidden = gr;
     $('rView').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
     $('rHint').textContent = gr ? '두 번 클릭하면 편집 · 끌어서 순서 바꾸기 · 장표 사이 +로 추가' : '여러 장의 글과 메모를 한 번에 고치기 · 자동 저장';
     f.innerHTML = html; $('rGrid').innerHTML = gr ? html + '<button class="addt">+ 장표 추가</button>' : ''; if (gr) $('slides').innerHTML = ''; else drawSlides();
     const at = $('rGrid').querySelector('.addt'); if (at) at.onclick = () => addMenu(at, D.slides.length);
-    $('rGrid').querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; el.draggable = true; el.insertAdjacentHTML('afterbegin', `<div class="tools"><button data-t="e" title="편집·사진">편집</button><button data-t="l" title="앞으로">◀</button><button data-t="r" title="뒤로">▶</button><button data-t="x" class="x" title="삭제">✕</button></div>${i ? '' : '<button class="plus first" data-at="0" title="맨 앞에 장표 추가">+</button>'}<button class="plus" data-at="${i + 1}" title="이 뒤에 장표 추가">+</button>`); });
+    $('rGrid').querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; el.draggable = true; el.insertAdjacentHTML('afterbegin', `<div class="tools"><button data-t="e" title="편집·사진">편집</button><button data-t="l" title="앞으로">◀</button><button data-t="r" title="뒤로">▶</button><button data-t="m" title="복제·숨기기" aria-label="복제·숨기기">⋯</button><button data-t="x" class="x" title="삭제">✕</button></div>${i ? '' : '<button class="plus first" data-at="0" title="맨 앞에 장표 추가">+</button>'}<button class="plus" data-at="${i + 1}" title="이 뒤에 장표 추가">+</button>`); });
     [f, $('rGrid')].forEach(box => { if (box.hidden) return; box.querySelectorAll('.fi').forEach(el => { const i = +el.dataset.j; preview(el.querySelector('.fb'), D.slides[i], 1); el.onclick = () => go(i); }); });
     gridBind();
     if (f.hidden) filmFor = 'grid';
@@ -658,7 +685,7 @@ function gridBind() {
   g.querySelectorAll('.fi').forEach(el => {
     const i = +el.dataset.j;
     el.querySelectorAll('[data-t]').forEach(b => b.onclick = e => { e.stopPropagation(); const t = b.dataset.t;
-      if (t === 'e') seOpen(i); else if (t === 'x') delSlide(i); else moveSlide(i, t === 'l' ? i - 1 : i + 1); });
+      if (t === 'e') seOpen(i); else if (t === 'm') pop(b, [['복제', () => dupSlide(i), '바로 뒤에 똑같은 장표'], [D.slides[i].hide ? '숨김 풀기' : '숨기기', () => hideSlide(i), D.slides[i].hide ? '다시 강의에 나오게' : '지우지 않고 진행할 때 건너뜀']]); else if (t === 'x') delSlide(i); else moveSlide(i, t === 'l' ? i - 1 : i + 1); });
     el.querySelectorAll('.plus').forEach(b => { b.onclick = e => { e.stopPropagation(); addMenu(b, +b.dataset.at); }; b.ondblclick = e => e.stopPropagation(); });
     el.ondblclick = e => { e.stopPropagation(); seOpen(i); };
     el.ondragstart = e => { from = i; el.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
@@ -750,9 +777,26 @@ function moveSlide(a, b) {
   if (b < 0 || b >= D.slides.length || a === b) return;
   const cur = D.slides[idx], [x] = D.slides.splice(a, 1); D.slides.splice(b, 0, x); deckSave(cur);
 }
+let dupBusy = false;
+async function dupSlide(i) {
+  if (dupBusy) return; if (D.slides.length >= 500) return toast('장표는 500장까지 넣을 수 있습니다', 1);
+  dupBusy = true; const d = D, src = d.slides[i], cur = d.slides[idx], c = JSON.parse(JSON.stringify(src));
+  try {
+    const r = await cloneActs([c]); if (D !== d) return;
+    const at = d.slides.indexOf(src); d.slides.splice(at < 0 ? d.slides.length : at + 1, 0, c);
+    if (await deckSave(S ? cur : c)) undoToast('장표를 복제했습니다' + actMsg(r));
+  } finally { dupBusy = false; }
+}
+const lastShown = s => !s.hide && D.slides.filter(x => !x.hide).length < 2;
+async function hideSlide(i) {
+  const s = D.slides[i]; if (lastShown(s)) return toast('보이는 장표가 하나는 있어야 합니다', 1);
+  if (s.hide) delete s.hide; else s.hide = true;
+  if (await deckSave(D.slides[idx])) undoToast(s.hide ? `${i + 1}번 장표를 숨겼습니다` : `${i + 1}번 장표가 다시 나옵니다`);
+}
 async function delSlide(i) {
   if (D.slides.length < 2) return toast('마지막 한 장은 지울 수 없습니다', 1);
-  const s = D.slides[i]; if (!confirm(`${i + 1}번 장표를 지울까요?`)) return;
+  const s = D.slides[i]; if (lastShown(s)) return toast('나머지가 모두 숨긴 장표라 지울 수 없습니다', 1);
+  if (!confirm(`${i + 1}번 장표를 지울까요?`)) return;
   const cur = i === idx ? D.slides[i + 1] || D.slides[i - 1] : D.slides[idx];
   D.slides.splice(i, 1); $('seModal').hidden = true; if (await deckSave(cur)) undoToast(`${i + 1}번 장표를 지웠습니다`);
 }

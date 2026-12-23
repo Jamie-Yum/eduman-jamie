@@ -141,7 +141,7 @@ html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:Pretend
   // ---------- 파일 만들기 ----------
   async function make(deck, picks, fmt, opt) {
     const bad = new Set(); let nofont = false; const n = picks.length, o = { ...opt, nofont: () => nofont = true };
-    const base = (deck.title || '강의 장표').replace(/[\\/:*?"<>|\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || '강의 장표', name = base + (n < deck.slides.length ? ` (${n}장)` : '');
+    const base = (deck.title || '강의 장표').replace(/[\\/:*?"<>|\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || '강의 장표', name = base + (n < deck.slides.length && !o.all ? ` (${n}장)` : '');
     const done = (blob, ext) => ({ blob, name: `${name}.${ext}`, miss: bad.size, nofont });
     if (fmt === 'html') { const b = await offline(deck, picks, o, bad); return b && done(b, 'html'); }
     if (fmt === 'pdf') await js('pdf'); else if (fmt === 'pptx' || n > 1) await js('pptx');

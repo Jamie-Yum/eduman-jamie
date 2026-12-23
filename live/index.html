@@ -32,16 +32,17 @@ button{font:inherit;font-weight:700;background:var(--accent);color:#fff;border:0
 #askS textarea{height:110px;resize:none}#askS input{margin-top:8px}
 #askS .row{display:flex;gap:8px;justify-content:flex-end}#askS .row button{margin-top:12px}#askS .row .no{background:#eceae5;color:var(--ink)}
 </style>
+<script src="config.js?v=1"></script><script src="site.js?v=1"></script>
 </head>
 <body>
-<header><b id="hT">강의 참여</b><span id="hP"></span></header>
+<header><b id="hT" data-tx="join">강의 참여</b><span id="hP"></span></header>
 <main id="m"></main>
 <button id="askB" hidden>질문하기</button>
-<div id="askS" hidden><div class="sh"><h3>강사에게 질문</h3><p>이름 없이 보내도 됩니다. 강사 화면에 바로 전달됩니다.</p>
+<div id="askS" hidden><div class="sh"><h3 data-tx="ask">강사에게 질문</h3><p data-tx="askTip">이름 없이 보내도 됩니다. 강사 화면에 바로 전달됩니다.</p>
 <textarea id="askT" maxlength="300" placeholder="궁금한 점을 적어 주세요"></textarea><input id="askN" maxlength="20" placeholder="이름 (선택)">
 <div class="err" id="askE"></div><div class="row"><button class="no" id="askX">닫기</button><button id="askGo">보내기</button></div></div></div>
 <script src="../room/lp.js"></script>
-<script src="live.js?v=2"></script>
+<script src="live.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id), esc = LP.esc, m = $('m');
 const Q0 = new URLSearchParams(location.search);
@@ -49,7 +50,7 @@ let askAuto = Q0.get('ask') === '1';
 let code = Q0.get('c') || '', key = '', tick = null, skew = 0, miss = 0, actOn = '';
 
 function ask(err) {
-  $('askB').hidden = true; key = ''; actOn = ''; $('hT').textContent = '강의 참여'; $('hP').textContent = '';
+  $('askB').hidden = true; key = ''; actOn = ''; $('hT').textContent = SITE.text.join; $('hP').textContent = '';
   m.innerHTML = `<div class="box" style="padding-top:14vh"><h2>참여 코드</h2><p style="color:var(--sub)">앞 화면에 보이는 4자리 숫자</p>
     <input id="cIn" inputmode="numeric" maxlength="4" value="${esc(code)}"><br><button id="cGo">들어가기</button><div class="err">${esc(err || '')}</div></div>`;
   $('cGo').onclick = () => { code = $('cIn').value.trim(); history.replaceState(null, '', '?c=' + code); poll(); };
@@ -65,8 +66,8 @@ function render(st) {
   if (!(actOn && s.k === 'timer' && st.on)) $('hP').textContent = pos;
   if (k === key) return; key = k; clearInterval(tick);
   // 활동 화면은 다음 활동이 나오거나 강의가 끝날 때까지 남겨 둔다 (쓰던 글이 끊기지 않게)
-  if (k === 'end') { actOn = ''; m.innerHTML = `<div class="box wait"><h2>강의가 끝났습니다</h2><p>함께해 주셔서 감사합니다.</p></div>`; }
-  else if (k.startsWith('act:')) { if (actOn !== s.url) { m.innerHTML = `<iframe src="../${esc(s.url)}" allow="camera;clipboard-write" title="활동"></iframe>`; actOn = s.url; } }
+  if (k === 'end') { actOn = ''; m.innerHTML = `<div class="box wait"><h2>${esc(SITE.text.end)}</h2><p>${esc(SITE.text.thanks)}.</p></div>`; }
+  else if (k.startsWith('act:')) { if (actOn !== s.url) { m.innerHTML = `<iframe src="${esc(SITE.tools + s.url)}" allow="camera;clipboard-write" title="활동"></iframe>`; actOn = s.url; } }
   else if (s.k === 'timer') {
     const end = at + (+s.min) * 60000, left = () => (end - Date.now()) / 1000;
     if (actOn) { const f = () => { $('hP').textContent = left() > 0 ? '남은 시간 ' + LV.mmss(left()) : '시간 종료'; }; f(); tick = setInterval(f, 250); }

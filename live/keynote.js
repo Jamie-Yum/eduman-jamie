@@ -289,7 +289,7 @@
     return { hd: o.hdOn !== false ? f(o.hd) : '', ft: o.ftOn !== false ? f(o.ft) : '' };
   }
   // 메인색: deck.opts.main 하나로 강조색·참여 장표 배경을 정하고, 읽히는 글자색을 계산해 CSS 변수로 넣는다
-  const MAIN = '#2997ff', rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const MAIN = (window.SITE || {}).main || '#2997ff', rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const lum = c => c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
   const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const css1 = c => `rgb(${c})`, W = [255, 255, 255], K0 = [0, 0, 0];

@@ -55,7 +55,7 @@ window.LV = (() => {
   // 활동 결과 화면 (송출용): 'vt/?c=1234' → '../vt/host.html?screen=1234'
   function resUrl(u) {
     const m = String(u || '').match(/^(actively|vt|fc|bulletin)\/\?(?:join|c)=([A-Za-z0-9]+)/); if (!m) return '';
-    return m[1] === 'actively' ? `../actively/screen.html?c=${m[2]}&v=2` : `../${m[1]}/host.html?screen=${m[2]}&v=2`;
+    return m[1] === 'actively' ? `${SITE.tools}actively/screen.html?c=${m[2]}&v=2` : `${SITE.tools}${m[1]}/host.html?screen=${m[2]}&v=2`;
   }
   const actName = u => { const k = String(u || '').split('/')[0]; return TOOLS[k] ? TOOLS[k][0] : '활동'; };
   const joinUrl = code => location.origin + location.pathname.replace(/[^/]*$/, '') + '?c=' + code;
