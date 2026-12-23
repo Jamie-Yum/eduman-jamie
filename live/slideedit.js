@@ -16,8 +16,14 @@
     pyramid: { n: '피라미드', d: '위로 갈수록 핵심', cols: ['제목', '설명'], max: 5 },
     funnel: { n: '깔때기', d: '좁혀지는 단계', cols: ['제목', '설명'], max: 5 },
     matrix: { n: '매트릭스', d: '2×2 네 칸', cols: ['제목', '설명'], max: 4 },
-    tree: { n: '나무', d: '뿌리부터 열매까지', cols: ['부위', '제목', '설명'], max: 4 },
     venn: { n: '벤', d: '겹치는 교집합', cols: ['원 이름', '설명'], max: 3 },
+    tree: { n: '나무', d: '뿌리부터 열매까지', cols: ['부위', '제목', '설명'], max: 4, met: 1 },
+    iceberg: { n: '빙산', d: '보이는 것 · 숨은 것', cols: ['제목', '설명'], max: 5, met: 1 },
+    mountain: { n: '산', d: '한 걸음씩 정상으로', cols: ['제목', '설명'], max: 5, met: 1 },
+    road: { n: '산길', d: '굽이굽이 넘는 여정', cols: ['제목', '설명'], max: 6, met: 1 },
+    river: { n: '강', d: '모여서 바다로', cols: ['제목', '설명'], max: 5, met: 1 },
+    wave: { n: '파도', d: '점점 커지는 변화', cols: ['제목', '설명'], max: 5, met: 1 },
+    cave: { n: '동굴', d: '어둠 지나 빛으로', cols: ['제목', '설명'], max: 4, met: 1 },
   };
   const SAMPLE = {
     '': ['핵심 키워드', ['한 줄 설명', '*강조할 말*']],
@@ -35,6 +41,12 @@
     funnel: ['아이디어가 결과가 되기까지', ['아이디어 | 떠오른 것 전부', '시도 | 일단 만들어 본 것', '사용 | 실제로 쓰는 것', '정착 | 팀이 매일 쓰는 것']],
     matrix: ['어디부터 맡길까', ['빠른 승리 | 쉽고 효과 큰 일', '큰 도전 | 어렵지만 효과 큰 일', '틈새 | 쉽지만 효과 작은 일', '보류 | 어렵고 효과 작은 일']],
     tree: ['나라는 나무', ['열매 | 욕구 | 얻고 싶은 것', '가지 | 흥미 | 좋아서 하는 것', '토양 | 환경 | 지금 놓인 자리', '뿌리 | 경험 | 쌓아 온 것']],
+    iceberg: ['보이는 것이 전부가 아니다', ['행동 | 눈에 보이는 말과 태도', '감정 | 그때 느낀 마음', '생각 | 당연하다고 믿는 것', '욕구 | 진짜로 바라는 것']],
+    mountain: ['정상까지 가는 법', ['출발 | 왜 오르는지 정한다', '첫 고개 | 작게 시작해 본다', '능선 | 꾸준히 반복한다', '정상 | 내 것이 된다']],
+    road: ['우리가 걸어온 길', ['출발 | 막막했던 첫날', '갈림길 | 무엇을 고를까', '오르막 | 가장 힘들던 때', '쉼터 | 함께한 사람들', '도착 | 달라진 우리']],
+    river: ['작은 물이 바다가 되기까지', ['샘 | 작은 호기심', '시내 | 함께하는 동료', '강 | 팀의 습관', '바다 | 조직의 문화']],
+    wave: ['변화는 파도처럼 온다', ['첫 물결 | 낯설다', '두 번째 | 써 보기 시작한다', '세 번째 | 일하는 방식이 바뀐다', '큰 파도 | 올라탄 사람이 이끈다']],
+    cave: ['어둠을 지나 빛으로', ['입구 | 두려움을 안고 들어간다', '깊은 곳 | 나를 마주한다', '빛 | 새로운 나로 나온다']],
     venn: ['FI', ['현장 경험 | 직접 부딪혀 본 것', 'AI 활용 | 빠른 초안', '기획력 | 판단 기준']],
   };
   const parse = b => { const L = String(b || '').split('\n'); let mode = '', center = false;
@@ -81,7 +93,7 @@
         mid = `<label class="fld"><span>${P.mode === 'quote' ? '출처·덧붙이는 말' : '설명 · 줄마다 차례로 나타남'}</span><textarea data-all="1" rows="5">${esc(L.join('\n'))}</textarea></label>`;
       }
       box.innerHTML = `<div class="se">
-        <div class="fld"><h5>장면</h5><div class="modes">${Object.entries(M).map(([k, v]) => `<button data-m="${k}" class="${k === P.mode ? 'on' : ''}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div></div>
+        <div class="fld">${[['장면', 0], ['그림으로 비유하기', 1]].map(([h, g]) => `<h5>${h}</h5><div class="modes">${Object.entries(M).filter(([, v]) => !v.met === !g).map(([k, v]) => `<button data-m="${k}" class="${k === P.mode ? 'on' : ''}"><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>`).join('')}</div>
         <div class="tb"><span class="sub" style="font-size:12.5px">글 정렬</span><div class="seg">${[['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']].map(([k, n]) => `<button data-a="${k}" class="${(s.align === 'right' ? 'right' : s.align === 'center' || P.mode === 'cover' && P.center ? 'center' : 'left') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
           <button class="emb" title="고른 글자를 파란색으로 강조" style="margin-left:8px">강조</button><span class="sub" style="font-size:12px">글자를 드래그해 고른 뒤 누르세요</span></div>
         <label class="fld"><span>${P.mode === 'quote' ? '인용문' : P.mode === 'wheel' || P.mode === 'venn' ? '가운데 글자' : '제목'}</span><textarea data-title="1" rows="2" maxlength="200">${esc(s.title || '')}</textarea></label>
@@ -135,7 +147,7 @@
       box._paste = e => { const it = [...(e.clipboardData || {}).items || []].find(x => x.type.startsWith('image/')); if (it) { e.preventDefault(); take(it.getAsFile()); } };
     };
     draw();
-    return { paste: e => box._paste && box._paste(e) };
+    return { paste: e => box._paste && box._paste(e), draw };
   }
-  window.SE = { mount, M };
+  window.SE = { mount, M, parse, build };
 })();

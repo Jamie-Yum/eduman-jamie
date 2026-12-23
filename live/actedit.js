@@ -1,9 +1,11 @@
 /* 활동 장표 편집기: 종류 고르기 + 질문·선택지를 쓰면 저장할 때 도구에 활동을 만들고(또는 고치고) 링크를 자동으로 연결한다.
    AE.mount(box, slide, onChange) → { commit() } : commit이 true를 돌려주면 slide에 url·act가 채워져 있다 */
 const AE = (() => {
+  // 게시판 틀(영웅의 여정·사계절·4MAT)은 구역이 정해진 BULLETIN이다. 종류는 bulletin으로 저장하고 구역 이름으로 알아본다
+  const TPL = PIC.T;
   const K = {
     poll: ['투표', '하나 고르기'], wordcloud: ['워드클라우드', '단어 모으기'], postit: ['포스트잇', '짧은 의견'],
-    vt: ['사진 고르기', 'VISUAL TALK'], bulletin: ['게시판', 'BULLETIN'], fc: ['FC 카드', '카드 대화'], link: ['링크로 연결', '이미 만든 활동'],
+    vt: ['사진 고르기', 'VISUAL TALK'], bulletin: ['게시판', 'BULLETIN'], fc: ['FC 카드', '카드 대화'], maze: ['MAZE', '침묵의 길 찾기'], link: ['링크로 연결', '이미 만든 활동'],
   };
   const ACTV = ['poll', 'wordcloud', 'postit'];
   const ETC = { quiz: '퀴즈', quiz_edit: '퀴즈', rating: '만족도', slider: '슬라이더', qa: 'Q&A' };
@@ -92,21 +94,23 @@ const AE = (() => {
   // ---------- 화면 ----------
   function mount(box, s, onChange) {
     let kind = '', org = null, why = '', busy = !!s.url, same = true, d = blank();
-    const $ = q => box.querySelector(q);
+    const $ = q => box.querySelector(q), tpl = () => kind === 'bulletin' ? PIC.of(d.secs) : '';
+    if (LV.game(s)) kind = 'maze';
     const toolUrl = () => { const p = parse(s.url); if (!p) return ''; if (p.tool === 'actively') return SITE.tools + 'actively/'; return `${SITE.tools}${p.tool}/host.html${org && org.id ? `?${p.tool === 'bulletin' ? 'b' : 's'}=${org.id}` : ''}`; };
     const Q = { poll: '질문', wordcloud: '질문', postit: '질문', vt: '질문', bulletin: '게시판 제목', fc: '카드 활동 제목' };
 
     function draw() {
-      const made = kind && kind !== 'link';
-      box.innerHTML = `<div class="ae-ks">${Object.entries(K).map(([k, [n, t]]) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}" ${busy ? 'disabled' : ''}><b>${n}</b><small>${t}</small></button>`).join('')}</div>`
+      const made = kind && kind !== 'link' && kind !== 'maze';
+      box.innerHTML = `<div class="ae-ks">${Object.entries(K).flatMap(([k, v]) => k === 'link' ? [...Object.entries(TPL).map(([t, x]) => ['', [x.n, x.d], t]), [k, v]] : [[k, v]]).map(([k, [n, t], tp]) => `<button type="button" data-k="${k}" ${tp ? `data-tp="${tp}"` : ''} class="${(tp ? tp === tpl() : k === kind && !(k === 'bulletin' && tpl())) ? 'on' : ''}" ${busy ? 'disabled' : ''}><b>${n}</b><small>${t}</small></button>`).join('')}</div>`
         + (busy ? '<p class="ae-m">연결된 활동을 불러오는 중…</p>' : !kind ? '<p class="ae-m">활동 종류를 골라 주세요. 저장하면 활동이 만들어지고 이 장표에 바로 연결됩니다.</p>' : '')
         + `<label>${made ? `${Q[kind]} (화면 제목)` : '활동 이름 (화면 제목)'}<input data-f="label" maxlength="100" value="${esc(s.label || '')}" placeholder="예) 오늘 내 기분은?"></label>`
         + (made && !busy && kind !== 'fc' ? `<label class="ck"><input type="checkbox" data-same ${same ? '' : 'checked'}>휴대폰에는 다른 문구로 보이기</label>${same ? '' : `<label>휴대폰에 보이는 ${Q[kind]}<input data-q maxlength="${kind === 'fc' || kind === 'bulletin' ? 100 : 200}" value="${esc(d.q)}"></label>`}` : '')
         + (busy ? '' : kind === 'poll' ? `<div class="ae-o"><span>선택지</span>${d.opts.map((o, i) => `<div><input data-o="${i}" maxlength="80" value="${esc(o)}" placeholder="선택지 ${i + 1}"><button type="button" data-x="${i}" title="지우기" ${d.opts.length < 3 ? 'disabled' : ''}>✕</button></div>`).join('')}${d.opts.length < 10 ? '<button type="button" class="btn sm" data-add>+ 선택지 추가</button>' : ''}</div>`
           : kind === 'vt' ? `<label>고를 사진 수<select data-max>${[1, 2, 3].map(n => `<option ${n === d.max ? 'selected' : ''} value="${n}">${n}장</option>`).join('')}</select></label>`
-          : kind === 'bulletin' ? `<label>안내 글<textarea data-intro rows="2" maxlength="1000">${esc(d.intro)}</textarea></label><label>구역 (한 줄에 하나)<textarea data-secs rows="3">${esc(d.secs.join('\n'))}</textarea></label>` : '')
+          : kind === 'bulletin' ? `<label>안내 글<textarea data-intro rows="2" maxlength="1000">${esc(d.intro)}</textarea></label><label>구역 (한 줄에 하나)<textarea data-secs rows="${Math.max(3, d.secs.length)}">${esc(d.secs.join('\n'))}</textarea></label>` : '')
         + (!busy && ['poll', 'vt', 'bulletin'].includes(kind) ? `<label class="ck"><input type="checkbox" data-open ${d.open ? 'checked' : ''}>참여 받기 <small>(끄면 휴대폰에서 응답할 수 없음)</small></label>` : '')
         + (kind === 'link' ? `${why ? `<p class="ae-m">${esc(why)}</p>` : ''}<label>참여 링크<input data-u value="${esc(s.url || '')}" placeholder="도구에서 만든 참여 링크 붙여넣기"></label>` : '')
+        + (kind === 'maze' ? '<p class="ae-m">휴대폰 없이 하는 게임입니다. 길은 <a href="../maze/" target="_blank">사회자 화면</a>에서 미리 그려 두고, 강의 중에는 이 장표에서 \'사회자 화면 열기\'를 누르세요. 큰 화면에는 길이 보이지 않는 격자가 나옵니다.</p>' : tpl() ? '<p class="ae-m">참여자는 한 창에서 칸마다 적고, 큰 화면에는 그림 위에 모입니다. 구역 이름에서 앞말(\'·\' 앞)을 바꾸면 보통 게시판으로 나옵니다.</p>' : '')
         + (kind === 'wordcloud' ? '<p class="ae-m">질문은 휴대폰 위쪽에 나오고, 그 아래에 단어를 적습니다.</p>' : kind === 'fc' ? '<p class="ae-m">카드 뽑기와 라운드 진행은 FC 카드 화면에서 합니다.</p>' : '')
         + `<label>설명 (화면 제목 아래)<input data-f="desc" maxlength="200" value="${esc(s.desc || '')}"></label>`
         + (!busy && org && org.id && org.kind === kind ? `<p class="ae-m">연결됨${d.n ? ` · 지금까지 ${d.n}${kind === 'poll' ? '표' : kind === 'vt' ? '명' : '개 글'}` : ''} · <a href="${esc(toolUrl())}" target="_blank">도구 화면 열기</a></p>`
@@ -114,6 +118,12 @@ const AE = (() => {
     }
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tp || b.dataset.k === 'bulletin' && tpl()) {   // 게시판 틀 바꾸기
+        const x = TPL[b.dataset.tp], was = TPL[tpl()]; if (x && x === was) return;
+        if (org && org.kind === 'bulletin' && org.data.n && !confirm(`이미 글이 ${org.data.n}개 있습니다. 틀을 바꾸면 그 글은 새 그림에 나오지 않습니다. 바꿀까요?`)) return;
+        if (kind !== 'bulletin') { d = org && org.kind === 'bulletin' ? JSON.parse(JSON.stringify(org.data)) : blank(); same = true; } kind = 'bulletin'; why = '';
+        d.secs = x ? [...x.secs] : ['자유롭게']; if (x && (!d.intro || Object.values(TPL).some(t => t.intro === d.intro))) d.intro = x.intro; else if (!x && was && d.intro === was.intro) d.intro = '';
+        if (x && (!(s.label || '').trim() || Object.values(TPL).some(t => t.title === s.label))) { s.label = x.title; onChange(); } return draw(); }
       if (b.dataset.k) { if (b.dataset.k === kind) return; const keep = d; kind = b.dataset.k; why = '';
         if (org && org.kind === kind && org.data) { d = JSON.parse(JSON.stringify(org.data)); same = kind === 'fc' || d.q === (s.label || '') || !d.q; }
         else { d = blank(); same = kind === 'fc' || same || !keep.q; if (!same) d.q = keep.q; }
@@ -150,6 +160,7 @@ const AE = (() => {
       if (kind === 'link') { const u = $('[data-u]').value.trim(); if (u && !LV.actUrl(u)) return bad('참여 링크를 확인해 주세요'); s.url = LV.actUrl(u); delete s.act; return true; }
       const title = (s.label || '').trim(), n = { ...d, q: (same ? title : d.q).trim(), opts: d.opts.map(x => x.trim()).filter(Boolean), secs: [...new Set(d.secs.map(x => x.trim()).filter(Boolean))] };
       if (!title) return bad('화면 제목을 적어 주세요');
+      if (kind === 'maze') { s.url = ''; s.act = 'maze'; org = null; return true; }
       if (!n.q) return bad('휴대폰에 보이는 문구를 적어 주세요');
       if (kind === 'poll' && n.opts.length < 2) return bad('선택지를 두 개 이상 적어 주세요');
       if (kind === 'poll' && new Set(n.opts).size < n.opts.length) return bad('같은 선택지가 두 번 들어 있습니다');
@@ -166,5 +177,5 @@ const AE = (() => {
     }
     return { commit };
   }
-  return { mount, clone, name: s => K[s.act] && s.act !== 'link' ? K[s.act][0] : LV.actName(s.url) };
+  return { mount, clone, name: s => s.act === 'maze' && s.url ? LV.actName(s.url) : K[s.act] && s.act !== 'link' ? K[s.act][0] : LV.actName(s.url) };
 })();

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAZE · 침묵의 길 찾기</title>
+<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../vt/vt.css">
+<style>
+.wrap{max-width:1160px;padding-bottom:60px}
+.top a{color:var(--sub);text-decoration:none;font-size:14px}
+.two{display:grid;grid-template-columns:minmax(280px,480px) 1fr;gap:22px;align-items:start;margin-top:14px}
+@media(max-width:820px){.two{grid-template-columns:1fr;gap:14px}.wrap{padding-left:12px;padding-right:12px}}
+.bd{touch-action:none;user-select:none;-webkit-user-select:none}
+.bd .g{background:#ece7da;padding:6px;gap:6px;border-radius:3px;box-shadow:0 6px 22px rgba(0,0,0,.25)}.bd .c{background:#1d1d23;border:0;border-radius:0}
+.edge{text-align:center;font-weight:800;font-size:14px;letter-spacing:.12em;color:var(--sub);padding:6px 0}
+.g{display:grid;gap:5px;position:relative}
+.c{aspect-ratio:1;border:1.5px solid #cfd4de;background:#fff;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;position:relative;cursor:pointer;padding:0;font-family:inherit}
+.bd .c.p{background:#3d5686}.c.nx{outline:3px dashed #ffd27a;outline-offset:-6px}
+.bd .c.t{background:#2f9e5f}.bd .c.me{background:#43c97e;color:#0d3a20}.bd .c.bad{background:#d63a30}
+.hide .c.p:not(.t){background:#1d1d23;color:transparent}.hide .c.nx{outline:0}
+.card h3{margin:0 0 8px;font-size:16px}.card+.card{margin-top:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.f{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--sub);margin-bottom:10px;flex-wrap:wrap}.f select,.f input[type=number]{width:auto;padding:6px 10px}.f input[type=number]{width:74px}
+.f label{display:flex;gap:6px;align-items:center;color:var(--ink);cursor:pointer}.f label input{width:auto}
+.beep{background:#d63a30!important;border-color:#d63a30!important;color:#fff!important;font-size:24px!important;font-weight:900;padding:16px 26px!important;flex:1;justify-content:center;min-width:150px}
+.big{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.nums{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 12px}.nums div{font-size:13px;color:var(--sub)}.nums b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-weight:600;font-size:12.5px}td.n{font-variant-numeric:tabular-nums}
+.rule{margin:0;padding-left:18px;font-size:14px;line-height:1.75}.say{font-size:15px;font-weight:700;min-height:24px;margin:10px 0 0}
+/* 큰 화면 */
+html.scr,html.scr body{height:100%;overflow:hidden;background:#141418}
+#scr{position:fixed;inset:0;color:#fff;background:#141418;overflow:hidden}
+.fw{position:absolute;left:0;top:0;width:64vw;height:100vh;perspective:calc(var(--s)*13)}
+.fl{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:translate(-50%,-50%) translate(var(--mx,0px),var(--my,0px)) rotateX(44deg) rotateZ(-14deg)}
+.fl .cp{position:absolute;left:50%;top:50%;width:calc(var(--s)*34);height:calc(var(--s)*34);transform:translate(-50%,-50%);pointer-events:none}
+#scr .g{gap:0}#scr .c{background:none;border:0;border-radius:0;width:var(--s);height:var(--s);font-size:calc(var(--s)*.42);cursor:default}
+.tp{position:absolute;pointer-events:none;background:linear-gradient(90deg,#e3ded0,#f7f4ea 30%,#ece7da 70%,#f4f0e5);box-shadow:0 0 calc(var(--s)*.03) rgba(0,0,0,.6);z-index:2}
+.fl .edge{position:absolute;left:0;right:0;font-size:calc(var(--s)*.4)!important;color:#efeadd!important;opacity:.85;padding:0!important}.fl .edge.e1{bottom:calc(100% + var(--s)*.18)}.fl .edge.e0{top:calc(100% + var(--s)*.18)}
+#scr .c.t{background:radial-gradient(circle,rgba(66,214,130,.75),rgba(47,158,95,.5))}#scr .c.me{background:radial-gradient(circle,rgba(130,255,180,.95),rgba(60,200,120,.75))}
+#scr .c.bad{background:radial-gradient(circle,rgba(255,90,75,1),rgba(214,42,32,.85));animation:shake .4s}#scr .c.p:not(.t){background:rgba(232,163,61,.85);color:#1b1b20}
+.c svg{width:74%;height:74%;transform:rotate(8deg);filter:drop-shadow(0 .4vh .5vh rgba(0,0,0,.55))}
+.inf{position:absolute;right:0;top:0;bottom:0;width:44vw;padding:0 4vw 0 9vw;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(14,14,18,0),rgba(14,14,18,.88) 24%,rgba(14,14,18,.96));pointer-events:none;box-sizing:border-box}
+@keyframes shake{20%{transform:translateX(-10%)}40%{transform:translateX(10%)}60%{transform:translateX(-7%)}80%{transform:translateX(7%)}}
+#scr h1{font-size:7vh;margin:0 0 1vh;letter-spacing:.06em}#scr .tm{font-size:5vh;font-weight:800;color:#E8A33D;margin:0}#scr .big{font-size:15vh;margin:1vh 0}#scr .nums{gap:4vw;margin:2vh 0}#scr .nums div{color:#9fb0cf;font-size:2.4vh}#scr .nums b{color:#fff;font-size:6vh}
+#scr ul{margin:2vh 0 0;padding-left:3vh;font-size:3vh;line-height:1.75;color:#dfe7f5}#scr table{font-size:2.8vh}#scr th{color:#9fb0cf;font-size:2.2vh}#scr td,#scr th{border-color:#2b3b5c;padding:1.2vh .8vw}
+#fx{position:fixed;inset:0;display:grid;place-items:center;font-size:34vh;font-weight:900;color:#fff;background:rgba(214,42,32,.93);z-index:5;pointer-events:none}#fx.ok{background:rgba(35,140,84,.94);font-size:20vh}#fx.talk{background:rgba(27,42,74,.97);font-size:16vh;text-align:center;line-height:1.15}#fx small{display:block;font-size:4vh;font-weight:600}
+</style>
+</head>
+<body>
+<div id="scr" hidden></div><div id="fx" hidden></div>
+<div class="wrap" id="app" hidden>
+  <div class="top"><a href="../tools.html">← 강의 도구</a><div class="brand" style="margin-top:8px">MAZE · 사회자 화면</div><h1>침묵의 길 찾기</h1><p class="sub" style="margin:0">숨은 길은 이 화면에만 보입니다. 화면을 복제해서 띄운다면 '길 가리기'를 눌러 주세요.</p></div>
+  <div class="two">
+    <div><div class="bd" id="bd"></div><p class="say" id="say"></p></div>
+    <div id="side"></div>
+  </div>
+</div>
+<script src="../room/lp.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = LP.esc, SCR = new URLSearchParams(location.search).has('screen'), ch = new BroadcastChannel('maze');
+const mm = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const cellOf = (r, c) => r + '-' + c, rc = k => k.split('-').map(Number), near = (a, b) => { const [r, c] = rc(a), [y, x] = rc(b); return a !== b && Math.abs(r - y) < 2 && Math.abs(c - x) < 2; };
+const cells = (o, cls) => { let h = ''; for (let r = o.rows; r >= 1; r--) for (let c = 1; c <= o.cols; c++) { const k = cellOf(r, c), [a, t] = cls(k); h += `<button class="c ${a}" data-k="${k}">${t || ''}</button>`; } return h; };
+const RULE = ['한 번에 한 사람만 들어갑니다', '앞뒤·좌우·대각선으로 한 칸씩만 갑니다', '아무도 말할 수 없습니다', '길이 아니면 삡! 처음부터 다시', '메모하거나 표시할 수 없습니다'];
+
+// ---------- 큰 화면 (길은 받지 않는다. 정답을 공개할 때만 온다) ----------
+if (SCR) {
+  document.documentElement.classList.add('scr'); $('scr').hidden = false; let V = null, fxT, seen = 0;
+  // 카펫 무늬: 조금씩 어긋난 점을 이은 가는 선 (늘 같은 모양)
+  const CARPET = (() => { let q = 7; const R = () => (q = q * 16807 % 2147483647) / 2147483647, N = 26, P = [...Array(N + 1)].map((_, y) => [...Array(N + 1)].map((_, x) => [Math.round((x + (R() - .5) * .85) * 100), Math.round((y + (R() - .5) * .85) * 100)])); let d = '';
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = P[y][x], b = P[y][x + 1], c = P[y + 1][x], e = P[y + 1][x + 1]; d += `M${a} L${b} M${a} L${c}` + (R() < .5 ? `M${a} L${e}` : `M${b} L${c}`) + (R() < .3 ? `M${a} L${[(b[0] + e[0]) / 2, (b[1] + e[1]) / 2]}` : ''); }
+    return `<svg class="cp" viewBox="0 0 2600 2600" preserveAspectRatio="none"><rect width="2600" height="2600" fill="#17171c"/><path d="${d}" fill="none" stroke="#b9ad94" stroke-width="1.9" opacity=".45"/></svg>`; })();
+  const SHOE = (() => { const one = (x, m) => `<g transform="translate(${x} 0) scale(${m} 1)"><path d="M0 -44 C15 -46 20 -26 17 -8 C15 4 12 10 13 24 C14 42 -11 43 -12 25 C-13 10 -17 0 -17 -14 C-17 -32 -12 -43 0 -44 Z" fill="#f6f4ee"/><path d="M-10 -26 H12 M-12 -16 H13 M-12 -6 H12 M-8 22 H9 M-8 30 H9" stroke="#8d8778" stroke-width="3.4" stroke-linecap="round"/></g>`; return `<svg viewBox="-50 -50 100 100">${one(-22, -1)}${one(22, 1)}</svg>`; })();
+  // 테이프: 손으로 붙인 것처럼 끝이 조금 나오고 살짝 기운다
+  const tape = (n, v, o) => [...Array(n + 1).keys()].map(k => { const a = ((k * 37 + (v ? 11 : 0)) % 7 - 3) * .07, e = .1 + (k * 13 % 5) * .035; return `<div class="tp" style="${v ? `left:calc(var(--s)*${k - .055});top:calc(var(--s)*-${e});width:calc(var(--s)*.11);height:calc(var(--s)*${o + 2 * e})` : `top:calc(var(--s)*${k - .055});left:calc(var(--s)*-${e});height:calc(var(--s)*.11);width:calc(var(--s)*${o + 2 * e})`};transform:rotate(${a}deg)"></div>`; }).join('');
+  // 비스듬히 본 바닥이 화면에 꽉 차도록 칸 크기와 위치를 맞춘다
+  const size = () => { const r = $('scr'), g = r.querySelector('.g'); if (!g) return; const box = () => { const L = [...r.querySelectorAll('.g .c,.fl .edge')].map(x => x.getBoundingClientRect()); return { l: Math.min(...L.map(q => q.left)), r: Math.max(...L.map(q => q.right)), t: Math.min(...L.map(q => q.top)), b: Math.max(...L.map(q => q.bottom)) }; };
+    r.style.setProperty('--mx', '0px'); r.style.setProperty('--my', '0px'); r.style.setProperty('--s', '100px'); let b = box(); const W = innerWidth * .6, H = innerHeight * .94; r.style.setProperty('--s', 100 * Math.min(W / (b.r - b.l), H / (b.b - b.t)) + 'px');
+    for (let i = 0; i < 3; i++) { b = box(); const m = k => parseFloat(r.style.getPropertyValue(k)); r.style.setProperty('--mx', m('--mx') + innerWidth * .32 - (b.l + b.r) / 2 + 'px'); r.style.setProperty('--my', m('--my') + innerHeight / 2 - (b.t + b.b) / 2 + 'px'); } };
+  const time = () => { const t = $('sT'); if (!t || !V) return; t.textContent = V.talk ? mm(Math.max(0, V.talk - Date.now()) + 999) : mm(V.ms + (V.run ? Date.now() - V.run : 0)); };
+  const talk = () => { const on = V && V.talk > Date.now(); if (on) { $('fx').className = 'talk'; $('fx').hidden = false; $('fx').innerHTML = `<div>작전 타임<br>${mm(V.talk - Date.now() + 999)}<small>지금은 말할 수 있습니다</small></div>`; } else if ($('fx').className === 'talk') { $('fx').hidden = true; $('fx').className = ''; } };
+  const draw = () => {
+    const o = V || { rows: 7, cols: 6, trail: [], wait: 1 };
+    const tr = o.trail || [], an = o.answer || [];
+    $('scr').innerHTML = `<div class="fw"><div class="fl">${CARPET}<div class="edge e1">도착</div><div class="g" style="grid-template-columns:repeat(${o.cols},var(--s))">${cells(o, k => [(tr.includes(k) || (o.found || []).includes(k) ? 't ' : an.includes(k) ? 'p ' : '') + (tr[tr.length - 1] === k ? 'me ' : '') + (o.wrong === k ? 'bad' : ''), tr[tr.length - 1] === k ? SHOE : an.includes(k) ? an.indexOf(k) + 1 : ''])}</div>${tape(o.cols, 1, o.rows)}${tape(o.rows, 0, o.cols)}<div class="edge e0">출발</div></div></div>
+<div class="inf"><h1>MAZE</h1>${o.table ? `<table><tr><th>팀</th><th>결과</th><th>시간</th><th>도전</th><th>삡</th></tr>${o.table.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.res)}</td><td>${mm(t.ms)}</td><td>${t.att}</td><td>${t.beep}</td></tr>`).join('')}</table>`
+      : o.play ? `<p class="tm">${esc(o.team)}</p><div class="big" id="sT"></div><div class="nums"><div>도전<b>${o.att}</b></div><div>삡<b>${o.beep}</b></div><div>통과<b>${o.pass}${o.need ? ' / ' + o.need : ''}</b></div></div><ul>${[RULE[1], RULE[2], o.hand ? '손짓과 고갯짓은 할 수 있습니다' : '손짓과 표정도 쓸 수 없습니다'].map(x => `<li>${x}</li>`).join('')}</ul>`
+      : `<p class="tm">침묵의 길 찾기</p><ul>${RULE.map(x => `<li>${x}</li>`).join('')}</ul>`}</div>`; size(); time(); talk();
+  };
+  ch.onmessage = e => { const m = e.data; if (m.t !== 'st') return; V = m.v; draw();
+    if (m.fx && m.fx.id !== seen) { seen = m.fx.id; clearTimeout(fxT); $('fx').className = m.fx.k === 'ok' ? 'ok' : ''; $('fx').innerHTML = `<div>${esc(m.fx.s)}</div>`; $('fx').hidden = false; fxT = setTimeout(() => { $('fx').hidden = true; talk(); }, m.fx.k === 'ok' ? 1800 : 900); } };
+  $('scr').onclick = e => { const b = e.target.closest('[data-k]'); if (b) ch.postMessage({ t: 'tap', k: b.dataset.k }); };
+  ondblclick = e => { if (!e.target.closest('[data-k]') && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
+  onresize = size; setInterval(() => { time(); talk(); }, 250); draw(); ch.postMessage({ t: 'hi' });
+} else {
+// ---------- 사회자 ----------
+  $('app').hidden = false;
+  const DEF = { cols: 6, rows: 7, path: [], teams: ['1팀', '2팀'], need: 0, hand: true, keep: false, mute: false, veil: false, mode: 'set', ti: 0, rec: [], cur: null };
+  let G; try { G = { ...DEF, ...JSON.parse(localStorage.getItem('maze_v1') || '{}') }; } catch (e) { G = { ...DEF }; }
+  let wrong = null, wT, fx = null, back = null, show = '', AC;
+  const fresh = () => ({ trail: [], found: [], att: 0, beep: 0, pass: 0, ms: 0, run: 0, talk: 0, res: '' });
+  if (!G.cur) G.cur = fresh();
+  const C = () => G.cur, ms = () => C().ms + (C().run ? Date.now() - C().run : 0), row = k => rc(k)[0];
+  const ready = () => G.path.length > 1 && row(G.path[0]) === 1 && row(G.path[G.path.length - 1]) === G.rows;
+  function sound(k, n = 0) {
+    if (G.mute) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { return; }
+    const t = AC.currentTime, tone = (f, a, d, type, v) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t + a); g.gain.setValueAtTime(v, t + a + d - .03); g.gain.linearRampToValueAtTime(0, t + a + d); o.connect(g).connect(AC.destination); o.start(t + a); o.stop(t + a + d); };
+    if (k === 'beep') { tone(880, 0, .65, 'square', .22); tone(932, 0, .65, 'square', .16); }
+    else if (k === 'ok') tone(440 * Math.pow(2, [0, 2, 4, 5, 7, 9, 11][n % 7] / 12 + Math.floor(n / 7)), 0, .16, 'triangle', .3);
+    else [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, i > 2 ? .6 : .14, 'triangle', .3));
+  }
+  const team = () => G.teams[G.ti] || '';
+  function send() {
+    const c = C(), v = { cols: G.cols, rows: G.rows, play: G.mode === 'play', team: team(), trail: c.trail, found: G.keep ? c.found : [], wrong, att: c.att, beep: c.beep, pass: c.pass, need: G.need, ms: c.ms, run: c.run, talk: c.talk, hand: G.hand };
+    if (show === 'path') v.answer = G.path; if (show === 'table') v.table = board();
+    ch.postMessage({ t: 'st', v, fx });
+  }
+  const store = () => localStorage.setItem('maze_v1', JSON.stringify(G));
+  const board = () => [...G.rec, ...(G.mode === 'play' && C().att && !C().res ? [{ name: team(), res: '진행 중', ms: ms(), att: C().att, beep: C().beep }] : [])];
+  const say = (t, bad) => { $('say').textContent = t || ''; $('say').style.color = bad ? 'var(--warn)' : ''; };
+  const go = () => { store(); send(); draw(); };
+
+  function draw() {
+    const c = C(), P = G.path, play = G.mode === 'play', tr = c.trail, nx = play && !c.res ? P[tr.length] : null;
+    $('bd').className = 'bd' + (G.veil ? ' hide' : '');
+    $('bd').innerHTML = `<div class="edge">도착</div><div class="g" style="grid-template-columns:repeat(${G.cols},1fr)">${cells(G, k => [(P.includes(k) ? 'p ' : '') + (play && (tr.includes(k) || G.keep && c.found.includes(k)) ? 't ' : '') + (play && tr[tr.length - 1] === k ? 'me ' : '') + (nx === k ? 'nx ' : '') + (wrong === k ? 'bad' : ''), P.includes(k) ? P.indexOf(k) + 1 : ''])}</div><div class="edge">출발</div>`;
+    const hideB = `<button class="btn sm" data-a="veil">${G.veil ? '길 보기' : '길 가리기'}</button>`, scrB = '<button class="btn" data-a="scr">⧉ 참여자 화면 띄우기</button>';
+    $('side').innerHTML = !play ? `<div class="card"><h3>1. 길 그리기</h3><p class="sub" style="margin:0 0 10px">맨 아래 줄에서 시작해 맨 위 줄까지, 칸을 차례로 누르거나 끌어 주세요. 마지막 칸을 다시 누르면 지워집니다.</p>
+<div class="f">가로 <select data-s="cols">${[4, 5, 6, 7, 8].map(n => `<option ${n === G.cols ? 'selected' : ''}>${n}</option>`).join('')}</select> 세로 <select data-s="rows">${[5, 6, 7, 8, 9, 10].map(n => `<option ${n === G.rows ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+<div class="row"><button class="btn sm" data-a="rand">길 자동으로 만들기</button><button class="btn sm" data-a="clear">모두 지우기</button>${hideB}</div></div>
+<div class="card"><h3>2. 팀과 규칙</h3><div class="f" style="align-items:flex-start"><textarea id="tm" rows="3" placeholder="팀 이름 (한 줄에 하나)">${esc(G.teams.join('\n'))}</textarea></div>
+<div class="f">통과해야 할 사람 <input type="number" id="nd" min="0" max="99" value="${G.need || ''}" placeholder="전원"> 명 <small>비워 두면 사회자가 성공을 누릅니다</small></div>
+<div class="f"><label><input type="checkbox" data-c="hand" ${G.hand ? 'checked' : ''}>손짓 허용 (1라운드)</label><label><input type="checkbox" data-c="keep" ${G.keep ? 'checked' : ''}>찾은 길 화면에 남기기 (쉬움)</label><label><input type="checkbox" data-c="snd" ${G.mute ? '' : 'checked'}>소리</label></div></div>
+<div class="card"><div class="row"><button class="btn pri" data-a="play" ${ready() ? '' : 'disabled'}>게임 시작</button>${scrB}</div>${ready() ? '' : '<p class="sub" style="margin:8px 0 0">길이 맨 아래 줄에서 맨 위 줄까지 이어져야 시작할 수 있습니다.</p>'}</div>${table()}`
+    : `<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:19px">${esc(team())}</b><span class="sub">${G.ti + 1} / ${G.teams.length}팀</span></div><div class="big" id="tT">${mm(ms())}</div>
+<div class="nums"><div>도전<b>${c.att}</b></div><div>삡<b>${c.beep}</b></div><div>통과<b>${c.pass}${G.need ? ' / ' + G.need : ''}</b></div><div>지금<b>${tr.length} / ${P.length}칸</b></div></div>
+${c.res ? `<p style="margin:0 0 10px;font-weight:700">${esc(c.res)}</p>` : `<div class="row"><button class="btn beep" data-a="beep">삡!</button><button class="btn" data-a="undo" ${back ? '' : 'disabled'}>방금 것 취소</button></div><p class="sub" style="margin:8px 0 12px">참가자가 밟은 칸을 누르면 맞는지 알려 줍니다. '삡!'은 말을 했거나 반칙일 때 누르세요.</p>`}
+<div class="row">${c.res ? '' : `<button class="btn sm" data-a="pause">${c.run ? '시계 멈춤' : '시계 시작'}</button>${c.talk > Date.now() ? '<button class="btn sm" data-a="talk0">작전 타임 끝내기</button>' : '<button class="btn sm" data-a="talk1">작전 타임 1분</button><button class="btn sm" data-a="talk2">2분</button>'}<button class="btn sm" data-a="win">팀 성공</button><button class="btn sm" data-a="stop">여기까지</button>`}${c.res && G.ti < G.teams.length - 1 ? '<button class="btn pri" data-a="next">다음 팀 →</button>' : ''}</div></div>
+<div class="card"><div class="row">${scrB}${hideB}<button class="btn sm" data-a="path">${show === 'path' ? '정답 감추기' : '화면에 정답 공개'}</button><button class="btn sm" data-a="table">${show === 'table' ? '기록 감추기' : '화면에 기록 보기'}</button><button class="btn sm" data-a="set">설정으로 (새 길)</button></div></div>${table()}`;
+  }
+  const table = () => { const L = board(); return L.length ? `<div class="card"><div class="row" style="justify-content:space-between"><h3>기록</h3><button class="btn sm" data-a="wipe">기록 지우기</button></div><table><tr><th>팀</th><th>결과</th><th>시간</th><th>도전</th><th>삡</th></tr>${L.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.res)}</td><td class="n">${mm(t.ms)}</td><td class="n">${t.att}</td><td class="n">${t.beep}</td></tr>`).join('')}</table></div>` : ''; };
+
+  // 길 그리기
+  function paint(k, drag) {
+    const P = G.path, l = P[P.length - 1]; if (k === l) { if (!drag) { P.pop(); say(''); go(); } return; }
+    if (drag && P.length > 1 && P[P.length - 2] === k) { P.pop(); return go(); }
+    if (P.includes(k)) return drag || say('이미 지나간 칸입니다', 1); if (!P.length && row(k) !== 1) return say('맨 아래 줄에서 시작해 주세요', 1);
+    if (l && row(l) === G.rows) return drag || say('이미 도착했습니다. 마지막 칸을 다시 누르면 지워집니다', 1);
+    if (l && !near(l, k)) return drag || say('바로 옆 칸이나 대각선 칸만 이을 수 있습니다', 1); P.push(k); say(''); go();
+  }
+  function rand() {   // 곧장 올라가지 않고 옆으로도 도는 길
+    const want = Math.round(G.rows * 1.7); let best = [];
+    for (let t = 0; t < 400; t++) { const P = [cellOf(1, 1 + Math.floor(Math.random() * G.cols))];
+      while (row(P[P.length - 1]) < G.rows && P.length < 60) { const [r, c] = rc(P[P.length - 1]), N = []; for (let y = -1; y < 2; y++) for (let x = -1; x < 2; x++) { const k = cellOf(r + y, c + x); if ((x || y) && r + y > 0 && r + y <= G.rows && c + x > 0 && c + x <= G.cols && !P.includes(k) && !P.slice(0, -1).some(q => near(q, k))) for (let i = 0; i < (y > 0 ? 2 : y ? 1 : 3); i++) N.push(k); } if (!N.length) break; P.push(N[Math.floor(Math.random() * N.length)]); }
+      if (row(P[P.length - 1]) === G.rows && (!best.length || Math.abs(P.length - want) < Math.abs(best.length - want))) best = P; if (best.length === want) break; }
+    G.path = best; say(''); go();
+  }
+
+  // 판정
+  const snap = () => { back = JSON.stringify(C()); };
+  function wrongAt(k, why) { const c = C(); if (!c.trail.length && k !== 'x') c.att++; c.beep++; c.trail = []; wrong = k; fx = { id: Date.now() + Math.random(), k: 'beep', s: '삡!' }; sound('beep'); say(why, 1); clearTimeout(wT); wT = setTimeout(() => { wrong = null; fx = null; send(); draw(); }, 900); go(); }
+  function start() { const c = C(); if (!c.run) c.run = Date.now(); }
+  function tap(k) {
+    const c = C(), P = G.path; if (G.mode !== 'play' || c.res) return; if (wrong) return; if (c.talk > Date.now()) return say('작전 타임입니다. 끝난 뒤에 이어 가세요', 1);
+    const t = c.trail, l = t[t.length - 1]; if (k === l) return;
+    if (t.length > 1 && k === t[t.length - 2]) { snap(); t.pop(); fx = null; say('한 칸 뒤로 갔습니다'); return go(); }   // 맞은 길로 되돌아가는 것은 틀린 것이 아니다
+    snap(); start(); if (k !== P[t.length]) return wrongAt(k, l && !near(l, k) ? '한 칸씩만 갈 수 있습니다. 처음부터 다시' : t.length ? `${t.length}칸까지 갔습니다. 처음부터 다시` : '첫 칸이 아닙니다');
+    if (!t.length) c.att++; t.push(k); if (!c.found.includes(k)) c.found.push(k); fx = null;
+    if (t.length < P.length) { sound('ok', t.length - 1); say(''); return go(); }
+    c.pass++; c.trail = []; fx = { id: Date.now() + Math.random(), k: 'ok', s: '통과!' }; sound('win'); say(`${c.pass}명 통과했습니다`); if (G.need && c.pass >= G.need) return end('성공'); go();
+  }
+  function end(r) { const c = C(); c.ms = ms(); c.run = 0; c.talk = 0; c.trail = []; c.res = r === '성공' ? '팀 성공!' : '여기까지'; back = null; G.rec.push({ name: team(), res: r === '성공' ? '성공' : `${c.pass}명 통과`, ms: c.ms, att: c.att, beep: c.beep }); if (r === '성공') { fx = { id: Date.now() + Math.random(), k: 'ok', s: '팀 성공!' }; sound('win'); } go(); }
+  const talk = n => { const c = C(); c.ms = ms(); c.run = 0; c.trail = []; c.talk = Date.now() + n * 60000; back = null; go(); };
+  const ACT = {
+    veil() { G.veil = !G.veil; go(); }, clear() { G.path = []; go(); }, rand,
+    scr() { if (!open('?screen=1', 'mazeScreen', 'width=1280,height=720')) LP.toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 허용해 주세요', true); },
+    play() { G.teams = $('tm').value.split('\n').map(x => x.trim().slice(0, 20)).filter(Boolean); if (!G.teams.length) G.teams = ['우리 팀']; G.mode = 'play'; G.ti = 0; G.cur = fresh(); back = null; show = ''; fx = null; say(''); go(); },
+    beep() { if (wrong) return; snap(); start(); wrongAt('x', '반칙입니다. 처음부터 다시'); }, undo() { if (!back) return; const run = C().run; G.cur = JSON.parse(back); if (!G.cur.run && run && G.cur.att) G.cur.run = run; back = null; wrong = null; fx = null; clearTimeout(wT); say('취소했습니다'); go(); },
+    pause() { const c = C(); if (c.run) { c.ms = ms(); c.run = 0; } else c.run = Date.now(); go(); },
+    talk1: () => talk(1), talk2: () => talk(2), talk0() { C().talk = 0; C().run = Date.now(); go(); }, win: () => end('성공'), stop: () => end(''),
+    next() { G.ti++; G.cur = fresh(); back = null; show = ''; fx = null; say(''); go(); }, path() { show = show === 'path' ? '' : 'path'; fx = null; go(); }, table() { show = show === 'table' ? '' : 'table'; fx = null; go(); },
+    set() { const c = C(); if (c.att && !c.res && !confirm('지금 팀의 기록은 남지 않습니다. 설정으로 갈까요?')) return; G.mode = 'set'; G.cur = fresh(); show = ''; back = null; fx = null; say(''); go(); },
+    wipe() { if (confirm('기록을 모두 지울까요?')) { G.rec = []; go(); } },
+  };
+  $('side').onclick = e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](); };
+  $('side').addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.s) { G[d.s] = +t.value; G.path = []; go(); } else if (d.c) { if (d.c === 'snd') G.mute = !t.checked; else G[d.c] = t.checked; go(); } else if (t.id === 'tm') { G.teams = t.value.split('\n').map(x => x.trim().slice(0, 20)).filter(Boolean); store(); } else if (t.id === 'nd') { G.need = Math.max(0, Math.min(99, parseInt(t.value) || 0)); store(); } });
+  let drag = null; const under = e => { const x = document.elementFromPoint(e.clientX, e.clientY), b = x && x.closest('#bd [data-k]'); return b && b.dataset.k; };
+  $('bd').onpointerdown = e => { const k = under(e); if (!k || e.button) return; e.preventDefault(); if (G.mode === 'play') return tap(k); drag = k; paint(k); };
+  addEventListener('pointermove', e => { if (!drag) return; const k = under(e); if (k && k !== drag) { drag = k; paint(k, 1); } }); addEventListener('pointerup', () => drag = null); addEventListener('pointercancel', () => drag = null);
+  ch.onmessage = e => { if (e.data.t === 'hi') { fx = null; send(); } if (e.data.t === 'tap') tap(e.data.k); };
+  addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || G.mode !== 'play' || C().res) return; if (e.key === 'b' || e.key === 'B' || e.key === 'ㅠ') ACT.beep(); if ((e.ctrlKey || e.metaKey) && e.key === 'z') ACT.undo(); });
+  setInterval(() => { const t = $('tT'); if (t) t.textContent = C().talk > Date.now() ? '작전 ' + mm(C().talk - Date.now() + 999) : mm(ms()); if (C().talk && C().talk <= Date.now()) { C().talk = 0; C().run = Date.now(); sound('win'); say('작전 타임이 끝났습니다'); go(); } }, 250);
+  draw(); send();
+}
+</script>
+</body>
+</html>

@@ -34,6 +34,7 @@
 <button class="fab" id="write" hidden>+ 글쓰기</button>
 <script src="../room/lp.js"></script>
 <script src="bl.js?v=1217d"></script>
+<script src="pic.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 let code = new URLSearchParams(location.search).get('c') || '', D = null, last = '';
@@ -55,7 +56,7 @@ function render() {
 }
 BL.bind($('board'), { code: () => code, data: () => D, render, reload: () => { last = ''; load(); } });
 $('bImg').onclick = () => BL.lightbox(`<img src="${$('bImg').src}" alt="">`);
-$('write').onclick = () => BL.compose({ code, sections: D.sections.length ? D.sections : ['자유롭게'], done: () => { last = ''; load(); } });
+$('write').onclick = () => PIC.of(D.sections) ? PIC.wizard({ code, title: D.title, intro: D.intro, sections: D.sections, done: () => { last = ''; load(); } }) : BL.compose({ code, sections: D.sections.length ? D.sections : ['자유롭게'], done: () => { last = ''; load(); } });
 $('go').onclick = () => { code = $('code').value.trim(); if (/^\d{4}$/.test(code)) enter(); else LP.toast('4자리 숫자를 입력해 주세요', true); };
 $('code').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
 if (code) enter(); else $('vJoin').hidden = false;

@@ -12,6 +12,8 @@
    @venn      → 줄마다 원 이름 2~3개, 제목은 겹치는 가운데 글자
    @timeline  → 줄마다 "시점 | 제목 | 설명" (가로 시간선)
    @tree      → 4줄 "부위 | 제목 | 설명" 위에서부터 열매·가지·토양·뿌리 (뿌리부터 차례로 등장)
+   @iceberg   → 줄마다 "제목 | 설명" (첫 줄은 물 위, 나머지는 물 아래로)
+   @mountain · @road · @river · @wave · @cave → 줄마다 "제목 | 설명" (산은 아래에서 정상으로, 나머지는 왼쪽에서 오른쪽으로)
    @quote     → 제목이 인용문, 다음 줄은 출처
    @cover     → 표지 (제목 크게, 다음 줄은 부제·작은 글씨) · @cover center 는 가운데 정렬
    @part      → 파트 전환 (첫 줄 번호, 다음 줄 부제)
@@ -36,7 +38,8 @@
 .kn .a,.kn .z,.kn .f{opacity:0;animation:kn-fade var(--du,.7s) ease forwards;animation-delay:calc(var(--i,0)*var(--gp,.3s) + .1s)}
 .kn[data-spd=fast]{--du:.35s;--gp:.15s}.kn[data-spd=slow]{--du:1.2s;--gp:.6s}
 .kn[data-fx=cut] :is(.a,.z,.f){animation-duration:.01s}.kn[data-fx=up] :is(.a,.z,.f){animation-name:kn-up}.kn[data-fx=zoom] :is(.a,.z,.f){animation-name:kn-zoom}.kn[data-fx=wipe] :is(.a,.z,.f){animation-name:kn-wipe}
-@keyframes kn-up{from{opacity:0;translate:0 70px}to{opacity:1;translate:0 0}}
+@keyframes kn-up{from{opacity:0;translate:var(--px,0px) calc(var(--py,0px) + 70px)}to{opacity:1;translate:var(--px,0px) var(--py,0px)}}
+.kn [data-mv]{translate:var(--px,0px) var(--py,0px)}
 @keyframes kn-zoom{from{opacity:0;scale:.75}to{opacity:1;scale:1}}
 @keyframes kn-wipe{from{opacity:1;clip-path:inset(-10% 110% -10% -10%)}to{opacity:1;clip-path:inset(-10%)}}
 @keyframes kn-fade{to{opacity:1}}
@@ -124,11 +127,59 @@
 .kn .tre .lb small{display:block;font-size:28px;font-weight:700;letter-spacing:.12em;color:var(--kn-ac)}
 .kn .tre .lb h2{font-size:58px;font-weight:800;margin:4px 0 0;line-height:1.15}.kn .tre .lb p{font-size:32px;color:var(--kn-dim);margin:8px 0 0;line-height:1.4}
 .kn .tre .ln{position:absolute;height:0;border-top:3px dashed var(--kn-dim);opacity:.5}
+.kn .met{padding:0}.kn .met>svg,.kn .met>.z>svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.kn .met .hd{position:absolute;left:120px;top:92px;margin:0;max-width:1500px}.kn .met.iceberg .hd{left:1000px;max-width:800px}
+.kn .met .lb{position:absolute;text-align:center;transform:translate(-50%,-50%)}.kn .met .lb.up{transform:translate(-50%,-100%)}.kn .met .lb.dn{transform:translate(-50%,0)}.kn .met .lb.sd{transform:translate(0,-50%);text-align:left}
+.kn .met .lb h2{font-size:46px;font-weight:800;margin:0;line-height:1.2}.kn .met .lb p{font-size:30px;color:var(--kn-dim);margin:8px 0 0;line-height:1.35}
+.kn .met .pt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--kn-ac);border:6px solid #fff;box-sizing:border-box}
 .kn .bar{position:absolute;left:0;bottom:0;height:8px;background:var(--kn-ac);transition:width .6s ease}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const em = t => esc(t).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
   const parts = l => l.split('|').map(x => x.trim());
+
+  // 메타포 그림: 항목 수(n)에 맞춰 그림(svg)과 글자 자리(at)를 정한다. 그라데이션은 여러 장표가 한 화면에 있을 때 깨져서 쓰지 않는다
+  const Q = v => Math.round(v * 10) / 10, seq = n => [...Array(n).keys()];
+  const line = (f, a, b, st = 12) => { const o = []; for (let x = a; x <= b; x += st) o.push(`${x},${Q(f(x))}`); return o; };
+  const MET = {
+    iceberg: n => ({ svg: `<rect y="400" width="1920" height="680" fill="#0f4c75" opacity=".55"/><rect y="700" width="1920" height="380" fill="#08263f" opacity=".5"/>
+<path d="M330 400 L400 285 L455 305 L530 165 L600 240 L640 225 L735 400 Z" fill="#f4fbff"/><path d="M530 165 L600 240 L640 225 L735 400 L560 400 L590 300 Z" fill="#cfe6f3"/>
+<path d="M330 400 L735 400 L850 520 L800 690 L700 850 L560 1010 L470 930 L330 800 L230 610 L250 480 Z" fill="#7fb8d8" opacity=".85"/><path d="M735 400 L850 520 L800 690 L700 850 L560 1010 L600 760 L560 560 L600 400 Z" fill="#4f90b8" opacity=".7"/><path d="M330 400 L250 480 L230 610 L380 560 L430 400 Z" fill="#a9d3ea" opacity=".6"/>
+<path d="M0 400 ${seq(16).map(k => `q30 -14 60 0 t60 0`).join(' ')}" fill="none" stroke="#bfe4f7" stroke-width="5"/>`,
+      at: seq(n).map(k => ({ x: 1000, y: k ? 400 + 620 * (k - .5) / Math.max(1, n - 1) + 10 : 305, w: 800, c: 'sd' })) }),
+    mountain: n => { const P = k => { const t = n > 1 ? k / (n - 1) : 1; return [Q(330 + 990 * t), Q(910 - 660 * t)]; };
+      const tr = seq(n).map(P);
+      return { svg: `<path d="M0 1080 L0 800 L230 610 L420 760 L640 560 L900 800 L1200 1080 Z" fill="#33485f" opacity=".5"/><path d="M1300 1080 L1620 520 L1760 640 L1920 470 L1920 1080 Z" fill="#33485f" opacity=".5"/>
+<path d="M60 1080 L330 910 L1320 250 L1920 940 L1920 1080 Z" fill="#26394e"/><path d="M1320 250 L1222 315 L1262 335 L1305 305 L1345 345 L1392 333 Z" fill="#eef6fb"/>
+<polyline points="60,1080 ${tr.map(p => p.join()).join(' ')}" fill="none" stroke="var(--kn-ac)" stroke-width="7" stroke-dasharray="4 18" stroke-linecap="round"/><path d="M1320 250 V140" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M1323 142 L1400 168 L1323 196 Z" fill="var(--kn-ac)"/>`,
+        at: tr.map(([x, y], k) => ({ x: x + (k === n - 1 ? 110 : 60), y: k === n - 1 ? y - 40 : y + 20, w: k === n - 1 ? 450 : 620, c: 'sd', dot: [x, y] })) }; },
+    road: n => { const w = 1680 / n, f = x => 640 + 85 * Math.cos(Math.PI * (x - 120 - w / 2) / w), hw = x => 44 + 6 * Math.sin(x / 37) + 4 * Math.sin(x / 13), band = (a, b) => line(x => f(x) - a(x), -40, 1960).concat(line(x => f(x) + b(x), -40, 1960).reverse()).join(' ');
+      const pine = (x, y, k, c) => `<g transform="translate(${Q(x)} ${Q(y)}) scale(${k})" fill="${c}"><rect x="-6" y="-26" width="12" height="28" fill="#6b4a2f"/><path d="M0 -150 L34 -88 H-34 Z M0 -118 L44 -54 H-44 Z M0 -84 L54 -18 H-54 Z"/></g>`;
+      const rock = (x, y, k) => `<path transform="translate(${Q(x)} ${Q(y)}) scale(${k})" d="M-26 0 L-18 -20 L2 -28 L22 -16 L28 0 Z" fill="#7d8791"/>`;
+      // 글자가 없는 쪽(굽이 안쪽)에 나무와 바위를 세운다. 길이 낮으면 길 위쪽, 높으면 길 아래쪽
+      const wood = seq(n).map(k => { const x = 120 + w * (k + .5), up = k % 2, y = up ? f(x) + 215 : f(x) - 66; return pine(x - 62, y, .8, '#2f6b4a') + pine(x + 58, y + 6, .68, '#2a5f43') + pine(x - 4, y + 14, 1, '#3a7d57') + rock(x + 96, y + 14, .8); }).join('');
+      const step = line(f, 0, 1920, 40).map((p, k) => { const [x, y] = p.split(',').map(Number), a = Math.atan2(f(x + 1) - f(x - 1), 2), o = k % 2 ? 13 : -13; return `<ellipse cx="${Q(x - Math.sin(a) * o)}" cy="${Q(y + Math.cos(a) * o)}" rx="11" ry="5.5" transform="rotate(${Q(a * 57.3)} ${Q(x - Math.sin(a) * o)} ${Q(y + Math.cos(a) * o)})"/>`; }).join('');
+      return { svg: `<path d="M0 760 L0 470 L170 330 L300 430 L480 270 L690 450 L860 350 L1040 470 L1270 260 L1460 420 L1610 320 L1800 450 L1920 370 V760 Z" fill="#22364a" opacity=".6"/><path d="M480 270 L438 307 L470 322 L492 304 L522 306 Z M1270 260 L1228 298 L1262 312 L1284 296 L1311 295 Z" fill="#dfeaf2" opacity=".75"/>
+<polygon points="${line(x => f(x) - 78 - 12 * Math.sin(x / 90), -40, 1960).join(' ')} 1960,1080 -40,1080" fill="#1c3a2e"/><polygon points="${band(x => hw(x) + 8, x => hw(x + 50) + 10)}" fill="#6f5436"/><polygon points="${band(hw, x => hw(x + 50))}" fill="#b98f5f"/><g fill="#7a5a38" opacity=".75">${step}</g>${wood}`,
+        at: seq(n).map(k => { const x = Q(120 + w * (k + .5)), y = Q(f(x)), up = k % 2; return { x, y: up ? y - 85 : y + 80, w: Q(Math.min(n < 3 ? 620 : 560, w * 1.7, 2 * Math.min(x - 40, 1880 - x))), c: up ? 'up' : 'dn', dot: [x, y] }; }) }; },
+    river: n => { const w = 1500 / n, u = x => Math.max(0, Math.min(1, x / 1700)), c = x => 440 + 250 * u(x) + (26 + 24 * u(x)) * Math.sin(x / 150), h = x => 12 + 66 * u(x) + (x > 1700 ? Math.pow((x - 1700) / 220, 2) * 380 : 0);
+      const up = line(x => c(x) - h(x), 130, 1930), dn = line(x => c(x) + h(x), 130, 1930).reverse(), fl = (o, d) => `<polyline points="${line(x => c(x) + h(x) * o, 260 + d, 1900).join(' ')}" fill="none" stroke="#bfe6fb" stroke-width="4" stroke-dasharray="70 ${150 + d}" stroke-linecap="round" opacity=".7"/>`;
+      return { svg: `<path d="M-20 485 L70 320 L125 385 L190 285 L310 485 Z" fill="#3d5468"/><path d="M190 285 L162 332 L190 350 L217 330 Z" fill="#eef6fb"/><polygon points="${up.concat(dn).join(' ')}" fill="#2f86c1"/>${fl(-.45, 0)}${fl(.4, 90)}`,
+        at: seq(n).map(k => { const x = Q(170 + w * (k + .5)), a = k % 2, y = Q(c(x)), W = Q(Math.min(540, w * 1.7, 2 * (x - 50), 2 * (1740 - x))), near = seq(9).map(j => x + (j - 4) * W / 9);
+        return { x, y: Q(a ? Math.min(...near.map(v => c(v) - h(v))) - 26 : Math.max(...near.map(v => c(v) + h(v))) + 26), w: W, c: a ? 'up' : 'dn', dot: [x, y] }; }) }; },
+    wave: n => { const w = 1720 / n, W = Math.min(w * .92, 420), H = k => n > 1 ? 150 + 260 * k / (n - 1) : 380, B = 900;
+      const one = k => { const x0 = 100 + w * k + (w - W) / 2 - W * .08, h = H(k), X = a => Q(x0 + a * W), Y = a => Q(B - h + a * h);
+        return `<path d="M${X(-.12)} ${B + 4} C${X(.3)} ${B} ${X(.36)} ${Y(0)} ${X(.74)} ${Y(0)} C${X(.96)} ${Y(0)} ${X(1.06)} ${Y(.2)} ${X(1)} ${Y(.42)} C${X(.95)} ${Y(.24)} ${X(.8)} ${Y(.22)} ${X(.74)} ${Y(.42)} C${X(.66)} ${Y(.68)} ${X(.85)} ${Y(.96)} ${X(1.2)} ${B + 4} Z" fill="#2f86c1" opacity="${Q(.55 + .45 * (k + 1) / n)}"/><path d="M${X(.3)} ${Y(.42)} C${X(.42)} ${Y(.1)} ${X(.6)} ${Y(0)} ${X(.74)} ${Y(0)} C${X(.96)} ${Y(0)} ${X(1.06)} ${Y(.2)} ${X(1)} ${Y(.42)}" fill="none" stroke="#e9f7ff" stroke-width="9" stroke-linecap="round"/>`; };
+      return { svg: `${seq(n).map(one).join('')}<rect y="${B}" width="1920" height="180" fill="#2f86c1"/><rect y="980" width="1920" height="100" fill="#1d5f91"/><path d="M0 948 ${seq(16).map(() => 'q30 -14 60 0 t60 0').join(' ')}" fill="none" stroke="#bfe6fb" stroke-width="4" opacity=".7"/>`,
+        at: seq(n).map(k => ({ x: Q(100 + w * (k + .5)), y: Q(B - H(k) - 34), w: Q(Math.min(520, w - 24)), c: 'up' })) }; },
+    cave: n => { const w = 1560 / n, top = x => 320 + 26 * Math.sin(x / 130) + 14 * Math.sin(x / 47), bot = x => 890 + 18 * Math.sin(x / 160 + 1) + 8 * Math.sin(x / 41);
+      const tip = [90, 330, 560, 800, 1040, 1280, 1500], T0 = tip.map((x, k) => `<path d="M${x - 26} ${Q(top(x) - 24)} L${x} ${Q(top(x) + 46 + k % 3 * 18)} L${x + 26} ${Q(top(x) - 24)} Z" fill="#4a4038"/>`).join('');
+      const fire = x => { const y = Q(bot(x)); return `<path d="M${x} ${y} V${y - 74}" stroke="#8a5a3b" stroke-width="11" stroke-linecap="round"/><path d="M${x} ${y - 142} C${x + 34} ${y - 106} ${x + 24} ${y - 72} ${x} ${y - 70} C${x - 24} ${y - 72} ${x - 34} ${y - 106} ${x} ${y - 142} Z" fill="#f29a2e"/><path d="M${x} ${y - 116} C${x + 15} ${y - 98} ${x + 11} ${y - 78} ${x} ${y - 76} C${x - 11} ${y - 78} ${x - 15} ${y - 98} ${x} ${y - 116} Z" fill="#ffe08a"/>`; };
+      return { svg: `<rect width="1920" height="1080" fill="#4a4038"/><polygon points="${line(top, 0, 1920).concat(line(bot, 0, 1920).reverse()).join(' ')}" fill="#14110f"/>
+<ellipse cx="1930" cy="605" rx="330" ry="275" fill="#ffe9b0" opacity=".12"/><ellipse cx="1930" cy="605" rx="215" ry="245" fill="#ffe9b0" opacity=".3"/><ellipse cx="1930" cy="605" rx="120" ry="215" fill="#fff6dc"/>${T0}${seq(n).map(k => fire(Q(90 + w * (k + .5)))).join('')}`,
+        at: seq(n).map(k => ({ x: Q(90 + w * (k + .5)), y: 575, w: Q(Math.min(560, w - 40)) })) }; },
+  };
+  Object.entries({ iceberg: 5, mountain: 5, road: 6, river: 5, wave: 5, cave: 4 }).forEach(([k, v]) => MET[k].max = v);
 
   function html(s) {
     const lines = String(s.body || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -148,7 +199,7 @@
       const sz = [150, 96, 120, 84, 132, 104, 90, 116, 80, 140], col = ['var(--kn-fg)', 'var(--kn-dim)', 'var(--kn-ac)'];
       const order = lines.map((l, k) => k).sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11));
       return `<div class="sc cld">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="ws">${order.map((k, n) => { const hi = /^\*.*\*$/.test(lines[k]);
-        return `<span class="a" style="--i:${n + (T ? 1 : 0)};font-size:${hi ? 170 : sz[k % sz.length]}px;color:${hi ? col[2] : col[k % 2]}">${esc(lines[k].replace(/\*/g, ''))}</span>`; }).join('')}</div></div>`;
+        return `<span class="a" data-k="${k}" style="--i:${n + (T ? 1 : 0)};font-size:${hi ? 170 : sz[k % sz.length]}px;color:${hi ? col[2] : col[k % 2]}">${esc(lines[k].replace(/\*/g, ''))}</span>`; }).join('')}</div></div>`;
     }
     if (mode === 'wheel') {
       const seg = [0, 1, 2, 3].map(k => { const a = k * 90 - 90 + 8, b = a + 74, R = 290, r = 230, p = (an, rr) => `${310 + rr * Math.cos(an * Math.PI / 180)},${310 + rr * Math.sin(an * Math.PI / 180)}`;
@@ -169,7 +220,7 @@
       const C = three ? [[490, 270], [350, 500], [630, 500]] : [[320, 400], [660, 400]], R = three ? 240 : 330;
       const mx = C.reduce((a, c) => a + c[0], 0) / C.length, my = C.reduce((a, c) => a + c[1], 0) / C.length;
       return `<div class="sc vnn"><div class="v">${r.map((t, k) => { const [x, y] = C[k], dx = x - mx, dy = y - my, L = Math.hypot(dx, dy) || 1;
-        return `<div class="o z" style="left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;--i:${k}"></div><div class="lb a" style="--i:${k + 0.5};left:${x + dx / L * R * (three ? 0.5 : 0.52)}px;top:${y + dy / L * R * 0.5}px">${em(t[0])}${t[1] ? `<small>${em(t[1]).replace(/ · /g, '<br>')}</small>` : ''}</div>`; }).join('')}${T ? `<div class="ct a" style="--i:${r.length + 0.5};left:${mx}px;top:${my}px">${T}</div>` : ''}</div></div>`; }
+        return `<div class="o z" style="left:${x - R}px;top:${y - R}px;width:${2 * R}px;height:${2 * R}px;--i:${k}"></div><div class="lb a" style="--i:${k + 0.5};left:${x + dx / L * R * (three ? 0.5 : 0.52)}px;top:${y + dy / L * R * 0.5}px"><span>${em(t[0])}</span>${t[1] ? `<small>${em(t[1]).replace(/ · /g, '<br>')}</small>` : ''}</div>`; }).join('')}${T ? `<div class="ct a" style="--i:${r.length + 0.5};left:${mx}px;top:${my}px">${T}</div>` : ''}</div></div>`; }
     if (mode === 'timeline') { const r = lines.slice(0, 6).map(parts);
       return `<div class="sc tml">${T ? `<div class="hd a" ${d()}>${T}</div>` : ''}<div class="kn-row" style="--n:${r.length}">${r.map(c => `<div class="c a" ${d()}><b>${esc(c[0])}</b><h2>${em(c[1] || '')}</h2>${c[2] ? `<p>${em(c[2])}</p>` : ''}</div>`).join('')}</div></div>`; }
     if (mode === 'tree') { const r = lines.slice(0, 4).map(parts), A = [[175, 470], [390, 395], [605, 645], [815, 345]];
@@ -181,6 +232,9 @@
       const n = r.length; i = 1;
       return `<div class="sc tre"><div class="z" style="--i:0">${svg}</div>${T ? `<div class="hd a" style="--i:0">${T}</div>` : ''}${r.map((c, k) => { const [y, x] = A[k], o = n - k;
         return `<div class="ln a" style="--i:${o};left:${150 + x}px;width:${880 - 150 - x - 10}px;top:${110 + y}px"></div><div class="lb a" style="--i:${o};top:${110 + y}px">${c[0] ? `<small>${esc(c[0])}</small>` : ''}<h2>${em(c[1] || '')}</h2>${c[2] ? `<p>${em(c[2])}</p>` : ''}</div>`; }).join('')}</div>`; }
+    if (MET[mode]) { const r = lines.slice(0, MET[mode].max).map(parts), n = Math.max(1, r.length), g = MET[mode](n); i = 1;
+      return `<div class="sc met ${mode}"><div class="z" style="--i:0"><svg viewBox="0 0 1920 1080">${g.svg}</svg></div>${T ? `<div class="hd a" style="--i:0">${T}</div>` : ''}${r.map((c, k) => { const p = g.at[k];
+        return `${p.dot ? `<div class="pt a" style="--i:${i};left:${p.dot[0]}px;top:${p.dot[1]}px"></div>` : ''}<div class="lb a ${p.c || ''}" style="--i:${i++};left:${p.x}px;top:${p.y}px;width:${p.w}px"><h2>${em(c[0])}</h2>${c[1] ? `<p>${em(c[1])}</p>` : ''}</div>`; }).join('')}</div>`; }
     const long = (s.title || '').length > 14;
     return `<div class="sc key"><h1 class="z ${long ? 'l' : ''}" ${d()}>${T}</h1>${lines.map(l => `<p class="a" ${d()}>${em(l)}</p>`).join('')}</div>`;
   }
@@ -255,11 +309,26 @@
     const media = img ? `<img src="${img}" alt="">` : !lk ? '' : yt ? (opts.still ? `<div class="yt"><img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt=""><i>▶</i></div>` : `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`)
       : /\.(jpe?g|png|gif|webp|avif|svg)(\?|#|$)/i.test(lk) ? `<img src="${esc(lk)}" alt="">` : `<a class="lkc" href="${esc(lk)}" target="_blank" rel="noopener"><b>${esc(lk.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0])}</b><span>${esc(lk)}</span></a>`;
     const bare = media && !String(s.title || '').trim() && !String(s.body || '').trim();
-    const wide = /^@(steps|vs|count|cloud|wheel|flow|pyramid|funnel|matrix|venn|timeline|tree)\b/i.test(String(s.body || '').trim());
+    const wide = /^@(steps|vs|count|cloud|wheel|flow|pyramid|funnel|matrix|venn|timeline|tree|iceberg|mountain|road|river|wave|cave)\b/i.test(String(s.body || '').trim());
     const pos = ['r', 'l', 'bg'].includes(s.imgPos) ? s.imgPos : wide ? 'bg' : 'r';
     const inner = bare ? `<div class="phf f">${media}</div>` : !media ? html(s) : pos === 'bg' ? `<div class="phb f">${media}</div>` + html(s) : html(s) + `<div class="ph f" style="--i:1">${media}</div>`;
     const cls = !media || bare ? '' : pos === 'bg' ? ' wbg' : ' wimg' + (pos === 'l' ? ' l' : '');
     return { inner, cls };
+  }
+  // 글자마다 이름표를 붙인다. data-e: 고치는 칸(T 제목, n 줄, n.c 줄의 칸), data-mv: 옮기는 단위. 옮긴 거리는 s.pos = { 이름: [x, y] } (1920×1080 기준)
+  const CELL = { vs: ['b', 'h2', 'p'], count: ['b', 'small', 'p'], steps: ['h2', 'p'], flow: ['h2', 'p'], matrix: ['h2', 'p'], timeline: ['b', 'h2', 'p'], pyramid: ['h2', 'p'], funnel: ['b', '.t p'], tree: ['small', 'h2', 'p'], venn: ['span', 'small'] };
+  function tag(st, s) {
+    const sc = st.querySelector('.sc'); if (!sc || s.k && s.k !== 'text') return;
+    const L = String(s.body || '').split('\n').map(x => x.trim()).filter(Boolean), m = L[0] && L[0][0] === '@' ? L[0].slice(1).trim().toLowerCase().split(' ')[0] : '', P = s.pos || {};
+    const e = (x, k, plain) => { if (x) { x.dataset.e = k; if (plain) x.dataset.plain = plain; } };
+    const mv = (x, k) => { if (!x) return; x.dataset.mv = k; const p = P[k]; if (Array.isArray(p) && p.every(Number.isFinite)) { x.style.setProperty('--px', p[0] + 'px'); x.style.setProperty('--py', p[1] + 'px'); } };
+    const both = (x, k, plain) => { e(x, k, plain); mv(x, k); };
+    const T = sc.querySelector('h1,.hd,.core,.ct'); e(T, 'T'); if (m !== 'wheel') mv(T, 'T');
+    const C = CELL[m] || (MET[m] && ['h2', 'p']);
+    if (C) sc.querySelectorAll(m === 'tree' || m === 'venn' || MET[m] ? '.lb' : '.kn-row>*').forEach((x, k) => { C.forEach((q, c) => { const y = x.querySelector(q); e(y, k + '.' + c, y && /^(B|SMALL)$/.test(y.tagName) && !['funnel', 'venn'].includes(m) ? '1' : ''); }); if (!['pyramid', 'funnel', 'tree', 'venn'].includes(m)) mv(x, String(k)); });
+    else if (m === 'cloud') sc.querySelectorAll('.ws span').forEach(x => both(x, x.dataset.k, 'star'));
+    else if (m === 'wheel') sc.querySelectorAll('li span').forEach((x, k) => e(x, String(k)));
+    else { const z = m === 'cover' ? '.eb' : m === 'part' ? '.n' : ''; if (z && L.length > 1) both(sc.querySelector(z), '0', m === 'part' ? '1' : ''); sc.querySelectorAll('p').forEach((x, k) => both(x, String(k + (z ? 1 : 0)))); }
   }
   // el 안에 무대를 만들고 장표를 그린다. opts.tone: navy|black|act, opts.still: 애니메이션 없이, opts.progress: 0~1, opts.an: 애니메이션 설정, opts.step: 지금까지 띄운 단계
   function render(el, s, opts = {}) {
@@ -267,7 +336,7 @@
     el.style.overflow = 'hidden';
     const { inner, cls } = markup(s, opts);
     el.innerHTML = `<div class="kn" data-tone="${opts.tone || 'black'}"><div class="kn-stage${cls}${s.align === 'center' ? ' actr' : s.align === 'right' ? ' argt' : ''}">${inner}${opts.progress != null ? `<div class="bar" style="width:${opts.progress * 100}%"></div>` : ''}${opts.page ? `<div class="pg">${esc(opts.page)}</div>` : ''}${!opts.hd || /^@(cover|part)\b/i.test(String(s.body || '').trim()) ? '' : opts.hd.split('|').map((x, k) => x.trim() ? `<div class="hf t${k ? ' r' : ''}">${esc(x.trim())}</div>` : '').slice(0, 2).join('')}${opts.ft && !/^@(cover|part)\b/i.test(String(s.body || '').trim()) ? `<div class="hf b">${esc(opts.ft)}</div>` : ''}</div></div>`;
-    const kn = el.firstChild, stage = kn.firstChild;
+    const kn = el.firstChild, stage = kn.firstChild; tag(stage, s);
     const fit = () => { const w = el.clientWidth, h = el.clientHeight, k = Math.min(w / 1920, h / 1080);
       stage.style.transform = `translate(${(w - 1920 * k) / 2}px,${(h - 1080 * k) / 2}px) scale(${k})`; };
     fit();
@@ -311,5 +380,5 @@
       '--m-on': css1(con(c, K0) >= 5.5 ? c : shift(c, K0, 7, 1, .85)), '--m-lt': css1(shift(c, [245, 245, 247], 2.7, -1)) };
   }
   const setMain = hex => Object.entries(tones(hex)).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-  window.KN = { css, render, plain, hf, anim, steps, mainOf, tones, setMain };
+  window.KN = { css, em, render, plain, hf, anim, steps, mainOf, tones, setMain };
 })();

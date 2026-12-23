@@ -51,8 +51,8 @@ body.nopg .kn .pg,body.nopg .pgn{display:none!important}body.nohf .kn .hf{displa
 <div id="hint">클릭하거나 F를 누르면 전체 화면 · ←/→ 넘기기 · Q 참여 QR</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../room/lp.js"></script>
-<script src="live.js?v=4"></script>
-<script src="keynote.js?v=29"></script>
+<script src="live.js?v=5"></script>
+<script src="keynote.js?v=30"></script>
 <script>
 const q = new URLSearchParams(location.search), sid = q.get('s'), did = q.get('d'), code = q.get('c');
 const $ = id => document.getElementById(id), esc = LP.esc;
@@ -73,6 +73,7 @@ async function render() {
     const c = document.createElement('canvas'); st.appendChild(c);
     await LV.draw(pdf, +s.p, c, innerWidth, innerHeight).catch(() => {});
   } else if (s.k === 'text') KN.render(st, s, { progress: (idx + 1) / D.slides.length, page: `${idx + 1} / ${D.slides.length}`, ...KN.hf(D, s), an: KN.anim(D, s), step });
+  else if (LV.game(s)) st.innerHTML = `<div class="pv act res"><iframe src="${esc(LV.game(s))}?screen=1" title="MAZE"></iframe></div>`;
   else if (s.k === 'act' && resOn && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act res"><iframe src="${esc(LV.resUrl(s.url))}" title="활동 결과"></iframe><div class="rq"><div class="qbox" data-q></div><div><b>${esc(code)}</b><span>참여 코드</span></div></div></div>`; qrInto(st.querySelector('[data-q]'), 240); }
   else if (s.k === 'act' && LV.resUrl(s.url)) { st.innerHTML = `<div class="pv act sp"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}<div class="row"><div class="jn"><div class="qbox" data-q></div><div><small>참여 코드</small><b>${esc(code)}</b><span>${esc(joinUrl.replace(/^https?:\/\//, ''))}</span></div></div><iframe class="rf" src="${esc(LV.resUrl(s.url))}&embed=1&t=${encodeURIComponent(s.label || '')}" title="활동 결과"></iframe></div></div>`; qrInto(st.querySelector('[data-q]'), 400); }
   else if (s.k === 'act') { st.innerHTML = `<div class="pv act"><h1>${esc(s.label || LV.actName(s.url))}</h1>${s.desc ? `<p class="ds">${esc(s.desc)}</p>` : ''}${joinBlock()}</div>`; qrInto(st.querySelector('[data-q]'), 600); }
