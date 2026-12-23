@@ -19,7 +19,10 @@
 /* 편집 */
 .ebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .ebar input{flex:1;min-width:220px;font-size:17px;font-weight:700}
-.saved{font-size:13px;color:var(--sub);min-width:70px}
+.saved{font-size:13px;color:var(--sub);min-width:70px;white-space:nowrap}
+#vRun .ebar{gap:7px}#vRun .ebar .btn{padding-left:12px;padding-right:12px;font-size:14px;white-space:nowrap}#vRun .ebar .tag{white-space:nowrap}#vRun .ebar input{min-width:130px;width:130px}#vRun .ebar .saved{min-width:0}#vRun .ebar .saved:empty{display:none}
+.eb2{display:inline-flex;gap:7px;align-items:center;margin-left:auto}#vRun:not(.prep) .cn{display:none}
+@media(max-width:640px){.eb2{flex-wrap:wrap;margin-left:0}}
 .warn{background:#fdecea;color:#b3261e;border-radius:10px;padding:8px 14px;font-size:13.5px;margin-bottom:12px}
 #vRun.prep .lv,#vRun:not(.prep) .pr{display:none!important}
 #rMode{background:#fff4e5;color:#8a5300}#vRun:not(.prep) #rMode{background:#b3261e;color:#fff}
@@ -39,6 +42,10 @@
 .run{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.run>div{min-width:0}
 .stage{background:#111;border-radius:14px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;position:relative}
 .stage canvas{display:block}
+.stw{position:relative;container-type:inline-size}
+#rQrv{position:absolute;inset:0;border-radius:14px;background:rgba(10,16,30,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3}#rQrv[hidden]{display:none}
+#rQrv h1{font-size:2.8cqw;margin:0 0 1.1cqw;color:#fff}#rQrv .j{display:flex;align-items:center;gap:5cqw;margin-top:1.7cqw}#rQrv .q{background:#fff;border-radius:1.1cqw;padding:1.1cqw;line-height:0}#rQrv .q img,#rQrv .q canvas{width:19cqw;height:19cqw}
+#rQrv small{display:block;font-size:1.5cqw;opacity:.75}#rQrv b{font-size:6.2cqw;letter-spacing:.14em;line-height:1.1}#rQrv span{font-size:1.35cqw;opacity:.75}
 .pvlab{display:flex;align-items:baseline;gap:10px;margin:0 0 6px}.pvlab b{font-size:14px}.pvlab span{font-size:12.5px;color:var(--sub)}
 .pv{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6%;text-align:center}
 .pv h2{margin:0 0 .4em;font-size:clamp(18px,3vw,38px)}.pv p{margin:0;white-space:pre-wrap;font-size:clamp(13px,1.6vw,20px);opacity:.85;text-align:left}
@@ -147,13 +154,13 @@
   </section>
 
   <section id="vRun" hidden>
-    <div class="ebar"><button class="btn sm" id="rBack">← 목록</button><span class="tag" id="rMode"></span><input id="rTitle" maxlength="100" placeholder="강의 제목" title="눌러서 제목 고치기"><span class="saved" id="eSaved"></span><button class="clock lv" id="rClock" aria-haspopup="menu" title="진행 시간 · 눌러서 시계 맞추기"></button><button class="late lv" id="rLate" hidden></button><span class="undo"><button class="btn" id="rUndo" disabled>↶</button><button class="btn" id="rRedo" disabled>↷</button></span><button class="btn" id="rCol" aria-haspopup="menu" title="강조 글자와 활동·타이머 장표 배경에 쓰는 색"></button><button class="btn" id="rShare" title="공유 링크 · PDF · PNG · PPT · 오프라인 발표 파일">공유·다운로드</button><button class="btn" id="rMore" aria-haspopup="menu">더보기 ▾</button><button class="btn lv" id="rScreen">송출 창 열기</button><button class="btn lv" id="rEnd">강의 끝내기</button><button class="btn pri pr" id="eRun">진행 시작 ▶</button></div>
+    <div class="ebar"><button class="btn sm" id="rBack">← 목록</button><span class="tag" id="rMode"></span><input id="rTitle" maxlength="100" placeholder="강의 제목" title="눌러서 제목 고치기"><span class="saved" id="eSaved"></span><button class="clock lv" id="rClock" aria-haspopup="menu" title="진행 시간 · 눌러서 시계 맞추기"></button><button class="late lv" id="rLate" hidden></button><span class="undo"><button class="btn" id="rUndo" disabled>↶</button><button class="btn" id="rRedo" disabled>↷</button></span><span class="eb2"><button class="btn" id="rCol" aria-haspopup="menu" title="강조 글자와 활동·타이머 장표 배경에 쓰는 색"></button><button class="btn" id="rShare" title="공유 링크 · PDF · PNG · PPT · 오프라인 발표 파일">공유·다운로드</button><button class="btn" id="rMore" aria-haspopup="menu">더보기 ▾</button><button class="btn lv" id="rScreen">송출 창 열기</button><button class="btn lv" id="rEnd">강의 끝내기</button><button class="btn pri pr" id="eRun">진행 시작 ▶</button></span></div>
     <div class="warn" id="pdfWarn" hidden></div><input type="file" id="ePdf" accept="application/pdf" hidden>
     <div class="run">
       <div>
         <div class="pvlab"><b>미리보기</b><span class="lv">지금 송출 창(빔 화면)에 나가는 장표</span><span class="pr">내 화면에서만 넘어갑니다 · '진행 시작'을 눌러야 송출됩니다</span></div>
-        <div class="stage" id="rStage"></div>
-        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><span class="stp" id="rStep" hidden></span><button class="btn sm" id="rAn" aria-haspopup="menu" title="글 장표의 글이 나타나는 방식"></button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><button class="btn sm lv" id="rRc" title="휴대폰으로 장표를 넘기고 진행 메모를 봅니다">휴대폰 리모컨</button><span class="sub" id="rSync"></span></div>
+        <div class="stw"><div class="stage" id="rStage"></div><div id="rQrv" hidden></div></div>
+        <div class="ctl"><button class="btn" id="rPrev">◀ 이전</button><span class="pos" id="rPos"></span><button class="btn pri" id="rNext">다음 ▶</button><span class="stp" id="rStep" hidden></span><button class="btn sm" id="rAn" aria-haspopup="menu" title="글 장표의 글이 나타나는 방식"></button><button class="btn sm" id="rFilmBtn">전체 슬라이드 보기</button><button class="btn sm" id="rHf" title="머리글·바닥글 보이기/숨기기 (H)">머리글 끄기</button><button class="btn sm" id="rPg" title="송출 화면 오른쪽 아래 쪽 번호(현재 / 전체)">쪽 번호 끄기</button><button class="btn sm" id="rRes" title="활동 장표에서 결과만 크게 ↔ QR과 함께 (R)" hidden>결과 크게</button><button class="btn sm lv" id="rQr" title="송출 화면에 참여 QR 띄우기/내리기 (Q)">QR 띄우기</button><span class="sub" id="rSync"></span></div>
         <div class="film" id="rFilm" hidden></div>
         <p class="sub" style="margin:0">키보드 ←/→ (프레젠터 리모컨도 됨), 번호+Enter로 그 장표로, 송출 창에서 F는 전체 화면, Q는 QR</p>
         <div class="gridh"><b>전체 슬라이드</b><span class="seg" id="rView"><button data-v="grid">그림</button><button data-v="list">목록</button></span><small id="rHint"></small><button class="btn sm" id="rAdd">+ 장표 추가</button></div>
@@ -161,6 +168,7 @@
       </div>
       <div class="side">
         <div class="codepill lv" id="rCode"><div><small>참여 코드</small><b></b></div><div class="q" id="rQ"></div></div>
+        <button class="btn lv" id="rRc" style="justify-content:center;text-align:center" title="휴대폰으로 장표를 넘기고 진행 메모를 봅니다">휴대폰 리모컨</button>
         <div class="card qa lv"><h4>질문 <span class="n" id="qaN"></span></h4>
           <div class="qbar"><button class="btn sm" id="qaQr" title="송출 화면 구석에 질문용 QR을 계속 띄웁니다">질문 QR 띄우기</button><button class="btn sm" id="qaHide" hidden>화면의 질문 내리기</button></div>
           <div class="qlist" id="qaList"></div></div>
@@ -301,7 +309,7 @@ $('rMore').onclick = () => pop($('rMore'), [
   !S && live0 && ['새 코드로 시작', () => { if (confirm(`지금 코드 ${live0.code}은(는) 더 쓸 수 없게 됩니다. 새 코드로 시작할까요?`)) run(null); }, `지금 코드 ${live0.code}을(를) 닫고 새로`]]);
 // 메인색: 강의별로 opts.main에 저장
 const COLS = SITE.colors;
-const colBtn = () => { const c = KN.mainOf(D); KN.setMain(c); $('rCol').innerHTML = `<span class="sw"></span>메인색 · ${(COLS.find(x => x[0] === c) || [0, c.toUpperCase()])[1]} ▾`; };
+const colBtn = () => { const c = KN.mainOf(D); KN.setMain(c); $('rCol').innerHTML = `<span class="sw"></span><span class="cn">메인색 · ${(COLS.find(x => x[0] === c) || [0, c.toUpperCase()])[1]} </span>▾`; $('rCol').setAttribute('aria-label', '메인색 고르기'); };
 async function colSave(c) {
   const d = D, old = d.opts; if (KN.mainOf(d) === c) { colBtn(); return; }
   d.opts = { ...old, main: c }; colBtn(); postMain();
@@ -687,7 +695,9 @@ function hfOpen() {
   };
 }
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
-const qrBtn = () => $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기';
+const qrBtn = () => { $('rQr').textContent = qrOn ? 'QR 내리기' : 'QR 띄우기'; $('rQr').classList.toggle('pri', qrOn); const v = $('rQrv'); v.hidden = !(qrOn && S); if (v.hidden || v.dataset.c === S.code) return;
+  const u = LV.joinUrl(S.code); v.dataset.c = S.code; v.innerHTML = `<h1>휴대폰으로 참여하세요</h1><div class="j"><div class="q"></div><div><small>참여 코드</small><b>${esc(S.code)}</b><br><span>${esc(u.replace(/^https?:\/\//, ''))}</span></div></div>`;
+  new QRCode(v.querySelector('.q'), { text: u, width: 420, height: 420, correctLevel: QRCode.CorrectLevel.M }); };
 $('rPrev').onclick = () => move(-1); $('rNext').onclick = () => move(1);
 $('rQr').onclick = () => { if (!S) return; qrOn = !qrOn; qrBtn(); post(); };
 $('rRes').onclick = () => { if (LV.game(D.slides[idx])) { if (!open(LV.game(D.slides[idx]), 'mazeHost', 'width=1100,height=900')) LP.toast('팝업이 막혀 있습니다. 주소창 오른쪽에서 허용해 주세요', 1); return; } resOn = !resOn; post(); paint(); };
