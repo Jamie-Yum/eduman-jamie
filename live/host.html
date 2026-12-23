@@ -64,6 +64,7 @@
 .grid .fb .img{position:absolute;left:6px;bottom:5px;font-size:11px;background:rgba(255,255,255,.85);color:#1b2a4a;border-radius:5px;padding:0 5px}
 /* 숨긴 장표 */
 .fi.hid .fb,.sl.hid .th{opacity:.35}.sl.hid{background:#f4f2ee}.jump .hid span{text-decoration:line-through;opacity:.55}.pos .hd{font-size:12px;font-weight:700;background:#fff4e5;color:#8a5300;border-radius:999px;padding:2px 8px;margin-left:8px}
+#cfBox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}#cfBox>div{background:#fff;color:#1d1d1f;border-radius:14px;padding:22px;width:min(480px,100%);box-sizing:border-box;box-shadow:0 20px 60px rgba(0,0,0,.3)}#cfBox h3{margin:0 0 8px;font-size:18px}#cfBox p{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:#6e6e73}#cfBox button{display:block;width:100%;text-align:left;font:inherit;background:#fff;color:inherit;border:1px solid #d2d2d7;border-radius:10px;padding:12px 14px;margin-top:8px;cursor:pointer}#cfBox button:first-of-type{border:2px solid var(--accent)}#cfBox button:hover{background:#f5f5f7}#cfBox small{display:block;margin-top:3px;font-size:12.5px;color:#6e6e73;line-height:1.45}
 #imSel{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px;border:1px solid #d2d2d7;border-radius:8px;background:#fff}.tb:disabled{cursor:not-allowed;opacity:.4}
 /* 메인색 메뉴 */
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--m,#2997ff);vertical-align:-2px;margin-right:7px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
@@ -206,7 +207,7 @@
 <script src="../lectures/lecgen.js"></script>
 <script>
 const { rpc, esc, toast, admin } = LP, $ = id => document.getElementById(id);
-const op = (o, d = {}) => rpc('live_admin', { p_admin: admin.get(), p_op: o, p_data: d });
+const op = async (o, d = {}) => { const r = await rpc('live_admin', { p_admin: admin.get(), p_op: o, p_data: d }); if (o === 'get' && r) svSet(r, r.updated_at); return r; };
 let D = null, live0 = null, view = localStorage.getItem('live_view') === 'list' ? 'list' : 'grid', saveT = null, S = null, idx = 0, ch = null, qrOn = false, t0 = 0, resOn = false;
 const show = v => ['vList', 'vRun'].forEach(x => $(x).hidden = x !== v);
 const kname = { pdf: 'PDF', text: '글', act: '활동', timer: '타이머' };
@@ -301,7 +302,7 @@ const colBtn = () => { const c = KN.mainOf(D); KN.setMain(c); $('rCol').innerHTM
 async function colSave(c) {
   const d = D, old = d.opts; if (KN.mainOf(d) === c) { colBtn(); return; }
   d.opts = { ...old, main: c }; colBtn(); postMain();
-  try { await H.run(() => rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts })); toast('메인색을 저장했습니다'); }
+  try { await H.run(() => putDeck(d)); toast('메인색을 저장했습니다'); }
   catch (e) { d.opts = old; if (D === d) { colBtn(); postMain(); } toast('색을 저장하지 못했습니다: ' + e.message, 1); }
 }
 const postMain = () => ch && ch.postMessage({ t: 'opts', o: D.opts });
@@ -316,7 +317,7 @@ $('rAn').onclick = () => pop($('rAn'), m => {
     m.innerHTML = `<b>전체 애니메이션</b><p>이 강의의 모든 글 장표에 적용됩니다. 한 장만 다르게 하려면 그 장표의 편집 창에서 고르세요.</p>${Object.keys(ANS).map(k => anSel(k, a[k])).join('')}${own.length ? `<p class="own">따로 설정한 장표: ${own.slice(0, 12).join(', ')}번${own.length > 12 ? ` 외 ${own.length - 12}장` : ''}</p><button class="btn sm" data-all>모든 장표를 전체 설정에 맞추기</button>` : ''}`;
     m.querySelectorAll('select').forEach(x => x.onchange = async () => {
       const d = D, old = d.opts; d.opts = { ...old, anim: { ...KN.anim(d), [x.dataset.an]: x.value } };
-      try { await H.run(() => rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts })); toast('전체 애니메이션을 저장했습니다'); }
+      try { await H.run(() => putDeck(d)); toast('전체 애니메이션을 저장했습니다'); }
       catch (e) { d.opts = old; toast('저장하지 못했습니다: ' + e.message, 1); }
       if (D !== d) return; anBtn(); postMain(); step = S ? maxStep() : 0; post(); paint(); if (popEl === m) draw();
     });
@@ -676,9 +677,10 @@ function hfOpen() {
     if (t.dataset.k) { v(t.dataset.k).value = t.dataset.t; on(t.dataset.k).checked = true; return; }
     if (t.dataset.a !== 'save') return;
     const n = { ...D.opts, hd: v('hd').value.trim(), ft: v('ft').value.trim(), hdOn: on('hd').checked, ftOn: on('ft').checked };
-    try { await H.run(async () => { D.opts = await rpc('live_opts', { p_admin: admin.get(), p_id: D.id, p_opts: n }); }, { late: 1 }); B.remove(); toast('저장했습니다');
+    const d = D, old = d.opts; d.opts = n;
+    try { await H.run(() => putDeck(d)); B.remove(); toast('저장했습니다');
       ch && ch.postMessage({ t: 'deck', idx }); if (!$('vRun').hidden) { paint(); filmFor = null; filmDraw(); } }
-    catch (err) { toast(err.message, 1); }
+    catch (err) { d.opts = old; toast(err.message, 1); }
   };
 }
 $('rPg').onclick = () => { pgOn = !pgOn; localStorage.setItem('live_pg', pgOn ? '1' : '0'); pgBtn(); post(); paint(); };
@@ -755,11 +757,81 @@ function gridBind() {
     el.ondrop = e => { e.preventDefault(); el.classList.remove('over'); if (from != null && from !== i) moveSlide(from, i); from = null; };
   });
 }
-const putDeck = () => op('save', { id: D.id, title: D.title, pdf_name: D.pdf_name || '', slides: D.slides });
+// ---------- 저장: 다른 창·다른 PC의 수정을 덮어쓰지 않는다 ----------
+// SV: 강의마다 '서버에 있다고 아는 내용'과 그 시각. 저장할 때 서버가 그 뒤로 바뀌었으면 합치고, 같은 장표를 고쳤으면 묻는다
+const SV = new WeakMap(), take = d => { const old = new Map(((SV.get(d) || {}).s || []).map(x => [x, x])); return { t: d.title || '', p: d.pdf_name || '', o: H.canon(d.opts || {}), s: d.slides.map(x => { const c = H.canon(x); return old.get(c) || c; }) }; };
+const svSet = (d, v, m) => SV.set(d, { ...(m || take(d)), v });
+const eqL = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+let putQ = Promise.resolve();
+const queue = fn => { const p = putQ.then(fn); putQ = p.catch(() => {}); return p; };   // 저장은 한 번에 하나씩
+const putDeck = (d = D) => queue(async () => {
+  for (let k = 0, merged = 0; k < 5; k++) {
+    const b = SV.get(d), m = take(d), a = { p_admin: admin.get(), p_id: d.id, p_base: b.v };
+    if (m.t !== b.t) a.p_title = d.title; if (m.p !== b.p) a.p_pdf = d.pdf_name || ''; if (m.o !== b.o) a.p_opts = d.opts; if (!eqL(m.s, b.s)) a.p_slides = d.slides;
+    if (Object.keys(a).length > 3) { const r = await rpc('live_save', a).catch(e => { throw e.message === 'deck gone' ? new Error('다른 곳에서 지운 강의입니다') : e; }); if (r.conflict) { merged = await absorb(d); continue; } svSet(d, r.v, m); }
+    if (merged) setTimeout(() => toast(merged), 1200); return;
+  }
+  throw new Error('다른 곳에서 계속 바뀌고 있습니다. 잠시 뒤 다시 해 주세요');
+});
+// 세 갈래 합치기: b(마지막으로 같았던 때) → m(내 것), h(다른 곳). 같은 자리를 다르게 고쳤으면 null
+function merge3(b, m, h) {
+  const B = new Set(b), ed = x => { if (x.length !== b.length) return null; const E = []; for (let i = 0; i < b.length; i++) if (x[i] !== b[i]) { if (B.has(x[i])) return null; E.push([b[i], x[i]]); } return E; };
+  const put = (E, o) => { const r = o.slice(); for (const [a, z] of E) { const i = o.indexOf(a); if (i < 0 || o.indexOf(a, i + 1) >= 0 || b.indexOf(a, b.indexOf(a) + 1) >= 0) return null; r[i] = z; } return r; };
+  const em = ed(m), eh = ed(h), q = em && put(em, h) || eh && put(eh, m); if (q) return q;
+  const lcs = x => { const n = b.length, k = x.length, T = Array.from({ length: n + 1 }, () => new Uint16Array(k + 1)), M = Array(n).fill(-1); for (let i = n - 1; i >= 0; i--) for (let j = k - 1; j >= 0; j--) T[i][j] = b[i] === x[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+    for (let i = 0, j = 0; i < n && j < k;) if (b[i] === x[j]) M[i++] = j++; else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return M; };
+  const lm = lcs(m), lh = lcs(h), out = []; let i0 = 0, m0 = 0, h0 = 0;
+  for (let i = 0; i <= b.length; i++) {
+    const end = i === b.length, mi = end ? m.length : lm[i], hi = end ? h.length : lh[i]; if (mi < 0 || hi < 0) continue;
+    const x = b.slice(i0, i), y = m.slice(m0, mi), z = h.slice(h0, hi);
+    if (eqL(y, x) || eqL(y, z)) out.push(...z); else if (eqL(z, x)) out.push(...y); else if (!x.length) out.push(...z, ...y); else return null;
+    if (!end) out.push(b[i]); i0 = i + 1; m0 = mi + 1; h0 = hi + 1;
+  }
+  return out.length <= 500 ? out : null;
+}
+// 다른 곳에서 바뀐 내용을 받아 d에 합친다. 돌려주는 값은 안내 문구
+async function absorb(d) {
+  const th = await op('get', { id: d.id }); if (!th) throw new Error('다른 곳에서 지운 강의입니다');
+  const h = SV.get(th), b = SV.get(d), cur = d.slides[idx]; let m = take(d), f, all = false, txt = '다른 창에서 고친 내용과 합쳤습니다';
+  if (eqL(m.s, b.s)) { f = h.s; if (m.t === b.t && m.o === b.o && m.p === b.p) txt = '다른 창에서 고친 내용을 불러왔습니다'; } else if (eqL(h.s, b.s)) f = m.s; else f = merge3(b.s, m.s, h.s);
+  if (!f) {
+    const old = new Set(b.s), only = x => x.length === b.s.length && x.every((c, i) => c === b.s[i] || !old.has(c));   // 순서·개수는 그대로고 내용만 고친 경우
+    const same = only(m.s) && only(h.s) ? b.s.map((x, i) => m.s[i] !== x && h.s[i] !== x && m.s[i] !== h.s[i] ? i + 1 : 0).filter(Boolean) : [];
+    const w = await askBoth(same); m = take(d);
+    if (w === 'copy') { const tail = ' (내 수정본)', r = await op('save', { title: (d.title || '제목 없음').slice(0, 100 - tail.length) + tail, pdf_name: d.pdf_name || '', slides: d.slides });
+      if (Object.keys(d.opts || {}).length) await rpc('live_opts', { p_admin: admin.get(), p_id: r.id, p_opts: d.opts }).catch(() => {});
+      const pf = await LV.pdfGet(d.id).catch(() => null); if (pf) await LV.pdfPut(r.id, pf.name, pf.data).catch(() => {}); }
+    all = w !== 'mine'; f = all ? h.s : same.length && only(m.s) ? b.s.map((x, i) => m.s[i] !== x ? m.s[i] : h.s[i]) : m.s; txt = w === 'copy' ? '내 수정본을 새 강의로 저장하고, 다른 창의 내용을 불러왔습니다' : all ? '다른 창의 내용을 불러왔습니다' : '내 내용으로 저장했습니다';
+  }
+  const pool = new Map(); d.slides.forEach((x, i) => { const c = m.s[i]; pool.has(c) ? pool.get(c).push(x) : pool.set(c, [x]); });
+  d.slides = f.map(c => (pool.get(c) || []).shift() || JSON.parse(c));
+  if (all || m.t === b.t) d.title = th.title; if (all || m.p === b.p) d.pdf_name = th.pdf_name;
+  const O = JSON.parse(b.o), T = { ...(th.opts || {}) }; if (!all) for (const k of new Set([...Object.keys(O), ...Object.keys(d.opts || {})])) if (H.canon((d.opts || {})[k] ?? null) !== H.canon(O[k] ?? null)) { if (d.opts[k] === undefined) delete T[k]; else T[k] = d.opts[k]; }
+  d.opts = T; SV.set(d, h);
+  if (D === d && !$('vRun').hidden) { H.reset(true); $('rTitle').value = d.title; colBtn(); anBtn(); postMain(); const n = d.slides.indexOf(cur); await redraw(Math.max(0, Math.min(n < 0 ? idx : n, d.slides.length - 1))); pdfWarn(); }
+  return txt;
+}
+const askBoth = L => new Promise(ok => {
+  const B = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cfBox' }));
+  B.innerHTML = `<div role="alertdialog" aria-labelledby="cfH"><h3 id="cfH">다른 창에서도 이 강의를 고쳤습니다</h3><p>${L.length ? `<b>${L.slice(0, 8).join(', ')}번 장표</b>를 양쪽에서 다르게 고쳐` : '장표 순서나 개수가 양쪽에서 다르게 바뀌어'} 자동으로 합칠 수 없습니다. 아직 아무것도 지워지지 않았습니다.</p>
+    <button data-w="copy"><b>둘 다 남기기 (추천)</b><small>내가 고친 것은 '(내 수정본)'이라는 새 강의로 저장하고, 이 강의는 다른 창의 내용으로 바꿉니다</small></button>
+    <button data-w="mine"><b>내 내용으로 저장</b><small>${L.length ? '위 장표만 내 것으로 바꿉니다. 다른 창에서 고친 나머지 장표는 그대로 둡니다' : '다른 창에서 고친 장표는 사라집니다'}</small></button>
+    <button data-w="theirs"><b>다른 창 내용 불러오기</b><small>내가 방금 고친 것은 사라집니다</small></button></div>`;
+  B.onkeydown = e => e.stopPropagation(); B.onclick = e => { const b = e.target.closest('[data-w]'); if (b) { B.remove(); ok(b.dataset.w); } }; B.querySelector('button').focus();
+});
+// 쉬고 있을 때 다른 곳에서 바뀌었는지 살핀다: 창으로 돌아올 때, 그리고 30초마다
+let peekAt = 0;
+const idle = () => D && !$('vRun').hidden && !document.hidden && !saveT && !H.n && !H.busy && !$('shareBox') && !$('cfBox') && !popEl && ['seModal', 'lecModal', 'qrModal'].every(x => $(x).hidden) && !(document.activeElement && document.activeElement.matches('input,textarea,select'));
+async function peek() {
+  if (Date.now() - peekAt < 3000 || !idle()) return; peekAt = Date.now(); const d = D;
+  const v = await rpc('live_ver', { p_admin: admin.get(), p_id: d.id }).catch(() => null); if (!v || D !== d || !idle() || v === SV.get(d).v) return;
+  const t = await queue(async () => D === d && idle() && v !== SV.get(d).v ? absorb(d) : null).catch(() => null); if (t) toast(t);
+}
+addEventListener('focus', peek); document.addEventListener('visibilitychange', peek); setInterval(peek, 30000);
 // ---------- 되돌리기 ----------
 // 저장이 끝날 때마다 바로 전 상태를 쌓는다 (이 창에서만, 최근 20단계). 무엇이 바뀌었는지는 앞뒤 상태를 비교해 알아낸다
 const H = {
-  id: null, undo: [], redo: [], base: null, n: 0, q: 0, done: 0, busy: false,
+  id: null, undo: [], redo: [], base: null, n: 0, q: 0, done: 0, gen: 0, busy: false,
   canon: v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x),
   snap() { const old = new Map(((this.base || {}).s || []).map(x => [x, x])); return { t: D.title || '', o: this.canon(D.opts || {}), s: D.slides.map(x => { const c = this.canon(x); return old.get(c) || c; }) }; },
   same: (a, b) => a.t === b.t && a.o === b.o && a.s.length === b.s.length && a.s.every((x, i) => x === b.s[i]),
@@ -775,12 +847,12 @@ const H = {
     const p = [...a.s].sort(), q = [...b.s].sort(); return p.every((x, k) => x === q[k]) ? '장표 순서 이동' : `장표 ${m}장 수정`;
   },
   // 같은 강의를 다시 연 것이고 내용이 그대로면 기록을 이어 간다
-  reset(force) { const s = this.snap(); if (force || this.id !== D.id || !this.base || !this.same(s, this.base)) { this.id = D.id; this.undo = []; this.redo = []; this.base = s; } this.btn(); },
+  reset(force) { const s = this.snap(); if (force || this.id !== D.id || !this.base || !this.same(s, this.base)) { this.id = D.id; this.undo = []; this.redo = []; this.base = s; this.gen++; } this.btn(); },
   // 저장 함수를 돌리고, 성공하면 기록한다. late: 저장이 끝나야 새 내용을 아는 경우
   async run(fn, { typing, late } = {}) {
-    const id = D.id, q = ++this.q; let s = this.snap(); this.n++;
+    const id = D.id, q = ++this.q, g = this.gen; let s = this.snap(); this.n++;
     try { await fn(); } finally { this.n--; }
-    if (D.id !== id || this.id !== id || q < this.done) return; this.done = q; if (late) s = this.snap(); if (this.same(s, this.base)) return;
+    if (D.id !== id || this.id !== id || this.gen !== g || q < this.done) return; this.done = q; if (late) s = this.snap(); if (this.same(s, this.base)) return;
     const w = this.what(this.base, s), l = this.undo[this.undo.length - 1];
     if (typing && l && l.typing && l.w === w && !this.redo.length && Date.now() - l.at < 15000) l.at = Date.now();   // 이어서 쓴 글은 한 단계로
     else { this.undo.push({ w, s: this.base, typing, at: Date.now() }); this.undo = this.undo.slice(-20); }
@@ -802,8 +874,7 @@ const H = {
       A.pop(); B.push({ w: e.w, s: from, at: 0 }); this.base = to; this.btn();
       d.title = to.t; d.slides = to.s.map(x => JSON.parse(x)); d.opts = JSON.parse(to.o);
       try {
-        if (from.t !== to.t || from.s !== to.s && !this.same({ ...from, o: '' }, { ...to, o: '' })) await putDeck();
-        if (from.o !== to.o) await rpc('live_opts', { p_admin: admin.get(), p_id: d.id, p_opts: d.opts });
+        await putDeck(d);
       } catch (x) { Object.assign(d, old); B.pop(); A.push(e); this.base = from; this.btn(); return toast('되돌리지 못했습니다: ' + x.message, 1); }
       if (D !== d) return;
       $('rTitle').value = D.title; colBtn(); anBtn(); postMain(); await redraw(Math.min(i, D.slides.length - 1)); pdfWarn();
